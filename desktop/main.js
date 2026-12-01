@@ -429,30 +429,41 @@ function autoCapture() {
 // In the PC game right-click is "back": the window tracker (only while the game is in front, only that one button)
 // says when it goes down, and the game watcher keeps the picture as it is, before the game leaves it: a quick snap,
 // the same as Ctrl+Shift+D. Works when the app follows the game WINDOW (Game window → Pick the game window…).
+// `at` (DEVLOG #111): when the click happened; the watcher takes its picture from just before then.
 let lastRclick = 0;
-function rightClickSnap() {
+function rightClickSnap(at) {
   const now = Date.now();
-  if (!config.rclickSnap || now - lastRclick < 350) return;
+  if (!config.rclickSnap || now - lastRclick < 200) return; // (one click, not a bounce; a quick second "back" counts)
   lastRclick = now;
-  if (vision && !vision.isDestroyed()) vision.webContents.send('e7:hotkey', 'snap');
+  if (vision && !vision.isDestroyed()) vision.webContents.send('e7:hotkey', 'snap', { at: at || now, rclick: true });
 }
 function setRclickSnap(on) {
   config.rclickSnap = !!on;
   saveConfig();
-  // the tracker only reads the button when asked: start it again with the new setting
-  const id = tracker && tracker.sourceId;
-  if (id) {
-    stopTracking();
-    trackGame(id);
-  }
+  // the tracker only reads the button when asked: a new one with the new setting, the old one kept until then (the
+  // overlay stays where it is, DEVLOG #111); no tracker (it failed, or not started yet): try again
+  if (tracker && tracker.sourceId) trackGame(tracker.sourceId, { renew: true });
+  else if (windowModeOnWindows() && config.capture && config.capture.id) trackGame(config.capture.id);
   buildMenu();
+}
+/** The menu line: on / off, and why it can't work now. */
+function rclickLabel() {
+  const base = 'Snap on right-click in the game';
+  if (!IS_WIN) return `${base} (Windows only)`;
+  if (!windowModeOnWindows()) return `${base} (needs Pick the game window…)`;
+  if (!tracker && ovStatus.error) return `${base} (not working: the window tracker stopped)`;
+  return `${base} (only while the game is in front)`;
 }
 
 // ------------------------------------------------------------ overlay follows the game window
-function trackGame(sourceId) {
+function trackGame(sourceId, { renew = false } = {}) {
   const hwnd = wintrack.hwndOf(sourceId);
-  if (tracker && tracker.hwnd === hwnd) return;
-  stopTracking();
+  if (tracker && tracker.hwnd === hwnd && !renew) return;
+  if (renew && tracker && tracker.hwnd === hwnd) {
+    // the same window, new settings: swap the tracker without hiding or moving the overlay meanwhile
+    tracker.stop();
+    tracker = null;
+  } else stopTracking();
   if (!hwnd || !IS_WIN) return;
   const t = wintrack.track(hwnd, process.pid, (s) => tracker === t && onGameState(s), { dir: app.getPath('userData'), force: IS_WIN, rclick: !!config.rclickSnap });
   tracker = t;
@@ -479,10 +490,11 @@ function trackerFailed(text) {
   tracker = null;
   gameState = null;
   placeOverlay();
+  buildMenu(); // (the right-click snap line says it can't work now)
 }
 function onGameState(s) {
   if (s.failed) return trackerFailed(s.failed);
-  if (s.rclick) return rightClickSnap();
+  if (s.rclick) return rightClickSnap(s.at);
   gameState = s;
   ovStatus.lastStateAt = Date.now();
   ovStatus.fallback = false;
@@ -667,7 +679,7 @@ function buildMenu() {
         { label: 'Pick the game window…', click: () => pickWindow() },
         { label: 'Show the game watcher', click: () => vision && (vision.show(), vision.focus()) },
         { label: 'Quick snap of the game (read in turn)', accelerator: 'Ctrl+Shift+D', registerAccelerator: false, click: () => vision && !vision.isDestroyed() && vision.webContents.send('e7:hotkey', 'snap') },
-        { label: 'Snap on right-click in the game (only while the game is in front)', type: 'checkbox', checked: !!config.rclickSnap, click: (mi) => setRclickSnap(mi.checked) },
+        { label: rclickLabel(), type: 'checkbox', checked: !!config.rclickSnap, click: (mi) => setRclickSnap(mi.checked) },
         { label: 'Save a game picture (to draw boxes on later)', accelerator: 'Ctrl+Shift+S', click: savePicture },
         { type: 'separator' },
         { label: 'The game watcher restarts by itself after a change.', enabled: false },

@@ -46,7 +46,7 @@ contextBridge.exposeInMainWorld('E7Desktop', {
     read: () => ipcRenderer.invoke('e7:gear-file', 'read'),
     onChanged: (cb) => ipcRenderer.on('e7:gear-file-changed', (_e, info) => cb(info)),
   },
-  onHotkey: (cb) => ipcRenderer.on('e7:hotkey', (_e, name) => cb(name)),
+  onHotkey: (cb) => ipcRenderer.on('e7:hotkey', (_e, name, data) => cb(name, data)),
   // developer tool: automatic screenshots (game watcher only)
   dev: () => ipcRenderer.sendSync('e7:dev'),
   onDev: (cb) => ipcRenderer.on('e7:dev-changed', (_e, on) => cb(on)),

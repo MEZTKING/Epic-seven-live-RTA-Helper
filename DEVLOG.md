@@ -7,7 +7,67 @@ bugs found and fixed, how it was tested, and what is still open. Newest entries 
 
 ---
 
-## 2026-11-23 · #110 · Right-click snaps: the game picture is kept when you go back · this commit (previous: `a63c34b`)
+## 2026-12-01 · #111 · Snaps: fixes from a second review (picture before the click, mixed pictures, restarts) · this commit (previous: `33b075e`)
+
+**Asked for:** "ask fable and continue working on this to fix all issues". A separate Fable agent reviewed #109 and #110
+without seeing my reasoning; each finding was checked against the code before fixing.
+
+**Findings (confirmed by reading the code unless marked)**
+- A reader still reading text (OCR) when the picture was swapped for a snap finished on the snap, and finished again on
+  the live picture when it came back. It could mix names from one screen with heroes from another. A reader still busy
+  also missed the snap altogether, and the 500 ms timer kept starting live reads during a snap run.
+- When the watcher was stopped or restarted during a snap run, it could end up on the old, stopped picture while
+  saying "watching". Snaps left over from before a stop were read after the next start.
+- With the mouse buttons swapped in Windows (left-handed), the game's right-click is the physical left button, and
+  GetAsyncKeyState reads physical buttons.
+- A right-click just after leaving the game (on another monitor) could still snap, because the "game in front" check
+  was up to 0.4 s old. A very short tap could fall between two looks.
+- Latency: the snap took the picture when the message arrived, so a busy app could catch the game already going back.
+- Snaps could do nothing without a word: in whole-screen mode or with the tracker stopped the menu item looked fine.
+  The "not watching" warning only showed in the hidden watcher window, and a second "back" within 350 ms was dropped.
+- Turning the menu item on or off made the overlay blink (the tracker was stopped and started).
+- Snap pictures lacked the frame key (window / area) that the calibration checks use.
+- Not fixed (a guess, can't test here): if the game runs as administrator, Windows may hide the mouse button from
+  the app.
+
+**Changed**
+- `js/vision/hub.js`:
+  - Each read keeps the picture it started with (`ctxFor(r, src)`: `ctx.source`, `w`, `h` and `crop` are pinned).
+  - Before each snap, `runSnaps` waits until no reader is busy (at most 15 s), and the timer does not start reads while
+    snaps are read.
+  - `gen` counts starts and stops: an old snap run never touches a new picture; `stop()` empties the queue.
+  - Recent pictures are kept: 5, one every 100 ms (desktop only). `snap(null, { at })` takes the newest one from
+    before `at`.
+  - The same screen snapped again within 5 s is dropped (`'same'`). Two different battle windows of one layout measure
+    about 0.93 on the owner's pictures; the limit is 0.99.
+  - Snaps carry `areaKey` / `isGameArea`; the "n left" count is right while waiting for a busy reader.
+- `desktop/wintrack.js`:
+  - Buttons swapped (`GetSystemMetrics(23)`): the physical left button is read.
+  - At the click, the game must still be in front and the pointer must be on the game window (`GetCursorPos`).
+  - The "pressed since last look" bit catches short taps.
+  - It prints `rclick <time ms>`; `parseLine` gives `{ rclick, at }`.
+- `desktop/main.js`:
+  - The click time goes to the watcher; clicks closer than 200 ms count once.
+  - The menu line says when it can't work (whole-screen mode, tracker stopped, not Windows).
+  - Turning it on or off swaps the tracker without moving or hiding the overlay, and starts a stopped one again.
+- `vision.html` + `desktop/preload.js`: hotkeys carry data. A snap while not watching says so on the game (once for
+  right-clicks).
+
+**Tested**
+- `tests/desktop.test.js`: `rclick <time>` parsed; the script has the swapped-button and pointer checks.
+- `tests/e2e/snaps.e2e.js`, added:
+  - With an item panel live, then the game "going back" to a hero screen 200 ms later, a snap at the click time read
+    the item panel.
+  - The same screen right after: `'same'`.
+  - Stopping while snaps are read leaves none waiting and the watcher stopped.
+  - 45 snaps in a row leave 40 waiting.
+- Browser suite 55/55 clean (other differences: dates only). Desktop (packaged Linux build): watcher, overlay-test,
+  popout, update-check, picker-once, gearfile clean.
+- **Not tested:** the PowerShell part on Windows (no Windows here); the game running as administrator.
+
+---
+
+## 2026-11-23 · #110 · Right-click snaps: the game picture is kept when you go back · `33b075e` (previous: `a63c34b`)
 
 **Asked for:** "or instead of that hotkey what about taking a screenshot after making a right click".
 

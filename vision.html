@@ -97,11 +97,22 @@
           onError: (e) => window.E7Bus.publish('vision:warning', { reader: 'gear-file', text: 'Could not re-import your gear file: ' + e.message }),
         });
       // Ctrl+Shift+S (desktop, anywhere): save a picture of the game to calibrate on later
+      let snapWarned = false;
+      window.E7Bus.on('vision:started', () => (snapWarned = false));
       if (D.onHotkey)
-        D.onHotkey((name) => {
+        D.onHotkey((name, data) => {
           if (name === 'save-picture') window.E7Bus.request('save-picture', { note: 'Ctrl+Shift+S' }).catch((e) => window.E7Bus.publish('vision:warning', { reader: 'watcher', text: e.message }));
-          // Ctrl+Shift+D: a quick snap, read in turn (DEVLOG #109)
-          if (name === 'snap' && !window.E7Vision.snap()) window.E7Bus.publish('vision:warning', { reader: 'watcher', text: 'Quick snap: the game watcher is not watching the game.' });
+          // Ctrl+Shift+D or a right-click in the game: a quick snap, read in turn (DEVLOG #109, #110); `at` = when the
+          // click happened (the picture from just before, #111). Not watching: said on the game too, not only here.
+          if (name === 'snap' && !window.E7Vision.snap(null, { at: (data && data.at) || 0 })) {
+            const text = '📸 No snap: the game watcher is not watching the game (Live → Start, or Game window → Pick the game window…).';
+            window.E7Bus.publish('vision:warning', { reader: 'watcher', text });
+            if (window.E7Overlay && !(data && data.rclick && snapWarned)) {
+              snapWarned = true; // (right-clicks: once, not on every click)
+              window.E7Overlay.post('snapwarn', [{ kind: 'busy', x: 0.5, y: 0.085, title: text, done: true, ask: true }]);
+              setTimeout(() => window.E7Overlay.clear('snapwarn'), 8000);
+            }
+          }
         });
       D.onCapture(() => window.E7Vision.restart().catch((e) => window.E7Bus.publish('vision:warning', { reader: 'watcher', text: e.message })));
     })();

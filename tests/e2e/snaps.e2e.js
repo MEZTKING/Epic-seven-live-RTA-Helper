@@ -67,16 +67,55 @@ const dataUrl = (f) => 'data:image/jpeg;base64,' + __fs.readFileSync(__path.join
       const off = window.E7Bus.on('vision:snaps-done', () => (off(), res()));
     });
     offs.forEach((o) => o());
-    const before = window.E7Vision.snapsLeft();
-    for (let i = 0; i < 45; i++) window.E7Vision.snap();
+    for (let i = 0; i < 45; i++) window.E7Vision.snap(hero); // (given pictures are always kept)
     const capped = window.E7Vision.snapsLeft();
     await new Promise((res) => {
       const off = window.E7Bus.on('vision:snaps-done', () => (off(), res()));
     });
-    return { during, got: [...new Set(got)], before, capped };
+    return { during, got: [...new Set(got)], capped };
   }, ['gear-necklace-wide.jpg', 'hero-gear-rhianna-wide.jpg'].map(dataUrl));
   console.log('snap during reading (live = item panel):', r2.during, JSON.stringify(r2.got));
   console.log('45 snaps in a row: waiting', r2.capped, '(at most 41: 40 + the one being read)');
+  await lv.reload(); // (fresh readers: the item panel read above would not be published twice)
+  await lv.evaluate(() => localStorage.removeItem('rta-gear-v1'));
+  // DEVLOG #111: the picture from just before the click (the game may already be going back); the same screen
+  // right-clicked twice is snapped once; stopping while snaps are read leaves nothing behind
+  const r3 = await lv.evaluate(async (urls) => {
+    const load = async (u) => {
+      const im = new Image();
+      await new Promise((res) => { im.onload = res; im.src = u; });
+      return im;
+    };
+    const [item, hero] = await Promise.all(urls.map(load));
+    const wait = (ms) => new Promise((res) => setTimeout(res, ms));
+    const done = () => new Promise((res) => {
+      const off = window.E7Bus.on('vision:snaps-done', () => (off(), res()));
+    });
+    const got = [];
+    const offs = [
+      window.E7Bus.on('gear:item', (d) => got.push(`item: ${d.item.gear}`)),
+      window.E7Bus.on('gear:hero', (d) => got.push(`hero screen: ${d.hero.name}`)),
+    ];
+    window.E7Vision._useSource(item);
+    window.E7Vision._startRing();
+    await wait(350);
+    const clickAt = Date.now();
+    window.E7Vision._useSource(hero); // the game went back right after the click
+    await wait(200); // (the click is seen and passed on a little later)
+    const first = window.E7Vision.snap(null, { at: clickAt });
+    const again = window.E7Vision.snap(null, { at: clickAt });
+    await done();
+    offs.forEach((o) => o());
+    window.E7Vision.snap(hero);
+    window.E7Vision.snap(item);
+    window.E7Vision.snap(hero);
+    const p = done();
+    window.E7Vision.stop();
+    await p;
+    return { first, again, got: [...new Set(got)], afterStop: { left: window.E7Vision.snapsLeft(), watching: window.E7Vision.isWatching() } };
+  }, ['gear-necklace-wide.jpg', 'hero-gear-rhianna-wide.jpg'].map(dataUrl));
+  console.log('snap of the moment of the click (item panel, then the game went back to a hero):', r3.first, JSON.stringify(r3.got), '· same screen again:', r3.again);
+  console.log('stopped while reading snaps:', JSON.stringify(r3.afterStop));
   console.log('errors:', errs);
   await b.close();
 })();

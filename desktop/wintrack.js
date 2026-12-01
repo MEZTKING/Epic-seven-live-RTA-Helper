@@ -36,6 +36,9 @@ public class E7W {
   [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
   [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
   [DllImport("user32.dll")] public static extern short GetAsyncKeyState(int k);
+  [DllImport("user32.dll")] public static extern int GetSystemMetrics(int i);
+  [StructLayout(LayoutKind.Sequential)] public struct P { public int X, Y; }
+  [DllImport("user32.dll")] public static extern bool GetCursorPos(out P p);
 }
 '@
 $h = [IntPtr][Int64]$args[0]
@@ -59,12 +62,22 @@ while ($true) {
   }
   if ($line -ne $last) { [Console]::Out.WriteLine($line); [Console]::Out.Flush(); $last = $line }
   if ($rc -and $gameFront) {
-    # right-click snaps: only the right mouse button, only while the game is in front
+    # right-click snaps: only the right mouse button, only while the game is in front. With the buttons swapped in
+    # Windows (left-handed), the game's right-click is the physical left button: GetAsyncKeyState reads physical buttons.
+    $vk = if ([E7W]::GetSystemMetrics(23) -ne 0) { 1 } else { 2 }
     for ($i = 0; $i -lt 10; $i++) {
-      $down = (([E7W]::GetAsyncKeyState(2) -band 0x8000) -ne 0)
-      if ($down -and -not $wasDown) { [Console]::Out.WriteLine('rclick'); [Console]::Out.Flush() }
+      $k = [E7W]::GetAsyncKeyState($vk)
+      $down = (($k -band 0x8000) -ne 0)
+      # (a very short tap between two looks: the "pressed since" bit)
+      if (($down -or (($k -band 1) -ne 0)) -and -not $wasDown) {
+        # at the moment of the click: still the game in front, and the pointer on the game window
+        $fg = [E7W]::GetForegroundWindow(); $pid3 = [uint32]0; [void][E7W]::GetWindowThreadProcessId($fg, [ref]$pid3)
+        $p = New-Object E7W+P; [void][E7W]::GetCursorPos([ref]$p)
+        $onGame = ($fg -eq $h -or ($game -ne 0 -and $pid3 -eq $game)) -and $p.X -ge $r.L -and $p.X -lt $r.Rt -and $p.Y -ge $r.T -and $p.Y -lt $r.B
+        if ($onGame) { [Console]::Out.WriteLine("rclick $([DateTimeOffset]::Now.ToUnixTimeMilliseconds())"); [Console]::Out.Flush() }
+      }
       $wasDown = $down
-      Start-Sleep -Milliseconds 30
+      Start-Sleep -Milliseconds 25
     }
   } else { $wasDown = $true; Start-Sleep -Milliseconds 300 } # (a button already down when the game comes in front is no click)
 }
@@ -75,7 +88,8 @@ function parseLine(line) {
   line = line.trim();
   if (line === 'gone') return { gone: true };
   if (line === 'min') return { min: true };
-  if (line === 'rclick') return { rclick: true };
+  const rc = /^rclick(?:\s+(\d+))?$/.exec(line);
+  if (rc) return rc[1] ? { rclick: true, at: Number(rc[1]) } : { rclick: true };
   const n = line.split(/\s+/).map(Number);
   if (n.length < 5 || n.some((v) => !Number.isFinite(v))) return null;
   return { x: n[0], y: n[1], w: n[2], h: n[3], front: n[4] === 1 };

@@ -76,10 +76,15 @@ test('wintrack runs the script from a file and reports positions', () => {
   // right-click snaps (DEVLOG #110): asked for with a third argument, reported as { rclick }
   ps.stdout.emit('data', Buffer.from('rclick\r\n'));
   assert.deepStrictEqual(got[2], { rclick: true });
+  // with the time of the click (DEVLOG #111)
+  ps.stdout.emit('data', Buffer.from('rclick 1764570000123\r\n'));
+  assert.deepStrictEqual(got[3], { rclick: true, at: 1764570000123 });
+  assert.match(wintrack.SCRIPT, /GetSystemMetrics\(23\)/); // swapped mouse buttons
+  assert.match(wintrack.SCRIPT, /GetCursorPos/); // the pointer on the game at the click
   const sp2 = fakeSpawn();
   wintrack.track('1234', 99, () => {}, { spawn: sp2, dir, rclick: true });
   assert.deepStrictEqual(sp2.calls[0].args.slice(-3), ['1234', '99', '1']);
-  assert.match(wintrack.SCRIPT, /GetAsyncKeyState\(2\)/);
+  assert.match(wintrack.SCRIPT, /GetAsyncKeyState\(\$vk\)/);
   assert.ok(Buffer.from(wintrack.psArgs('1', 2, null, true).slice(-1)[0], 'base64').toString('utf16le').endsWith(' 1 2 1'));
   // no dir: falls back to an encoded command
   assert.ok(wintrack.psArgs('1', 2, null).includes('-EncodedCommand'));

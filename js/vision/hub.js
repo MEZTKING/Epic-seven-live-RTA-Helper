@@ -34,8 +34,11 @@
   let captureName = '';
   let lastScreen = null;
 
-  const w = () => (source ? source.videoWidth || source.width : 0);
-  const h = () => (source ? source.videoHeight || source.height : 0);
+  const wOf = (src) => (src ? src.videoWidth || src.width : 0);
+  const hOf = (src) => (src ? src.videoHeight || src.height : 0);
+  const w = () => wOf(source);
+  const h = () => hOf(source);
+  let gen = 0; // bumped on every stop / start: a snap run from before then must not touch the new source (DEVLOG #111)
 
   function register(r) {
     if (!isHost) return;
@@ -44,16 +47,16 @@
   }
 
   // ------------------------------------------------------------- shared tools for readers
-  function crop(rect, { minH = 48, filter = 'grayscale(1) contrast(1.6)' } = {}) {
-    const bw = rect.w * w();
-    const bh = rect.h * h();
+  function crop(rect, { minH = 48, filter = 'grayscale(1) contrast(1.6)' } = {}, from = source) {
+    const bw = rect.w * wOf(from);
+    const bh = rect.h * hOf(from);
     const scale = Math.max(1, minH / Math.max(1, bh));
     const cv = document.createElement('canvas');
     cv.width = Math.max(1, Math.round(bw * scale));
     cv.height = Math.max(1, Math.round(bh * scale));
     const cx = cv.getContext('2d');
     if (filter) cx.filter = filter;
-    cx.drawImage(source, rect.x * w(), rect.y * h(), bw, bh, 0, 0, cv.width, cv.height);
+    cx.drawImage(from, rect.x * wOf(from), rect.y * hOf(from), bw, bh, 0, 0, cv.width, cv.height);
     return cv;
   }
   // Text readers by language. English is the default; names of players on the Japanese / Korean / Asian servers need
@@ -174,10 +177,12 @@
     }
     video = v;
     source = src;
+    gen++;
     const dc = window.E7Desktop && window.E7Desktop.capture();
     captureName = (dc && dc.name) || s.getVideoTracks()[0].label || 'screen';
     since = new Date().toISOString();
-    timer = setInterval(tick, 500);
+    timer = setInterval(() => !snapping && tick(), 500); // (snaps being read: they have the readers, DEVLOG #111)
+    startRing();
     bus.publish('vision:started', { name: captureName });
     if (window.E7Diag) window.E7Diag.log('watcher', `started watching "${captureName}"`, { size: [w(), h()], frameKey: window.GameArea ? window.GameArea.frameKey(source) : 'full' });
     warnStaleBoxes();
@@ -188,6 +193,10 @@
     if (stream) stream.getTracks().forEach((t) => t.stop());
     if (source && source.stopGameArea) source.stopGameArea();
     stream = video = source = null;
+    gen++;
+    snaps.length = 0; // (snaps of the old picture are not read after the next start)
+    liveSource = null;
+    stopRing();
     clearInterval(timer);
     timer = null;
     since = null;
@@ -226,18 +235,20 @@
   }
 
   // ------------------------------------------------------------- the loop
-  const ctxFor = (r) => ({
+  // the picture is pinned for the whole read (DEVLOG #111): a reader that is still reading text when a snap (or the live
+  // picture again) comes in finishes on the picture it started with, never half of one and half of another
+  const ctxFor = (r, src = source) => ({
     // look again soon (0.4 s), not after the reader's whole interval: the picture just changed (a list scrolling),
     // DEVLOG #91
     soon: () => (r.soon = true),
     busy: (text) => setWorking(r, text),
     done: (text, opts) => setWorking(r, text, { done: true, ask: !!(opts && opts.ask) }),
     get source() {
-      return source;
+      return src;
     },
-    w,
-    h,
-    crop,
+    w: () => wOf(src),
+    h: () => hOf(src),
+    crop: (rect, o) => crop(rect, o, src),
     ocr,
     ocrWords,
     publish: (type, data) => bus.publish(type, data),
@@ -352,7 +363,7 @@
       cv.getContext('2d').drawImage(source, 0, 0);
       return { url: cv.toDataURL('image/jpeg', 0.92), w: cv.width, h: cv.height, frameKey: window.GameArea ? window.GameArea.frameKey(source) : 'full' };
     });
-    bus.handle('snap', () => ({ ok: snap(), left: snaps.length + (snapping ? 1 : 0) }));
+    bus.handle('snap', () => ({ ok: snap(), left: snaps.length + (reading ? 1 : 0) }));
     bus.handle('save-picture', async (d) => {
       if (!source) throw new Error('The game watcher is not watching, so there is no game picture to save.');
       const pic = await window.E7Pictures.capture(source, (d && d.note) || 'saved by hand');
@@ -374,49 +385,122 @@
   // through defenses and battle windows without waiting for each reading.
   const snaps = [];
   let snapping = false;
+  let reading = false; // a snap is being read now
   let liveSource = null; // the live picture while snaps are read (a snap taken then is of the game, not of a snap)
   const SNAP_MAX = 40; // (right-click snaps, DEVLOG #110: many clicks in a row; the oldest unread ones go)
   const SNAP_CARD = { id: 'snaps', label: 'Quick snaps' };
   const showSnaps = (n) => setWorking(SNAP_CARD, n ? `📸 Reading snaps: ${n} left` : '');
-  function snap(pic) {
-    // (pic: a given picture instead of the screen now; tests)
-    const from = pic || (snapping && liveSource) || source;
+  // Recent pictures (DEVLOG #111): a right-click is seen a few dozen ms after it happened, and the app may be busy a
+  // moment longer; meanwhile the game may already be going back. So the last few pictures are kept (one every 100 ms,
+  // desktop only) and a snap `at` a time takes the newest one from before then.
+  const RING = 5; // (half a second)
+  let ring = [];
+  let ringTimer = null;
+  function startRing(force) {
+    stopRing();
+    if (!window.E7Desktop && !force) return;
+    ringTimer = setInterval(() => {
+      const from = (snapping && liveSource) || source;
+      const fw = wOf(from);
+      const fh = hOf(from);
+      if (!fw || !fh) return;
+      const e = ring.length >= RING ? ring.shift() : { c: document.createElement('canvas') };
+      if (e.c.width !== fw || e.c.height !== fh) {
+        e.c.width = fw;
+        e.c.height = fh;
+      }
+      try {
+        e.c.getContext('2d').drawImage(from, 0, 0, fw, fh);
+        e.t = Date.now();
+        ring.push(e);
+      } catch (_) { /* a frame not ready yet */ }
+    }, 100);
+  }
+  function stopRing() {
+    clearInterval(ringTimer);
+    ringTimer = null;
+    ring = [];
+  }
+  let lastSnap = { fp: null, t: 0 };
+  const smallFp = (c) => {
+    const S = window.RTAScreens;
+    if (!S) return null;
+    const k = document.createElement('canvas');
+    k.width = S.W;
+    k.height = S.H;
+    const cx = k.getContext('2d', { willReadFrequently: true });
+    cx.drawImage(c, ...S.refCrop(c.width, c.height), 0, 0, S.W, S.H);
+    return S.fingerprint(cx.getImageData(0, 0, S.W, S.H).data);
+  };
+  /** snap(pic, { at }) -> true | 'same' | false. pic: a given picture (tests); at: when (ms) the click happened. */
+  function snap(pic, { at = 0 } = {}) {
+    const live = (snapping && liveSource) || source;
+    let from = pic || live;
     if (!source || !from) return false;
+    if (!pic && at && ring.length) {
+      const before = ring.filter((e) => e.t <= at);
+      from = (before.length ? before[before.length - 1] : ring[0]).c;
+    }
     const c = document.createElement('canvas');
     c.width = from.videoWidth || from.width;
     c.height = from.videoHeight || from.height;
     if (!c.width || !c.height) return false;
     c.getContext('2d').drawImage(from, 0, 0, c.width, c.height);
+    // the picture's frame (window / area) for the readers' calibration checks, like the live one
+    if (live) {
+      c.areaKey = live.areaKey;
+      c.isGameArea = live.isGameArea;
+    }
+    // the same screen as the snap just before (two right-clicks on one screen within 5 s): once is enough. Two different
+    // battle windows of one layout measure about 0.93 (the owner's pictures), the same screen again 0.99+.
+    let fp = null;
+    try {
+      fp = smallFp(c);
+    } catch (_) { /* no screen data: keep it */ }
+    const now = Date.now();
+    if (!pic && fp && lastSnap.fp && now - lastSnap.t < 5000 && window.RTAScreens.similarity(fp, lastSnap.fp) > 0.99) return 'same';
+    lastSnap = { fp, t: now };
     snaps.push(c);
     if (snaps.length > SNAP_MAX) snaps.splice(0, snaps.length - SNAP_MAX);
-    showSnaps(snaps.length + (snapping ? 1 : 0));
+    showSnaps(snaps.length + (reading ? 1 : 0));
     runSnaps();
     return true;
+  }
+  const busyReaders = () => readers.some((r) => r.busy);
+  /** wait until no reader is in the middle of a read (at most `ms`), so every reader reads the next picture */
+  async function idle(ms = 15000) {
+    const t0 = Date.now();
+    while (busyReaders() && Date.now() - t0 < ms) await new Promise((r) => setTimeout(r, 50));
   }
   async function runSnaps() {
     if (snapping) return;
     snapping = true;
+    const g = gen;
     const live = (liveSource = source);
     let cur = null;
     try {
-      while (snaps.length && source) {
+      while (snaps.length && source && gen === g) {
+        await idle(); // reads of the picture before (live or the last snap) finish first
+        if (gen !== g || !source) break;
         const c = snaps.shift();
+        if (!c) break;
         showSnaps(snaps.length + 1);
+        reading = true;
         source = cur = c;
         // the same picture a few times: the readers' "stood still" checks pass, then each reads it once
-        for (let i = 0; i < 6 && source === c; i++) {
+        for (let i = 0; i < 6 && source === c && gen === g; i++) {
           await tick(true);
           await new Promise((r) => setTimeout(r, 120));
         }
       }
     } finally {
-      // back to the live picture (unless watching stopped or restarted meanwhile)
-      if (source && source === cur) source = live;
-      snapping = false;
-      liveSource = null;
+      // back to the live picture, unless watching stopped or started again meanwhile (then the new one stays)
+      if (gen === g && source && source === cur) source = live;
+      snapping = reading = false;
+      if (gen === g) liveSource = null;
       showSnaps(0);
       bus.publish('vision:snaps-done', {});
     }
   }
-  window.E7Vision = { isHost, register, start, restart, stop, tick, status, snap, snapsLeft: () => snaps.length + (snapping ? 1 : 0), isWatching: () => !!source, _useSource: (s) => ((source = s), (captureName = captureName || 'test'), status()), _readers: readers };
+  window.E7Vision = { isHost, register, start, restart, stop, tick, status, snap, snapsLeft: () => snaps.length + (reading ? 1 : 0), isWatching: () => !!source, _useSource: (s) => ((source = s), (captureName = captureName || 'test'), status()), _readers: readers, _startRing: () => startRing(true) };
 })();
