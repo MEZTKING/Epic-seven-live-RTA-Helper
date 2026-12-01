@@ -7,7 +7,16 @@ bugs found and fixed, how it was tested, and what is still open. Newest entries 
 
 ---
 
-## 2026-12-01 · #112 · Workflow: one command checks everything before a push, in a third of the time · this commit (previous: `8fee42a`)
+## 2026-12-01 · #113 · The expected test output is committed after all · this commit (previous: `af023df`)
+
+**Asked for:** part of #112. **Bug:** `.gitignore` leaves out every `*.log`, so `tests/e2e/expected.log` was not in
+the #112 commit (git refused it, and the rest went in). A future session would then have had nothing to compare against.
+**Changed:** an exception for `tests/e2e/expected.log` in `.gitignore`, and the file itself (the output of #112's
+final run). **Tested:** `git check-ignore` no longer lists it; `bash tests/check-all.sh` reads it (run in #112).
+
+---
+
+## 2026-12-01 · #112 · Workflow: one command checks everything before a push, in a third of the time · `af023df` (previous: `8fee42a`)
 
 **Asked for:** "optimise the claude workflow".
 

@@ -7,3 +7,4 @@ tests/e2e/out/
 tests/desktop/out/
 tools/dev/out/
 .check/
+!tests/e2e/expected.log

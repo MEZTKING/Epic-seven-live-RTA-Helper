@@ -1,0 +1,772 @@
+== tests/e2e/arena.e2e.js
+1) opponents list: ["arena:opponents"] 
+   RivalOne 5036 [Krau, Rem, Rimuru, Ruele of Light]
+   Rival 5037 [Lady of the Scales, Rinak, Notos, Spirit Eye Celine]
+   RivalThree99 5037 [Bunny Girl Great Detective Moro, Zio, Tidal Rift Elvira, Afternoon Soak Flan]
+2) set-up: ["arena:prep"] · pending: RivalOne 5036 [Krau, Rem, Rimuru, Ruele of Light]
+4) battle screen events: []
+3) result: ["arena:result"] · ["RivalOne: win 5017 (10) · theirs [Krau, Rem, Rimuru, Ruele of Light] · mine [Saria, ?, ?, Amid]"]
+4) an RTA victory screen: [] · fights still 1
+5) Arena page: {
+ "now": [
+  "RivalOne 5,036 pts best chance1–0 against this defenseWon with: Saria, Amid (1–0)",
+  "Rival 5,037 ptsnot fought yet",
+  "RivalThree99 5,037 ptsnot fought yet"
+ ],
+ "summary": "Fights logged11 won · 0 lost Last 7 days1–0+10 points Defense heroes you lose to mostAfter a few fights.",
+ "fights": [
+  "<date>, <time>RivalOne??WIN5,017 (+10)✕"
+ ]
+}
+   home card: 1 fights logged · 1 won · app bar links to Arena: 1
+6) the first list again: ["RivalOne 5,036 pts best chance1–0 against this defenseWon with: Saria, Amid (1–0)","Rival 5,037 ptsnot fought yet","RivalThree99 5,037 ptsnot fought yet"]
+errors: []
+== tests/e2e/ceciliabot.e2e.js
+effects cached for 389 heroes
+auto tags AV: ["aoe","attack buff","cr push","revive"] | Belian: ["aoe","control","cr reduce","debuffer","dispel","heal","provoke"]
+card skills: S1 · SweepAttacks two enemies with a swordstorm, transferring two debuffs from the caster.Awakened: Attacks two enemies with a swordstorm, transferring two debuffs from the caster. When a critical hit is made, ignores Effect Resistance.S2 · Dark Contract (passive) · 5 turn cooldownAt the start of the turn, when Focus is full, resets skill cooldown of Dark Blade. Upon dying, revives to 10% Health, 
+card tags: aoeattack buffcr pushrevive
+team check: Best pairs for this turnSea Phantom Politis+Empyrean Ilynav +4Sea Phantom Politis+Moon Bunny Dominiel +4Sea Phantom Politis+Lidica +3.3Postban riskArbiter Vildred is their most likely ban (100% of your team's threat). Keep a plan without it. game rule Element edge (+1)
+suggestion chips:  Sea Phantom Politis ⓘ +2.1cr reducedispel game rule Element edge (+1)E7DaT knowledge Halves the enemy's Fighting Spirit
+off -> tags: []
+errors: []
+== tests/e2e/craft.e2e.js
+1) Success screen: 10/10 exactly · ["lv85 Attack 100"] · inventory readers: 0 events
+   marks: ["EXTRACT · 21","EXTRACT · 21","EXTRACT · 21","EXTRACT · 16","EXTRACT · 25","EXTRACT · 22","EXTRACT · 20","EXTRACT · 13","EXTRACT · 17","EXTRACT · 22"]
+2) Arrange: 10/10 · Steel Workshop result read: 10 items
+3) steel-workshop-wide.jpg: nothing · marks taken off the game · Not the Steel Workshop result
+3) gear-view-full-wide.jpg: nothing ·  · Not the Steel Workshop result
+errors: []
+== tests/e2e/diag.e2e.js
+report length: 2169 chars · sections: ["App","Capture / game watcher","Screens taught","RTA reader settings","Guild War","This match (Match review)","RTA reader (this page)","Game watcher events (last 25)","Log (last 120)"]
+has slot lines: true · has layout: true · has log line: true
+secrets in report (must be none): []
+button says: Copied ✓ now paste it to Claude
+source: screenshot 1343×758 · built-in layout: steam-16x9 · draft taught: false · draft last seen: never
+me-preban-0: not confirmed · now - · box px [397,689,50,50]
+me-pick-0: not confirmed · now - · box px [42,130,130,70]
+errors: []
+== tests/e2e/drafthelp-gearsorter.e2e.js
+help slots: Game help #1 Lilias 92% · official | Game help #2 Ravi 90% · official | Game help #3 Destina 92% · official
+gameHelp stored: [["pick","me",["Lilias","Ravi","Destina"],["Landy"]]]
+status: Your pick (2 left)
+suggestions: Lilias ⓘ +3.5aoebarriercleanse+7 game rule Element edge (+1)game help Game's drafting help suggests it now (#1) Ravi ⓘ +3.1aoecleansecontrol+2 game rule Element edge (+1)game help Game's drafting help suggests it now (#2) Destina ⓘ +2.1cleansecr pushheal+1 game help Game's drafting help suggests it now (#3) Lidica ⓘ +1.1aoecr pu
+gh db: Most recommended picksLilias 1×Ravi 1×Destina 1× Most recommended bans—
+gh vs Landy: Recommended against LandyLilias 1×Ravi 1×Destina 1× Recommended with Landy—
+gh src: 1 recommendation lists read · 3 heroes recommended as picks, 0 as bans
+gear src: 248 items from gear3.txt (<date>) · 48 equipped · 8 heroes with gear
+summary: Keep 71Enhance 25Reforge 16Extract 108Sell 28
+first rows: Ring · ImmunityEpic lv85 +15 Main: Res 60% CD 25%4CC 5%Eff 15%2Atk% 10%2 87→ 99 reforged Arbiter Vildred +9 Seaside Bellona +3 KeepUpgrade for a hero (+9 fit) Necklace · HitEpic lv85 +15 Main: CD 60% Eff 18%3Spd 154CC 5%Res 5% 86→ 99 reforged Landy +3 Ravi +3 KeepSpeed piece (15 speed) Boots · CriticalEpic lv85 +15 Main: Atk% 60% CC 4%Def% 15%2Spd 134HP% 13%2 85→ 99 reforged Lilias +25.8 Ravi +20.
+for AV: 55 items Ring · ImmunityEpic lv85 +15 Main: Res 60% CD 25%4CC 5%Eff 15%2Atk% 10%2 87→ 99 reforged Arbiter Vildred +9 KeepUpgrade for a hero (+9 fit) Ring · DestructionEpic lv85 +15 Main: Res 60% Spd 3CC 14%4HP% 10%2Def% 12%2 75→ 88 reforged Arbiter Vildred +2
+profile Belian: Knight · sets: Critical · mains: Necklace Atk, Ring Def, Boots Def Atk%0.09your build + class defaultDef%0.71your build + class defaultHP%0.71your build + class defaultRes0.53your build + class defaultEff0.09your build + class defaultSpd1.00your buil
+shop: Worth buying · score 48 Ravi +24.8 · Arbiter Vildred +6.2
+main app builds after gear-page import: 8 owned: 8
+gear mobile hscroll: false
+errors: []
+== tests/e2e/faces-real.e2e.js
+templates 367 (failed 1) · <n> ms per face
+known faces named confidently and correctly: 14/15
+missed: [{"at":"3,0","role":"knight","roleTruth":"knight","element":"light","name":"Genesis Ras","score":0.852,"lead":0.055,"confident":false,"nameE":"Genesis Ras","codeE":"c2001","scoreE":0.852,"leadE":0.164,"confidentE":true}]
+confident on an unconfirmed face (must be none): []
+unsure: 26
+element badges read: 40 / 40
+class symbols (leave-one-out) on known faces: right 8, wrong 0, unsure 7; read on all faces: 33/40
+WITH element + class filter: known faces named confidently and correctly: 15/15
+WITH element + class filter, known faces named wrong: []
+WITH element + class filter, newly confident on unconfirmed faces (check sheet): []
+errors: []
+== tests/e2e/game-area.e2e.js
+wrapped source: {"size":[960,540],"isArea":true,"scanned":[["Boots","SpeedSet","Speed",45,4]]}
+stale boxes check: {"first":true,"again":false,"key":"area:0.313,0.185,0.500,0.500","saved":"area:0.313,0.185,0.500,0.500"} (expected first true, again false, key = saved)
+overlay label at [1182,470] (expected about [1182, 470])
+errors: []
+== tests/e2e/gear-auto.e2e.js
+1) free items + his own: {"builds":["#1 · Spd 239 · CC 87% · CD 350% · Atk 3591 · HP 8259","#2 · Spd 235 · CC 82% · CD 350% · Atk 3591 · HP 8906","#3 · Spd 232 · CC 86% · CD 350% · Atk 3400 · HP 9005","#4 · Spd 237 · CC 76% · CD 347% · Atk 3591 · HP 8259","#5 · Spd 228 · CC 81% · CD 350% · Atk 3400 · HP 9652"],"slots":6,"speed":"Speed239","cmp":true,"others":0,"warn":false}
+   any hero: {"builds":["#1 · Spd 236 · CC 100% · CD 347% · Atk 4146 · HP 8189","#2 · Spd 234 · CC 100% · CD 350% · Atk 4092 · HP 8189","#3 · Spd 243 · CC 99% · CD 343% · Atk 4146 · HP 8637","#4 · Spd 241 · CC 97% · CD 348% · Atk 4092 · HP 8637","#5 · Spd 234 · CC 100% · CD 349% · Atk 3989 · HP 8189"],"slots":6,"speed":"Speed236","cmp":true,"others":5,"warn":false}
+2) preset saved: Eligos auto · 6 items
+   moves listed: 5
+3) clean-up: {"head":"24 spare items now · 15 after this plan (−9).","cols":["Extract / sell 9","Locked 0","Park on a hero 0"],"groups":["Weapon · Weakening 2 to do tick all done","Helmet · Reversal 1 to do tick all done","Necklace · Counter 1 to do tick all done","Ring · Speed 1 to do tick all done","Ring · Reversal 1 to do tick all done","Boots · Weakening 1 to do tick all done","Boots · Pursuit 1 to do tick all done","Boots · Lifesteal 1 to do tick all done"]}
+   with Rhianna in "don't gear" (her six slots are full):  ["Extract / sell 9","Locked 0","Park on a hero 0"]
+   first group ticked done: 24 spare items now · 15 after this plan (−9) · 2 ticked as done. · Weapon · Weakening 0 to do · 2 done untick all
+   after a reload: 24 spare items now · 15 after this plan (−9) · 1 ticked as done. · ticks saved: 1
+   least valuable first: ["Extract / sell 8","Locked 0","Park on a hero 0"]
+4) target: Remembered for Eligos: damage · spd 230+ · Speed (add them to "Heroes you are gearing" to gear them with the others)
+   list: 1 Eligos damage · spd 230+ · Speed2 Rhianna and Luciella damage · spd 309+ (by class)3 Arbiter Vildred damage · spd 230+ (by class)
+    1. Eligos damage · spd 230+ · Speed Spd 239→236 · CC 87→100% · CD 350→347% · Atk 3591→4146 · HP 8259→8189 · Def 1055→889 · 5 items to change · from Arbiter Vildred
+    2. Rhianna and Luciella damage · spd 309+ (by class) Spd 319→319 · CC 92→92% · CD 271→271% · Atk 2461→2461 · HP 9106→9106 · Def 913→913 · 0 items to change
+    3. Arbiter Vildred damage · spd 230+ (by class) Spd 238→241 · CC 98→82% · CD 288→300% · Atk 4250→3695 · HP 7903→7973 · Def 832→995 · 5 items to change · from Eligos
+   presets: 3 · items 18 · used twice: 0 · remembered target kept after reload: {"goal":"damage","min":{"spd":230},"set4":"SpeedSet","set2":[]}
+errors: []
+== tests/e2e/gear-cards.e2e.js
+1400px: tiles 150, detail {"main":"✚ Effect Resistance60%","subs":5,"score":"Score (estimated)87"}, horizontal overflow false
+table view: rows 150, cards hidden true, remembered "table"
+by hero: 8 heroes; [["Arbiter Vildred",6,"Immunity"],["Belian",6,"Critical"],["Landy",6,"no full set"]]
+detail from hero view: Epic Weapon
+390px: tiles 150, detail {"main":"✚ Effect Resistance60%","subs":5,"score":"Score (estimated)87"}, horizontal overflow false
+errors: []
+== tests/e2e/gear-details.e2e.js
+1) items read: 33 · with pictures: 33 (2 from a details panel) · design pictures (#79): 17 · watcher log size <n> characters (pictures not in it)
+2) cards: 33 · with the game picture: 33
+3) what to do: Enhance Worth a try. Enhance to +9, look at the new roll, then decide. About 100% of the time it ends at 85+ (after reforge).
+   screenshot shown: true · boxes to fix: 13 · numbers: 220 6 4 16 13 · Score55
+   simulator: Simulate enhancing to +15 Usual result: score 86–90 (worst 82, best 94; after reforge ~99) 100% of the time it ends at 85+ (your "keep" line) · 2% of the time it gets good speed One try:+9 Attack +5%+12 Effect Resistance +4%+15 Effect Resistance +5%Result: Atk
+4) after fixing speed 4 → 5: 1 fixed by you · read: Speed 4 · Score55
+   read again from the game → still: 220 6 5 16 13 1 fixed by you
+   "Back to what was read": 220 6 4 16 13 · fixed note gone: true
+5) "Roll again" gives another try: true
+   +15 level 85: Reforge Reforge it (level 85 → 90): score 79 → 89. · Reforge (level 85 → 90)Attack 7% → 8%Health 22% → 27%Speed 4 → 4Effect Resistance 18% → 22%Score 79 → 89
+   worn: Keep Keep it: one of your heroes wears it.
+errors: []
+== tests/e2e/gear-grid.e2e.js
+1) Full, +15 weapons: Weapon · 16 tiles, 16/16 exactly right
+    +15 lv90 Epic RiposteSet worn locked | +15 lv90 Epic - worn | +15 lv88 Epic - worn locked | +15 lv90 Epic - worn locked | +15 lv88 Epic - worn locked | +15 lv90 Epic - worn locked | +15 lv88 Epic - worn locked | +15 lv88 Epic - worn locked | +15 lv88 Epic - worn locked | +15 lv88 Epic - worn locked | +15 lv90 Epic - worn locked | +15 lv88 Epic - worn locked | +15 lv88 Epic - worn locked | +15 lv88 Epic - locked | +15 lv88 Epic - locked | +15 lv90 Epic - worn locked
+    judged: {"read":16,"added":16,"counts":{"worn":14,"keep":2},"failed":0} · labels: ["grey:WORN","grey:WORN","grey:WORN","grey:WORN","grey:WORN","grey:WORN","grey:WORN","grey:WORN","grey:WORN","grey:WORN","grey:WORN","grey:WORN","grey:WORN","green:KEEP 101","green:KEEP 101","grey:WORN","grey:↓ scroll to read","grey:↓ scroll to read","grey:↓ scroll to read","grey:↓ scroll to read"]
+2) Full, +0..+15 weapons: Weapon · 16 tiles, 16/16 exactly right · panel read too: Weapon WeakeningSet
+    +6 lv85 Epic WeakeningSet SELECTED | +15 lv85 Epic - locked | +15 lv85 Epic - locked | +15 lv85 Epic - locked | +0 lv85 Epic WeakeningSet | +0 lv85 Epic - | +9 lv85 Epic - | +0 lv85 Epic - | +0 lv85 Epic - | +0 lv85 Epic - | +0 lv85 Epic WeakeningSet | +0 lv85 Epic - | +6 lv85 Epic WeakeningSet | +0 lv85 Epic WeakeningSet | +0 lv85 Epic - | +0 lv85 Epic -
+    labels: ["ENHANCE 55","REFORGE 79","REFORGE 82","REFORGE 83","EXTRACT 25","EXTRACT 26","ENHANCE 55","EXTRACT 30","EXTRACT 32","EXTRACT 34","EXTRACT 28","EXTRACT 27","ENHANCE 46","EXTRACT 31","EXTRACT 27","EXTRACT 24","↓ scroll to read","↓ scroll to read","↓ scroll to read","↓ scroll to read"]
+3) gear-view-score-top-wide.jpg → Not the inventory in the Full format · tiles 0 · labels taken off true
+3) gear-weapon-wide.jpg → Not the inventory in the Full format · tiles 0 · labels taken off false
+3) gear-view-menu2-wide.jpg → Not the inventory in the Full format · tiles 0 · labels taken off false
+4) saved from the screen: 33 items, 33 different (32 tiles + the details panels' items)
+5) learned from the panel: ["WeakeningSet"] · selected tile now: +6 lv85 Epic WeakeningSet SELECTED · next time Weakening tiles: 5
+6) owner's PC, "all" tab: Inventory (Full) read · 9 tiles read · 3 Weakening from the badge
+   marks: ["EXTRACT 32","EXTRACT 34","EXTRACT 31","EXTRACT 26","EXTRACT 28","EXTRACT 25","EXTRACT 33","EXTRACT 27","EXTRACT 32","✗ numbers unclear","✗ open its slot tab","✗ open its slot tab","↓ scroll to read","↓ scroll to read","↓ scroll to read","↓ scroll to read"]
+errors: []
+== tests/e2e/gear-panel.e2e.js
+1) gear-weapon-wide.jpg {"note":"Item already read: Weapon · Attack 220","item":"Epic Weapon +6 lv85 · WeakeningSet · Attack 220 · AttackPercent 6, Speed 4, EffectResistancePercent 16, CriticalHitDamagePercent 13","problems":[],"gone":false,"verdict":"enhance (score 45) 2 rolls left: expected ~57, best ~61, already 4 speed"}
+1) gear-helmet-heroic-wide.jpg {"note":"Item already read: Helmet · Health 540","item":"Heroic Helmet +0 lv85 · ResistSet · Health 540 · EffectivenessPercent 8, CriticalHitDamagePercent 4, HealthPercent 8","problems":[],"gone":false,"verdict":"extract (score 21) Even a good outcome (~61) stays below 60"}
+1) gear-helmet-equipped-wide.jpg {"note":"Item already read: Helmet · Health 2765","item":"Epic Helmet +15 lv88 · ImmunitySet · Health 2765 · HealthPercent 8, DefensePercent 7, Speed 17, EffectivenessPercent 17","problems":[],"gone":false,"verdict":"keep (score 66) Speed piece (17 speed)"}
+1) gear-armor-wide.jpg {"note":"Item already read: Armor · Defense 60","item":"Epic Armor +0 lv85 · WeakeningSet · Defense 60 · EffectResistancePercent 5, HealthPercent 8, Speed 3, CriticalHitChancePercent 3","problems":[],"gone":false,"verdict":"extract (score 24) Even a good outcome (~64) stays below 60"}
+1) gear-boots-wide.jpg {"note":"Item already read: Boots · DefensePercent 29","item":"Epic Boots +7 lv85 · WeakeningSet · DefensePercent 29 · AttackPercent 14, CriticalHitChancePercent 10, Speed 2, CriticalHitDamagePercent 7","problems":[],"gone":false,"verdict":"extract (score 42) Even a good outcome (~58) stays below 60"}
+1) gear-necklace-wide.jpg {"note":"Item already read: Necklace · CriticalHitChancePercent 11","item":"Epic Necklace +0 lv85 · WeakeningSet · CriticalHitChancePercent 11 · EffectResistancePercent 6, HealthPercent 8, Speed 2, EffectivenessPercent 5","problems":[],"gone":false,"verdict":"extract (score 23) Even a good outcome (~63) stays below 60"}
+1) gear-ring-wide.jpg {"note":"Item already read: Boots · DefensePercent 29","item":"Epic Boots +7 lv85 · WeakeningSet · DefensePercent 29 · AttackPercent 14, CriticalHitChancePercent 10, Speed 2, CriticalHitDamagePercent 7","problems":[],"gone":false,"verdict":"dup"}
+2) 16:9 weapon: {"note":"Item already read: Weapon · Attack 220","item":"Epic Weapon +6 lv85 · WeakeningSet · Attack 220 · AttackPercent 6, Speed 4, EffectResistancePercent 16, CriticalHitDamagePercent 13","problems":[],"gone":false,"verdict":"dup"}
+2b) gear-view-score-wide.jpg {"note":"Item already read: Weapon · Attack 220","gone":false,"verdict":null}
+2b) gear-view-menu-wide.jpg {"note":"Not an item's details panel","gone":true,"verdict":null}
+2b) gear-view-full-wide.jpg {"note":"Item already read: Weapon · Attack 220","gone":false,"verdict":"dup"}
+3) substat modification: {"note":"Not an item's details panel","item":null,"problems":null,"gone":true,"verdict":null}
+4) saved items: 21 · overlay posts: [["yellow left ENHANCE · score 55 → 62 | Import gear.txt on the Gear page to see whom it suits"],["red left EXTRACT · score 25 → 28 | Import gear.txt on the Gear page to see whom it suits"],["green left KEEP · score 91 | Import gear.txt on the Gear page to see whom it suits"],["red left EXTRACT · score 28 → 31 | Import gear.txt on the Gear page to see whom it suits"],["red left EXTRACT · score 53 → 62 | Import gear.txt on the Gear page to see whom it suits"],["red left EXTRACT · score 27 → 30 | Import gear.txt on the Gear page to see whom it suits"],["red left EXTRACT · score 53 → 62 | Import gear.txt on the Gear page to see whom it suits"],["yellow left ENHANCE · score 55 → 62 | Import gear.txt on the Gear page to see whom it suits"],["yellow left ENHANCE · score 55 → 62 | Import gear.txt on the Gear page to see whom it suits"]]
+   gear page info: Game watcher: watching "test" · screen: other / not taught · 21 items read from the screen · positions built in · Not an item's details panel
+5) item read before, with heroes: dup · [["KEEP · score 91 | Upgrade for Lilias (+36.3), Tamarinne (+34.4)"]]
+errors: []
+== tests/e2e/gear-plans.e2e.js
+1) designs seen: 22 · with a name: ["Abyss Drake Bonesword (Weapon)","Armor of Agony (Armor)","Boots of Agony (Boots)","Bow of Agony (Weapon)","Bow of Grudges (Weapon)","Hellish Essence Crown (Helmet)","Palace Maid Headdress (Helmet)","Restraints of Agony (Necklace)"]
+   items: 38 · with a name: 19 · Bow of Agony: 11
+2) gallery: (22, 8 with a name) · 22 pictures
+   renamed a design → its items: Test Axe, Test Axe, Test Axe
+3) speed (mine / RTA helper): [["c2007",160,160],["c1117",145,145],["c1022",144,144],["c1089",134,134],["c1109",146,146],["c5071",142,142],["c1067",160,160],["c1019",130,130]] · all equal: true
+4) Arbiter Vildred's weapon tried on Belian: table rows 9 · Arbiter Vildred would lose it: speed 160 → 156, attack 1658 → 1565, health 7330 → 6911. Best spare weapon for them: ? Weapon · Attack 515 · +15 (speed 164, attack 2273). · ["Plan this move","Plan both moves"]
+   moves: ["Speed Weapon · Attack 60 · +0: Arbiter Vildred → Belian ✕","? Weapon · Attack 515 · +15: inventory → Arbiter Vildred ✕"]
+   after ticking the first and "Clear the ticked ones": 1 left
+5) now: Now (gear.txt)+ New preset☆ gear this hero⊘ don't gear Arbiter Vildred Attack1658Health7330Defense852Speed160Crit Chance42%Crit Damage156%Effectiveness25%Effect
+   new preset: {"tabs":["Now (gear.txt)","RTA speed","+ New preset","☆ gear this hero","⊘ don't gear"],"filled":6,"cmp":9,"warn":""}
+   two slots emptied, boots changed: {"tabs":["Now (gear.txt)","RTA speed","+ New preset","☆ gear this hero","⊘ don't gear"],"filled":4,"cmp":9,"warn":""}
+   "Fill empty slots": {"tabs":["Now (gear.txt)","RTA speed","+ New preset","☆ gear this hero","⊘ don't gear"],"filled":6,"cmp":9,"warn":""}
+   "Show the moves": ["? Weapon · Attack 515 · +15: inventory → Arbiter Vildred ✕","Immunity Ring · Effect Resistance 60% · +15: inventory → Arbiter Vildred ✕","Hit Boots · Speed 45 · +15: inventory → Arbiter Vildred ✕"]
+   after the watcher saved the store again: presets 1 · moves 3
+   deleted: ["Now (gear.txt)","+ New preset","☆ gear this hero","⊘ don't gear"]
+errors: []
+== tests/e2e/gear-score.e2e.js
+1) gear-view-full2-wide.jpg: game's score read on 16/16 tiles exactly · panel: 14
+1) gear-view-full-wide.jpg: game's score read on 16/16 tiles exactly · panel: 55
+2) the first Full screen again: Inventory (Full) read · <n> ms ( 16 scores kept)
+   the Bow of Agony panel again (another screen, same panel): published from what was read before: true · Item already read: Weapon · Attack 220
+3) default: {"card":"55","detail":"Score55","keep":"85","mode":"game","todo":"Enhance Worth a try. Enhance to +9, look at the new roll, then decide. About 100% of the time it ends at 85+ (after reforge)."}
+   Fribbels gear score: {"card":"45","detail":"Gear score45","keep":"60","mode":"wss","todo":"Enhance Worth a try. Enhance to +9, look at the new roll, then decide. About 100% of the time it ends at 60+ (after reforge)."}
+   gear.txt items: estimated game scores, e.g. Weapon +0: 21 (gear score 19) · Helmet +15: 54 (gear score 54) · Armor +9: 48 (gear score 44) · Necklace +15: 41 (gear score 42)
+4) reading speed: fast ×0.5 · options: Fastest (4× as often: for reading the whole inventory) / Fast (reads twice as often) / Normal / Slow (lighter on the PC)
+5) storage full, the necklace panel: ["EXTRACT · score 27 → 30 / Even a good outcome (~63) stays below 60 / Import gear.txt on the Gear page to see whom it suits / ⚠ Not saved: the app's storage is full"]
+   designs stored small: yes
+errors: []
+== tests/e2e/gear-upgrades.e2e.js
+1) weapon named Bow of Agony → design picture
+1) ring named Ring of Agony → design picture + +15
+1) helmet named Bow of Agony → drawn art + +15
+2) item upgrades:
+   Enhance next: 12 · first: Bow of Agony · Attack 220 · +6score 55 → usually 86–90 at +15 · 100% reach 85+
+   Reforge: 12 · first: 85+15Critical Boots · Attack 60% · +15score 85 → 99 (+14)
+   Modify a substat: 10 · first: 85+15Health Boots · Defense 60 · +15Health 338 → Critical Hit Chance ~8% · score about +7
+   clicked the first → details of that item: true · simulator shown: true
+errors: []
+== tests/e2e/guild-basics.e2e.js
+start: No guild yet. Go to Setup to create or join one.
+setup: Guild code: <code> (keep it within your guild: anyone with it can read and edit). | Moonlight · this device only — connect Firebase in Setup to share · you are Ann
+summary A: Defenses cleared0/11/2 teams Attacks1-1win rate 50% Attacks left this war (guild)2You: 2 Members who still have attacks this warAnn (2)
+card A: RivalOne · Left 1 UnassignedAnn ⧉ Edit Team 1 cleared by Ann Landyaoebarrier+4Seaside Bellonaaoedebuffer+3Tamarinneaoeattack buff+5 Speed: Seaside Bellona 231 SB: Speed+Crit, Alexa Team 2 Belianaoecontrol+5Lunacr pushdebuffer+3Krauaoecontrol+4 E7DaT knowledge Watch for: blocks Souls (Belian) Log att
+portraits loaded: 6/6
+B live: Defenses cleared0/11/2 teams Attacks1-1win rate 50% Attacks left this war (guild)2You: 2 Members who still have attacks 
+members: Ann2250%0 / 04 heroes
+war 2 card: rivalone UnassignedAnn ⧉ Edit Team 1 Landyaoebarrier+4Seaside Bellonaaoedebuffer+3Destinacleansecr push+2 Beaten before by: Ruele of Light + Lilias + Arbiter Vildred (1-0, similar) Not enough information · Best lead: Ruele of Light + Lilias + Arbiter Vildred (
+ideas: Who can take what guild historyrivalone team 1: Ann (owns Ruele of LightLiliasArbiter Vildred · 1-0)
+attack dialog counters: Worked before: Ruele of Light + Lilias + Arbiter Vildred (1-0)
+filled: Ruele of Light, Lilias, Arbiter Vildred
+counters: Attack teamRecordMatchUsed byOwned byRuele of LightLiliasArbiter Vildred1-0same teamAnnAnn
+enemy history: Seen in 2 wars · guild record vs them: 1-1 No information (for you, latest defense) Team 1: Not enough informationVs similar teams (2 of 3 heroes): 1-1Best lead: Ruele of Light + Lilias + Arbiter Vildred (1-0, vs a similar team) Team 2: No informationThis team has not been recorded yet. Their heroes
+members after: AnnD1: Belian, Ruele of Light, RaviD2: —3250%1 / 04 heroes
+invitee lands on: setup | code saved: true | url hash cleared: true
+mobile hscroll: false
+index.html Orbis Lens
+rta.html Orbis Lens · RTA
+gear.html Orbis Lens · Gear
+errors: []
+== tests/e2e/guild-dots.e2e.js
+Newbie: player=yellow teams=yellow/cleared
+RivalOne: player=red teams=green/red
+Quiet: player=red teams=grey/red
+tooltip RivalOne t1: Proven counter + your gear checks out | Guild record vs this exact team: 2-0 | Proven counter you own: Ruele of Light + Lilias + Arbiter Vildred (2-0, by Ann, Bob) | You outspeed them: 280 vs their fastest ~250. | Also owned by: Ann, Bob
+filter red -> RivalOne,Quiet
+history:  Seen in 2 wars · seasons: Season 12, Season 11 · guild record vs them: 1-2 No chance right now (for you, latest defense) Team 1: Proven counter + your gear checks outGuild record vs this exact team: 2-0Proven counter you own: Ruele of Light + Lilias + Arbiter Vildred (2-0, by Ann, Bob)You outspeed them: 280 vs their fastest ~250.Also owned by: Ann, Bob Team 2: No chance right nowGuild record vs this exact team: 0-2Lost to it repeatedly and never won. Needs a new plan. Their heroes over time HeroSeenLatest speedHighestLast seenLandy2×——<date>Seaside Bellona2×250250<date>Tamarinne2×210210<date>Belian2×——<date>Luna2×——<date>Krau2×——<date> Builds notedSB: Speed+Crit, Ale
+no gear: Newbie=yellow ; RivalOne=proven/red ; Quiet=grey/red
+mobile hscroll: false
+errors: []
+== tests/e2e/guild-popout-watch.e2e.js
+POP RivalOne: Your attacks left this war: 3 · tip: “Watch game” picks the player for you RivalOne · L1 Team 1 · Proven counter + your gear checks out LandySeaside BellonaTamarinne Speed: Tamarinne 210 Guild record vs this exact team: 2-0Proven counter you own: Ruele of Light + Lilias + Arbiter Vildred (2-0, by Ann, Bob)You outspeed them: 280 vs their fastest ~250. Also owned by: Ann, Bob WonLost Team 2 · No chance right now Belian
+pop dots: red,green,red
+after Next: Your attacks left this war: 3 · tip: “Watch game” picks the player for you Quiet
+typed quiet -> Your attacks left this war: 3 · tip: “Watch game” picks the 
+logged: [["Cy",1,"win",["Ruele of Light","Lilias","Arbiter Vildred"],{"c2007":280}]]
+pop after win: Your attacks left this war: 2 · tip: “Watch game” picks the player for you RivalOne · L1 cleared Team 1 · Proven counter + your gear checks out LandySeaside BellonaTamarinne Speed: Tamarinne 210 Team 
+watch: {"current":"RivalOne","read":""}
+pop now shows: Your attacks left this war: 2 · tip: “Watch game” picks the 
+errors: []
+== tests/e2e/gw-autowar.e2e.js
+wars at start: []
+overview read: vs TestEnemies · Enemy side: Stinger Fortress · Darkwood Fortress · Vortex Fortress {"ourGuild":"TestHome","enemyGuild":"TestEnemies"}
+wars after the overview: ["TestEnemies:active [Stinger Fortress, Darkwood Fortress, Vortex Fortress]"]
+banner: New war vs TestEnemies started by itself (read from the game's Guild War screen). Undo OK | visible: true
+selected war: TestEnemies
+after reading it again: ["TestEnemies:active [Stinger Fortress, Darkwood Fortress, Vortex Fortress]"]
+after Undo: []
+after New war (form): ["Hand Made Guild:active"] · season Season 9
+after reading the undone guild again (expected: only Hand Made Guild): ["Hand Made Guild:active"]
+a page opened later selects (expected Hand Made Guild, 1 war): Hand Made Guild · wars: 1
+errors: []
+== tests/e2e/gw-defense.e2e.js
+defense reader: Defense: 6/6 heroes recognised
+Guild War page: Seen in game: Round 1: Rhianna and Luciella, Lionheart Cermia, Kawerik · Round 2: Frieren, Lisette, Renoa Save as this enemy's defense “?” = not sure: type those heroes in; the app remembers them for 
+editor prefilled: ["Rhianna and Luciella","Lionheart Cermia","Kawerik","Frieren","Lisette","Renoa"]
+saved: {"targets":[["Rival7",[3,3]]],"learned":1}
+read again after learning: {"note":"Defense: 6/6 heroes recognised","first":{"code":"c1071","sure":true}} (Bellona = c1071)
+errors: []
+== tests/e2e/gw-fortress.e2e.js
+  kept on the war: {"enemy":["Stinger Fortress","Darkwood Fortress","Vortex Fortress"]}
+Stinger (2000×1070): enemy Stinger Fortress · Stinger Fortress (enemy): 9 defenders + keep (10 names read, 0 beaten)
+  names: ["AlphaOl","BravoKnight","CharlieRose","Delta7","EchoMoon","Foxtrot","GolfStar","HotelBlue","IndiaRain","Tango"] → 9/10 exactly right
+Guild War page: Enemy Stinger Fortress 10 defenders · read from the game and saved by itself · 1 name not sure: tap that player in the g
+corrected: AlphaOl → Alpha01 · Saved by itself: 1 name corrected.
+targets now: 10 all in Stinger: true · keep: ["Tango"]
+beaten from the map: ["Alpha01","NotInTheWar","Tango"] · targets 11 · War ends read from the gamein about 11 hoursaround <day> <time>
+card: read from the game Beaten: the fortress map showed a grey ring (<when, who>). Not beaten
+after "Not beaten" on Alpha01 and a map showing Tango standing again: ["NotInTheWar"]
+fortress filter offers: ["All fortresses","Stinger Fortress","Darkwood Fortress","Vortex Fortress"]
+War tab fortress filter: Stinger 11 · Darkwood 0 · first card: BravoKnight · Stinger Fortress UnassignedAnn ⧉ Edit Defense not scouted yet: open this pla
+name fixes remembered: {"alphaol":"Alpha01"}
+our overview: vs TestEnemies · Our side: Domino Fortress · Crown Fortress · Log Fortress · {"side":"ours","names":["Domino Fortress","Crown Fortress","Log Fortress"],"ourGuild":"TestHome","enemyGuild":"TestEnemies","ourServer":"","enemyServer":"","endsIn":600,"endsAt":"<iso>"}
+steam-gw-map-ours-domino-wide.jpg: ours Domino Fortress · beaten 6 · 8/9 names exact ["Victor9","Whiskey","XrayBeam","Yankeel","ZuluWave","AmberFox","BirchOwl","CedarElk","KeepOne"]
+  saved ours: Saved by itself: 8 new members.
+  War tab "Our side": Our side read from the gameDomino Fortress: Victor9 ✗, Whiskey, XrayBeam, Yankeel ✗, ZuluWave ✗, AmberFox ✗, BirchOwl ✗, CedarElk ✗, KeepOne (keep)✗ = beaten (g
+  members now: 9
+steam-gw-map-ours-crown-wide.jpg: ours Crown Fortress · beaten 3 · 7/10 names exact ["DuneHawk","FrostBee","EmberCat","GaleWolf","HazelRay","Ivoryjay","JadelLynx","KestrelO","ParchBat","KeepTwo"]
+steam-gw-map-ours-log-wide.jpg: ours Log Fortress · beaten 3 · 9/10 names exact ["MapleDog","NovakKoi","OnyxYak","PineMole","QuartzEel","RubyHen","SageGnu","TealAnt","UmberPig","KeepThree"]
+Darkwood (1228×691): enemy Darkwood Fortress · Darkwood Fortress (enemy): 9 defenders + keep (10 names read, 0 beaten)
+  names: ["Kilo88","LimaBean","MikeTower","November","Oscarwild","PapaBear","QuebecCat","Romeo5","SierraSky","Uniform"] → 9/10 exactly right
+overview is not a map: Not a fortress map (no fortress indicator)
+window with title bar [2000,1088] → game {"x":0,"y":18,"w":2000,"h":1070} (expected y 18, h 1070)
+enemy defense (2000×1070): Defense: 6/6 heroes recognised ["Rhianna and Luciella","Lionheart Cermia","Kawerik","Frieren","Lisette","Renoa"]
+errors: []
+== tests/e2e/gw-offense.e2e.js
+offense: Offense Team vs りょうちゃん: their defense 6/6, your teams 6/6 heroes recognised
+  enemy: りょうちゃん · their teams: [["Rhianna and Luciella","Perfumer Byblis","Estelle"],["School Nurse Yulha","Bunny Girl Mafia Yufine","Rinak"]]
+  my teams: [["School Nurse Yulha","Aubade Ludwig","Moon Bunny Dominiel"],["Argent Waves Hwayoung","Lady of the Scales","Eye of the Abyss Fumyr"]]
+  saved as their defense: [["Rhianna and Luciella","Perfumer Byblis","Estelle"],["School Nurse Yulha","Bunny Girl Mafia Yufine","Rinak"]] · current player: りょうちゃん
+  status: りょうちゃん's defense was saved from the game's Offense Team screen. · "how did it go" shown before the fight: false
+  attack ideas: ["Try: Schnielaoebarrier+3👍👎Ruele of Lightbarriercleanse+2👍👎Arbiter Vildredaoeattack buff+2👍👎E7DaT knowledge Schniel: Removes the debuffs (vs Rhia","Try: Empyrean Ilynavcr push👍👎Unbound Knight Arowellbarriercontrol+4👍👎Little Queen Charlottecr pushimmunity+1👍👎E7DaT knowledge Empyrean Ilynav: C"]
+  no hero in both: true
+  each idea has a damage dealer: true
+  👎 on the first idea's first hero: gone from it: true · saved as my notes: -1
+  my side changed: readings 0 · after "Read again": 1 · the button shown on the Guild War page: true
+battle: Battle: AmberFox vs りょうちゃん, round 1 {"round":1,"left":"AmberFox","right":"りょうちゃん"}
+  War tab asks: Your attack on りょうちゃん (seen in the game). How did it go? Round 1 (School Nurse Yulha, Aubade Ludwig, Moon Bunny Dominiel against Rhianna and Luciella, Perfumer Byblis, Es
+  logged: ["AmberFox round 1 win: School Nurse Yulha, Aubade Ludwig, Moon Bunny Dominiel against Rhianna and Luciella, Perfumer Byblis, Estelle","AmberFox round 2 loss: Argent Waves Hwayoung, Lady of the Scales, Eye of the Abyss Fumyr against School Nurse Yulha, Bunny Girl Mafia Yufine, Rinak"]
+  attacks left for me: 3 → 2 · question gone: true
+a later moment of the fight: Battle: AmberFox vs りょうちゃん, round 1 · question back (must not be): false
+same battle from its result window -> attack records: 2 (2 = not logged twice)
+note: Note by BirchOwl: "Storm Sword Yulha" {"author":"BirchOwl","text":"Storm Sword Yulha"}
+  War tab asks: A note read from the game, by BirchOwl: “Storm Sword Yulha”. Which enemy is it about? choose…ミカちゃま · Stinger F · offered: りょうちゃん · Stinger Fortress
+  on that player's notes: "Note in the game by BirchOwl: Storm Sword Yulha"
+  the same note again -> asked again (must not be): false
+steam-gw-map-mixed-scripts-wide.jpg: offense / battle / note events: none · Not the Offense Team screen · No battle on screen · No note window
+steam-gw-result-attack-wide.jpg: offense / battle / note events: none · Not the Offense Team screen · No battle on screen · No note window
+steam-gw-member-tower-wide.jpg: offense / battle / note events: none · Not the Offense Team screen · No battle on screen · No note window
+steam-guild-checkin-wide.jpg: offense / battle / note events: none · Not the Offense Team screen · No battle on screen · No note window
+errors: []
+== tests/e2e/gw-overlay.e2e.js
+guild page: targets ["Rival7"] · sees the watcher running: true
+overlay after the name was read: {"guild":["card \"Rival7\" "],"text":"Rival7"}
+<n> s later (the page repeats its layer): {"guild":["card \"Rival7\" "],"text":"Rival7"}
+page left in the game: {"guild":[],"text":""}
+markers on the game: ["guild-fort:0 [] grey","guild-fort:1 [?] yellow"]
+hover the "?" marker: {"ok":true,"shown":"block","text":"Rlval8Name not sure: pick a spelling, type it, or tap them in the gameUse this spelling:Rival8Riva18","buttons":["Rival8","Riva18"],"input":true}
+   off the red circle: {"marker":true,"card":true,"cardAboveMarkerBottom":true}
+after clicking "Rival8" on the game: {"boxes":["Rival7","Rival8"],"targets":["Rival7","Rival8"],"msg":"\"Rlval8\" changed to \"Rival8\" on the game, and saved."} (the same record renamed: no "Rlval8" left)
+markers now: ["guild-fort:0 []","guild-fort:1 []"] · card closed: true
+after typing "Rival7b" on the game: ["Rival7b","Rival8"]
+snow: page "left" events 0 (0 = never left) · names read 8 · one snowy frame alone counts as the page: true
+   defense reader: Defense: 5/6 heroes recognised ["Defense: 4/6 heroes recognised (checking again…)","Defense: 5/6 heroes recognised (checking again…)","Defense: 5/6 heroes recognised"]
+errors: []
+== tests/e2e/gw-result.e2e.js
+own map: Left fortress (our side): 8 defenders + keep (9 names read, 0 beaten) · side ours
+  names: ["AmberFox","BirchOwl","CedarElk9","DuneHawk","FrostBee22","GaleWolf","HazelRay7","Marlows8","KeepOne7"] · exactly right 8 of 9
+  saved: Saved by itself: 1 new members. · members ["AmberFox","Ann","BirchOwl","DuneHawk","FrostBee22","GaleWolf","HazelRay7","KeepOne7","Marlow8"]
+tower page: Read "AmberFox" · Defense: 5/6 heroes recognised · [["Lisette","Kawerik","Rinak"],["Eye of the Abyss Fumyr","Notos?","Rhianna and Luciella"]]
+window 1: Failed defense: AmberFox vs りょうちゃん · defeat, defeat · 10/12 heroes recognised
+  other readers: ["Not a fortress map (no fortress indicator)","Waiting for a player's page…"] · events none
+  read: {"type":"defense","ok":false,"side":"ours","left":"AmberFox","right":"りょうちゃん","results":["defeat","defeat"]}
+  logged defenses: ["AmberFox round 1 lost vs りょうちゃん: Kawerik, Rinak against Rinak, Dragon King Sharun, Briar Witch Iseria","AmberFox round 2 lost vs りょうちゃん: Rhianna and Luciella, Eye of the Abyss Fumyr against Zio, Tidal Rift Elvira, Successor Taeyou"]
+  banner: Logged from the game: りょうちゃん attacked AmberFox: round 1 lost (Kawerik, Rinak against Rinak, Dragon King Sharun, Briar Witch Iseria) · round 2 lost (Rh
+steam-gw-result-attack-wide.jpg: Successful attack: りょうちゃん vs BirchOwl · victory, victory · 11/12 heroes recognised
+steam-gw-result-attack2-wide.jpg: Successful attack: りょうちゃん vs CedarElk9 · victory, victory · 11/12 heroes recognised
+defenses now: 6 ["AmberFox r1 lost vs りょうちゃん [2+3 heroes]","AmberFox r2 lost vs りょうちゃん [2+3 heroes]","BirchOwl r1 lost vs りょうちゃん [3+3 heroes]","BirchOwl r2 lost vs りょうちゃん [2+3 heroes]","CedarElk9 r1 lost vs りょうちゃん [3+3 heroes]","CedarElk9 r2 lost vs りょうちゃん [2+3 heroes]"]
+attacks (none of ours yet): 0
+same window again -> defenses: 6
+after Undo -> defenses: 4 · members beaten: ["AmberFox","BirchOwl"]
+shown once more after Undo -> defenses (an undone result is not logged again): 4
+our attack: ["Ann round 1 win (token): 3 heroes against Rinak, Dragon King Sharun, Briar Witch Iseria","Ann round 2 loss (token): 3 heroes against Zio, Tidal Rift Elvira, Successor Taeyou"]
+  attacks left for me: 3 → 2 · banner: Logged from the game: Ann attacked りょうちゃん: round 1 won (Lisette, Kawerik, Rinak against Ri
+  the enemy's saved defense now: [3,3] · War tab: "Defenses cleared0/71/14 teams"
+kept while the page was closed -> attacks: 4 ["Ann r1 win","Ann r2 win"] · still waiting: 0 · attacks left for me: 1
+battle records kept: 5 battles, 10 rounds, 20 attacking heroes
+errors: []
+== tests/e2e/gw-scripts.e2e.js
+war: ["NightOwls:active"] · enemy server japan
+map: Stinger Fortress (enemy): 6 defenders + keep (7 names read, 0 beaten)
+  names: ["りょうちゃん ✓official (jpn) [also: DES3BYA]","ミカちゃま ✓official (jpn) [also: 和也, カカちゃま, hE]","sukiyaki2417 ✓official [also: sukiyaki2418]","和也 ✓official (chi_sim) [also: iu]","さくら ✓official (jpn) [also: 3<HB]","ティーナ ✓official (jpn) [also: 和也, ティ, TA]","龙猫乐乐 ✓official (chi_sim) [also: 施猫ホホ, TWEE]"]
+  exactly right: 7 of 7 · pictures: 7
+  watcher said while reading: 7 progress notes, first: "Reading the names on this map… 1 of 7" · last: "✓ 7 names read"
+  overlay card: 7 working states · "… Reading the names on this map… 1 of 7" → "✓ 7 names read"
+  Guild War page says: "✓ 7 names read"
+  saved: Saved by itself: 7 new.
+stronghold: Defense: 6/6 heroes recognised · Read "龙猫乐乐" · options []
+  teams: [["Rhianna and Luciella","Mei Lin","Frieren"],["Lisette","Monarch of the Sword Iseria","Bunny Girl Mafia Yufine"]]
+  Guild War page: "Seeing: 龙猫乐乐" · Seen in game · 龙猫乐乐: Round 1: Rhianna and Luciella, Mei Lin, Frieren · Round 2: Lisette, Monarch of the Sword Iseria, Bunny Girl Mafia Yufine Save as 
+  saved defense: [["Rhianna and Luciella","Mei Lin","Frieren"],["Lisette","Monarch of the Sword Iseria","Bunny Girl Mafia Yufine"]] · keep true
+change seen: Changed since it was saved: Round 2 was Lisette, Monarch of the Sword Iseria, Bunny Girl Mafia YufineSeen in game · 龙猫乐乐: Round 1: · button: "Update 龙猫乐乐's defense"
+  edit window: This player changed their defense. Round 2 was Lisette, Monarch of the Sword Iseria, Bunny Girl Mafia Yufine.  · round 2 boxes: ["Lisette","Monarch of the Sword Iseria","Ras"]
+  after update: round 2 ["Lisette","Monarch of the Sword Iseria","Ras"] · earlier line-ups kept: [["Lisette","Monarch of the Sword Iseria","Bunny Girl Mafia Yufine"]]
+attacks: 3 per member per war · mine left 3 → 2 · the attack remembers ["Lisette","Monarch of the Sword Iseria","Ras"]
+  War tab: "Attacks left this war (guild)2You: 2 Members who still have attacks this warAnn (2)"
+steam-daily-checkin.jpg: events none · screen - · Waiting for a player's page… · name box: ""
+steam-guild-checkin-wide.jpg: events none · screen - · Waiting for a player's page… · name box: ""
+steam-gw-hall-wide.jpg: events none · screen - · Waiting for a player's page… · name box: ""
+working card left on the game at the end: 0
+errors: []
+== tests/e2e/gw-shared.e2e.js
+map: Stinger Fortress (enemy): 6 defenders + keep (7 names read, 0 beaten)
+  card: Enemy Stinger Fortress · boxes ["りょうちゃん","ミカちゃま","sukiyaki2417","和也","さくら","ティーナ","龙猫乐乐"] · why sure ["official spelling","official spelling","official spelling","official spelling","official spelling","official spelling"] · marked ["6:not sure"] · "?" on the game: 0 · buttons to press: 0
+  saved by itself: "Saved by itself: 7 new." · targets ["りょうちゃん","ミカちゃま","sukiyaki2417","和也","さくら","ティーナ","龙猫乐乐? (keep)"]
+their page: Read "龙猫乐乐" → last box "龙猫乐乐" · why sure "read on their page" · "\"龙猫乐乐\" confirmed on that player's page."
+  targets 7 → 7 (the same number: corrected, not added) · keep now: ["龙猫乐乐 (keep)"] · "?" on the game after leaving the map: 0
+places kept: ["pos","pos","pos","pos","pos","pos","keep"] · cache for the reader: {"0":7}
+the same map again: Stinger Fortress (enemy): 6 defenders + keep (7 names read, 0 beaten) · taken from the plan: 7 of 7 · names read again: 0
+  card: Enemy Stinger Fortress · why sure ["in the war plan"] · marked [] · targets still 7
+a map with no list to check against: boxes ["Juniper","白雪姫子","WillowSan","タ凪ブ","ナツメグ"] · marked ["1:not sure","3:not sure"] · read clearly 3
+  ⚠ pressed on box 2, then a page name unlike any reading -> that box: "Zephyr99" · "\"白雪姫子\" corrected to \"Zephyr99\" from that player's page, and saved."
+typed by hand: "typed by you" · target: ["TypedName1"]
+errors: []
+== tests/e2e/gw-standby.e2e.js
+wars at start: ["Old Foes:active"] · standby banner visible: false
+steam-gw-overview-ours-wide-blurred.jpg: standby event none · Not the standby page
+steam-gw-map-stinger-wide.jpg: standby event none · Not the standby page (gw-map)
+steam-gw-enemy-wide.jpg: standby event none · Not the standby page (gw-enemy)
+steam-rta-ban.png: standby event none · Not the standby page (rta-draft)
+steam-window-titlebar-lobby.jpg: standby event none · Not the standby page
+wars before the standby page: ["Old Foes:active"]
+standby 2000×1070: Standby: no war running · next war in 29 h {"minutes":1740,"season":"2026-3","text":"in 29h"} · overview reader: Not the overview (no shield / swords switch)
+banner: No Guild War right now. read from the game The game shows the standby page (season 2026-3). The next war begins about <n> <unit> (around <time>). Read 0 min ago by Ann; the game only shows whole hours, so the time is rough.
+wars: ["Old Foes:done"] · The game shows no war running, so the war vs Old Foes was marked finished. Undo OK
+shared with the guild: {"season":"2026-3","by":"Ann","hours":29}
+after Undo: ["Old Foes:active"]
+standby in a small window 1162×654 (title bar cut): Standby: no war running · next war in 29 h {"minutes":1740,"season":"2026-3"}
+after another standby reading (undone before -> left alone): ["Old Foes:active"]
+same page again: Standby: no war running · next war in 29 h · event not repeated
+overview read: Enemy side: Stinger Fortress · Darkwood Fortress · Vortex Fortress · standby reader: Not the standby page
+wars: ["TestEnemies:active","Old Foes:done"] · standby banner visible: false
+page opened after the overview: ["TestEnemies"] · banner visible: false
+page opened after the standby page: open wars [] · banner visible: true
+errors: []
+== tests/e2e/gw-states.e2e.js
+Stinger map: Stinger Fortress (enemy): 6 defenders + keep (7 names read, 0 beaten)
+  names: ["りょうちゃん","ミカちゃま","sukiyaki2417","和也","さくら (battle in progress)","ティー","龙猫乐乐"]
+  defenders found: 7 of 7 · names exactly right: 6
+middle map: Darkwood Fortress (enemy): 4 defenders + keep (5 names read, 1 beaten)
+  names: ["Juniper","白雪姫子","WillowSan (beaten)","タ凪ブ","ナツメグ"]
+  defenders found: 5 of 5 · names exactly right: 4
+  saved: Saved by itself: 5 new. · marked beaten from the map: ["WillowSan"] · targets 12
+window: Defense draw: りょうちゃん vs AmberFox · defeat, victory · 12/12 heroes recognised
+  read: {"type":"defense","ok":null,"side":"enemy","left":"りょうちゃん","right":"AmberFox","results":["defeat","victory"]}
+  attacks: ["AmberFox round 1 win: Moon Bunny Dominiel, School Nurse Yulha, Aubade Ludwig against Rhianna and Luciella, Estelle, Perfumer Byblis","AmberFox round 2 loss: Eye of the Abyss Fumyr, Argent Waves Hwayoung, Lady of the Scales against School Nurse Yulha, Bunny Girl Mafia Yufine, Rinak"]
+  banner: Logged from the game: AmberFox attacked りょうちゃん: round 1 won (Moon Bunny Dominiel, School Nurse Yulha · attacks left for me: 2
+steam-gw-enemy-attacked-wide.jpg: Read "りょうちゃん" · Defense: 5/6 heroes recognised · [["Ivana?","Perfumer Byblis","Rhianna and Luciella"],["School Nurse Yulha","Rinak","Bunny Girl Mafia Yufine"]]
+steam-gw-enemy-inbattle-wide.jpg: Read "さくら" · Defense: 5/6 heroes recognised · [["Estelle?","Perfumer Byblis","Haru"],["Monarch of the Sword Iseria","Eye of the Abyss Fumyr","Lisette"]]
+errors: []
+== tests/e2e/gw-war-names.e2e.js
+steam-gw-hall-wide.jpg: events none · Not the overview (no shield / swords switch) · Not a fortress map (no fortress indicator)
+steam-gw-versus-wide.jpg: events none · Not the overview (no shield / swords switch) · Not a fortress map (no fortress indicator)
+steam-title-screen.jpg: events none · Not the overview (no shield / swords switch) · Not a fortress map (no fortress indicator)
+overview: Enemy side: Stinger Fortress · Darkwood Fortress · Vortex Fortress {"ourGuild":"TestHome","enemyGuild":"NightOwls","ourServer":"global","enemyServer":"japan","endsInHours":17,"names":["Stinger Fortress","Darkwood Fortress","Vortex Fortress"]}
+wars: ["NightOwls:active"]
+War tab: War ends read from the gamein about 17 hoursaround <time> · enemy server: Japan
+map 983×552: overview reader says "Not the overview (a fortress map)" · forts event none
+  fortress reader: Vortex Fortress (enemy)
+  names: ["ハナコサン ✓official [also: NFAT]","みどりかわ ✓official [also: みとりかわ, HFEDDHD]","山田太郎 ✓official [also: 山田次郎, WEARER]","moonpie77 ✓official [also: moonpie78]","KeepJP1 ✓official"]
+  exactly right: 5 of 5 · pictures of the names: 5 · player list asked for server: ["world_jpn"]
+wars after the map (no new one): ["NightOwls:active"] · fortress names kept: ["Stinger Fortress","Darkwood Fortress","Vortex Fortress"]
+Seen in game: Enemy Vortex Fortress · pictures 5 · offered spellings ["NFAT","みとりかわ","HFEDDHD","山田次郎","WEARER","moonpie78"]
+  clicking "NFAT" fills its box: true
+saved: Saved by itself: 1 name corrected. · targets ["みどりかわ","山田太郎","moonpie77","KeepJP1","NFAT"]
+overview, guild in Chinese script: TestHome vs 山風 (asia) · ends in 19 hours
+   wars now: ["山風:active","NightOwls:done"]
+   its VS screen: no event
+overview "War Ends in 5h": 5 hours · TestHome vs NightOwils
+errors: []
+== tests/e2e/hero-gear.e2e.js
+    Weapon +15 lv90 Speed | Helmet +15 lv90 | Armor +15 lv88 Speed | Necklace +15 lv90 Weakening | Ring +15 lv88 Speed | Boots +15 lv90 Speed
+   the filter menu over it: Hero screen read: Rhianna and Luciella · read: false
+1b) necklace window: Epic Necklace +15 lv90 WeakeningSet "Cross of Grudges" · CriticalHitDamagePercent 70 · DefensePercent 18, AttackPercent 9, CriticalHitChancePercent 5, Speed 23 · game score 107 · on c2185
+    weapon window: Epic Weapon +15 lv90 SpeedSet "Ancient Drake Bonesword" · Attack 525 · AttackPercent 8, Speed 19, CriticalHitChancePercent 10, CriticalHitDamagePercent 6 · game score 94 · on c2185
+    the artifact window reads nothing: true
+    her screen again: {"hero":"Rhianna and Luciella","linked":2,"slots":6} · ["✓ known","? not read yet","? not read yet","✓ known","? not read yet","? not read yet"]
+2) Rhianna again: {"hero":"Rhianna and Luciella","linked":2,"slots":6} · marks: ["✓ known","? not read yet","? not read yet","✓ known","? not read yet","? 2 alike"]
+   saved: {"heroes":["Arbiter Vildred","Eligos","Rhianna and Luciella"],"boots":["-","-"]}
+3) presets, now: Now (seen in the game)+ New preset☆ gear this hero⊘ don't gear Rhianna and Luciella Attack2733Health9521Defense912Speed319Crit Chance100%Crit Damage271%Effectiveness5%Effect Resistance0%as the game showed them <date>, <time> Speed 1/4 Weakening 1/2 90+15⚔ Att
+   try the other boots on her: Try it on a heronowwith itAttack27332813+80Health952110532+1011Defense912912—Speed319364+45Crit Chance100%100%—Crit Damage271%277%+6%Effectiveness5%5%—Effect Resistance0%0%—Sets: none complete · from the hero's real stats (seen in the game) + the change the items makeThe boots Rhianna and Luciella wears now is not known to the app yet (open it once in the inventory): the change above counts that slot as empty, so it 
+4) gearing list: 1 Rhianna and Luciella damage · spd 168+ (by class)✕ · heroes suggestions think of: ["c2185"] c2185
+   cleared: No list: every hero that has gear.
+   left out: Rhianna and Luciella ✕ · heroes suggestions think of: (none)
+   then added to the gearing list: left out [] · gearing ["c2185"]
+5) gear.txt: 48 items, 48 with a design code, 24 on heroes
+   hero-gear-eligos-wide.jpg: Weapon +15 lv90 Speed | Helmet +15 lv90 Speed | Armor +15 lv90 Critical | Necklace +15 lv90 Speed | Ring +15 lv90 Critical | Boots +15 lv90 Speed · {"hero":"Eligos","linked":6,"slots":6}
+   hero-gear-av-wide.jpg: Weapon +15 lv88 Speed | Helmet +15 lv88 Speed | Armor +15 lv90 Speed | Necklace +15 lv88 Critical | Ring +15 lv90 Critical | Boots +15 lv90 Speed · {"hero":"Arbiter Vildred","linked":6,"slots":6}
+   hero-gear-rhianna-wide.jpg: Weapon +15 lv90 Speed | Helmet +15 lv90 Revenge | Armor +15 lv88 Speed | Necklace +15 lv90 Weakening | Ring +15 lv88 Speed | Boots +15 lv90 Speed · {"hero":"Rhianna and Luciella","linked":6,"slots":6}
+   badges learned on the hero screen: ["CriticalSet","CriticalSet","SpeedSet","RevengeSet"]
+   card on the game: WORN · score 107 / On Rhianna and Luciella (gear.txt) · would suit Eligos (+10) better
+   item windows linked to gear.txt: ["Necklace → f23","Weapon → f24"] · design codes learned: ["eal85b_u","eal85h_u","eal85n_u","eal85r_u","eal85w_u","ecd6h_u","ecp6n_chaos_u","ecw6a_u","ecw6w_u","ela13n","eorbis1w","esh2_h","ewb3a","ewb3r"]
+   counted once in suggestions: 48 of 48 + 2
+   Gear page: boots with code eal85b_u: ["design picture","design picture","design picture","design picture"] · the necklace (f23): own picture · an item with an unseen code: drawn art
+   without gear.txt, Arbiter Vildred: Weapon +15 lv88 Speed | Helmet +15 lv88 Speed | Armor +15 lv90 Speed | Necklace +15 lv88 Critical | Ring +15 lv90 Critical | Boots +15 lv90 Speed
+errors: []
+== tests/e2e/heroinfo.e2e.js
+card link: https://epic7x.com/character/arbiter-vildred/
+card after save:  Arbiter VildredDark · Thief Close aoe ✓attack buffcr pushextra turnnukerrevive Full, current skill descriptions on epic7x.com ↗ E7DaT knowledge Mechanics and top-player builds · fixed data of <date> evasionuses Focusignores effect resistanceignores damage
+suggestion row: Arbiter Vildred ⓘ +3aoeattack buffcr push+3 my notes Tier S
+ⓘ opened card, draft untouched: true true
+guild card:  Arbiter VildredDark · Thief Close aoe ✓nuker ✓attack buffcr pushdefense breakextra turnrevive Full, current skill descriptions on epic7x.com ↗ E7DaT knowledge Mechanics and top-player builds · fixed data of <date> evasionuses Focusignores effect resistanceignores damage sharing (Summer Photogenic)revive ArtifactSetsUsedStar
+guild card tags on war card:  Team 1 Arbiter Vildredaoenuker+5Ruele of Lightbarriercleanse+2Liliasaoebarrier+8 E7DaT knowledge Watch for: ignores eff
+stored as record: [["hero-c2007",["nuker","defense break"],{"S1":"Hits 2 targets, applies defense break"},"Ann"]]
+gear page card:  Arbiter VildredDark · Thief Close aoe ✓nuker ✓attack buffcr pushdefense breakextra turnrevive Full, current skill descriptions on epic7x.com ↗ E7DaT knowledge Mechanics and top-player builds · fixed data of <date> evasionuses Focusignores effect resistanceignores damage sharing (Summer Photogenic)revive ArtifactSetsUsedStart CRSummer PhotogenicDestruction + Torrent39%70%Summer PhotogenicTorre
+RTA still has my tags: ["nuker","aoe","extra turn"]
+errors: []
+== tests/e2e/home-modules.e2e.js
+home status: 3 matches logged · 67% wins | Fights are logged by themselves from the game | Import gear.txt or read gear from the game | Moonlight · this device only · you are Ann | Teach your game screens to switch on automation
+rta.html | url ok: true | active: RTA | subtabs: Draft,Auto,Speed,Heroes,Teams,Players,History,Top players,Data
+  rta tab switch works: true
+  brand -> home: true
+gear.html | url ok: true | active: Gear | subtabs: (none)
+  brand -> home: true
+guild.html | url ok: true | active: Guild War | subtabs: War,Counters,Members,Enemies,Setup
+  web guild page: home link visible: false | other modules visible: false | desktop app link: true
+mobile index.html hscroll: false
+mobile rta.html hscroll: false
+mobile gear.html hscroll: false
+mobile guild.html hscroll: false
+errors: []
+== tests/e2e/knowledge.e2e.js
+status: Your pick (2 left)
+suggestions mention the source: true · Desert Jewel Basar ⓘ +1cleansecr pushcr reduce+2 E7DaT knowledge Turns barriers into damage (vs Boss Arunka) · top players pick it 6
+source switched off -> mentioned: false
+hero card (Boss Arunka): E7DaT knowledge Mechanics and top-player builds · fixed data of <date> barrierfront-line guard ArtifactSetsUsedStart CRProof of ValorImmunity + Protection32%41%Crown of GloryImmunity + Protection32%43%
+hero card (Zio): E7DaT knowledge Mechanics and top-player builds · fixed data of <date> first-turn heroignores effect resistancedefense penetrationsingle-target key skillrelies on Soul Burnspeed / CR rules Fastest
+defense card: E7DaT knowledge Watch for: front-line guard (Boss Arunka) · first-turn hero (Zio) · ignores effect resistance (Zio) · speed / CR rules (Zio) · blocks Souls (Belian)
+attack window: E7DaT knowledge ⚠ Kawerik: Boss Arunka: single-target key skill can't reach past the front line✓ Ruele of Light: Gains Combat Readiness and moves right after the enemy's first turn (vs Zio) · top players pick it 1.5× more here
+errors: []
+== tests/e2e/live-gearscan-overlay.e2e.js
+is host: live true / gear page has no watcher true
+status 1 (gear page): Added: Boots · Speed · +15 · Speed 45 → KEEP
+log 1 (gear page): keep Boots · Speed · +15 · Speed 45 Upgrade for a hero (+50.2 fit) · best for Ravi (+50.2)
+snapshot for Set boxes (gear page): [1280,720,"full",1280]
+status 2 (gear page): Added: Ring · Hit · +15 · Defense 300 → EXTRACT
+overlay draws (item on screen):  EXTRACT · score 41 → 45Low gear score (20) and not an upgrade for anyoneFits Lilias best (not an upgrade)
+reader on other screen: Not an item's details panel
+watcher log: <time> rta:stage<time> Screen: other / not taught<time> Gear: added Ring · Hit · +15 · Defense 300 → EXTRACT<time> Gear: added Boots · Speed · +15 · Speed 45 → KEEP<time> Screen: Item details (inventory)<time> rta:draft<time> rta:stage
+scanned items: [["Boots","SpeedSet",15,"Speed",45,"CriticalHitChancePercent 14, AttackPercent 18, Speed 12, EffectivenessPercent 6"],["Ring","HitSet",15,"Defense",300,"DefensePercent 5, HealthPercent 4, EffectResistancePercent 4, Attack 33"]]
+in sorter table: 1 rows with screen badge
+overlay after the other screen (card taken off): 
+live screens: RTA menu (World Arena, Find Opponent)RTAnot taughtRTA match found (Here comes a new challenger!)RTAnot taughtRTA match start (versus / profile art)RTAnot taughtRTA pre-ban picker (Select Pre-Ban Hero)RTAnot taughtRTA draft (picks and bans)RTAnot taughtRTA battle start (CR bar visible)RTAnot taughtRTA expanded CR barRTAnot taughtRTA Victory / DefeatRTAnot taughtGuild War overview (fortresses)Guild Warnot taughtGuild War fortress map (enemy names)Guild Warnot taughtGuild War enemy's defense / profileGuild Warnot taughtGuild War battle result (defense log)Guild Warnot taughtItem details (inventory)Gear✓ 2Forget
+home live card: 1 of 6 screens taught
+mobile live.html hscroll false
+mobile gear.html hscroll false
+errors: []
+== tests/e2e/match-review.e2e.js
+match review: {"option":"<date>, <time> · current","pics":1,"slots":2,"timeline":["<time> match found (\"Here comes a new challenger!\"): new match","<time> status: waiting for the RTA draft screen (0 of 4 recognised) ×2"]}
+show with boxes: Alignment check · 1340
+download: epic7-draft-screen-1-<date>.jpg
+copied match text has slots + timeline: true · # Orbis Lens diagnostic report
+errors: []
+== tests/e2e/overlay-rta-gate.e2e.js
+screenshot file (not live): (nothing)
+live, watcher says no draft: (nothing) · on screen: false
+live, match found (versus): Your preban: Abigail · Abyssal Yufine · AchatesAbigail: Tier
+live, pre-ban phase: Your preban: Abigail · Abyssal Yufine · AchatesAbigail: Tier
+live, draft over: (nothing)
+before leaving the RTA page: Your preban: Abigail · Abyssal Yufine · AchatesAbigail: Tier
+after leaving the RTA page: (nothing)
+errors: []
+== tests/e2e/overlay-test.e2e.js
+test card shown: {"card":" ✓ The overlay is workingSuggestions, enemy speeds, gear verdicts andGuild War dots appear on the game like this.This card goes away in 5 seconds.","badge":"✓ Orbis Lens overlay is working"}
+after <n> s, card gone: true
+errors: []
+== tests/e2e/records.e2e.js
+import: Read 10 games: 10 new, 0 already recorded by the app.
+matches: {"n":10,"sources":["official record"],"first":["win","Rival01",5,5,"opp"],"src":true}
+import again: Read 10 games: 0 new, 0 already recorded by the app. · matches 10
+learned from them: Rhianna and Luciella 6-0 for me
+opponent panel: official record Rival01 Korea · legend · last 10 arena games, 100% won, first pick in 40%Picks: Rhianna and Luciella 80%, Rinak 60%, Notos 50%, Perfumer Byblis 40%, Boss Arunka 30%, Frieren 20%Pre-bans: Zio 100%, Harsetti 100% · First picks: Notos 75%, Rhianna and Luciella 25% · Usually fastest: Rinak 40%, Rhianna and Luciella 3
+servers tried for the opponent: ["find world_global","find world_eu","find world_asia","find world_kor"]
+predicting the opponent's pick: ["Rival01 picked it in 80% of their last 10 arena games (+4)"]
+with their pick on the board: Rhianna and Luciella: A Symbol of Unity + Might / Speed (4 of 8 games) · starts at ~96% CR
+top players: Done: 9 players, 10 new games. · 9 games in the statistics, 45 heroes
+lookups made in total: 21
+Guild War enemy card: official record Rival01 Korea · legend · last 10 arena games, 100% won, first pick in 40%Picks: Rhianna and Luciella 80%, Rinak 60%, Notos 50%, Perfumer Byblis 40%, Boss Arunka 30%, Frieren 20%Pre-bans: Zio 100%, Harsetti 100% · First picks: Notos 75%, Rhianna and Luciella 25% · Usually fastest: Rinak 40%, Rhianna and Luciella 30%Rhianna and Luciella: A Symbol of Unity + Might / Speed (4 of 8 games) · starts at ~96% 
+errors: []
+== tests/e2e/rta-art.e2e.js
+1) versus screen: versus · Profile art read · event names: []
+   remembered: 1 art(s), names [["Rival_77 1"]], pictures 1 (450×675)
+2) same art again: Profile art read · RTA page: {"opponent":"Rival_77","from":"profile art","status":"Opponent probably Rival_77 (same profile art as in 1 earlier match). The battle will confirm the name."}
+3) the battle bar says Rival_78: {"opponent":"Rival_78","from":"","status":"Opponent probably Rival_77 (same profile art as in 1 earlier match). The battle will confirm the name."}
+4) another opponent's art: Profile art read · event names: []
+5) gallery: {"count":"(1)","figures":[{"names":"Rival_78, Rival_77","save":"profile-art-Rival_78.jpg","img":450}]}
+errors: []
+== tests/e2e/rta-auto-full.e2e.js
+builds: 5 builds from your gear.txt · 1 fully geared
+meta: meta: Spring test3<date>Delete
+tune: Tuned on 24 matches. Correctly called 100% of results before, 100% after (measured on the same matches, so treat it as a rough guide).
+weights: {"my notes":1,"learned":0.18,"game rule":0.15,"presets":1,"meta":2.68,"speed":1}
+AV row: 6★ Arbiter Vildred Thief — 242 spdSpeed + Critical 100% (16) Edit ⓘ
+DRAFT: {"pre":[[],[]],"picks":[["Arbiter Vildred","Ruele of Light","Lilias","Ravi","Destina"],["Landy","Seaside Bellona","Tamarinne","Ken","Basar"]],"post":[[],[]],"opp":""}
+POSTBANS: [[],[]]
+opponent: RivalOne | tesseract loaded: true | name region: true | ocr on: true
+CR: 9 heroes read from the CR bar · Arbiter Vildred 100% → 242 (yours) · Ruele of Light 70% → 170 (yours) · Lilias 60% → 145 (yours) · Destina 50% → 120 (yours) · Landy 78.3% → ~189 (177–199) · Seaside Bellona 95% → ~230 (218–242) · Tamarinne 85% → ~205 (193–216) · Ken 41.7% → ~101 (89–106) · Basar 78.3% → ~189 (177–199)
+CR EXPANDED: 9 heroes read from the expanded CR bar · Arbiter Vildred 100% → 242 (y | screen: rta-cr-expanded
+scout: Scouting scouting Note what you see of their heroes. It's saved per player and per hero, and used for speed checks next time. Speeds fill in automatically when the CR bar is read. speed Your fastest Arbiter Vildred 242 vs their fastest known Seaside Bellona ~230: close — random starting CR can flip it. EnemySpeedSetsArtifactSeen before Landyaoebarriercleanse+4base 112 from CR bar RivalOne: ~189 (1
+insights: Team checkmy notes + ceciliabot No dispel against their buffsmy notes + ceciliabot Lots of AoE into a counter team
+OVERLAY RTA: Your postban: Seaside Bellona · Landy · BasarSeaside Bellona: Element edge (+1)Seaside Bellona: 33% win rate overall (24 games)~189 spd~230 spd~205 spd~101 spd~189 spd
+auto-recorded: []
+scouting stored: [["Landy",189,"cr-read","RivalOne",false],["Seaside Bellona",230,"cr-read","RivalOne",false],["Tamarinne",205,"cr-read","RivalOne",false],["Ken",101,"cr-read","RivalOne",false],["Basar",189,"cr-read","RivalOne",false]]
+my pick suggestions: Arbiter Vildred ⓘ +4.4aoeattack buffcr push+2 learned 100% win rate overall (16 games)learned 100% vs Landy (16 games)meta: Spring test 55% meta win ratespeed Faster than Landy (242 vs ~189)deny Deny: also strong for them (+5) Lilias ⓘ +0.5aoebarriercleanse+7 game rule Element edge (+1)learned 100% win rate overall (16 games)learned 100% vs Landy (16 games)speed Slower than Lan
+pairs: Best pairs for this turnArbiter Vildred+Lilias +5.4learned 100% with Arbiter Vildred (16 games)Arbiter Vildred+Ravi +5.4learned 100% with Arbiter Vildred (16 games)Arbiter Vildred+Destina +5.3learned 100% with Arbiter Vildred (16 games)
+after hotkey 1: [[],["Landy"]]
+after hotkey u: [[],["Landy"]]
+popup: YOUR pick · vs RivalOneplayer 24g, you win 67% · likes Landy, Seaside Bellona, TamarinneYou: · Them: Arbiter Vildred +4.4100% win rate overall (16 games)Lilias +0.5Ravi +0.5Pair: Arbiter Vildred + Lilias +5.4 ~189 Undo 
+session: Today16-8 Streak: 2 wins Following suggestions learned Recorded once you log matches drafted with this version. Following the game's drafting help game help Shown once the app has read the game's drafting help in recorded matches. Rank pointsEnter your points when you record results to see them here.
+player detail: y had first pick 12 times PicksLandy 24× (100%)Seaside Bellona 24× (100%)Tamarinne 24× (100%)Basar 24× (100%)Charlotte 24× (100%) Prebans— First picksLandy 12× (50%) Postbans your…— Their builds scoutingHeroSpeedSetsArtifactSeenLandy~189——1Seaside Bellona~230——1Tamarinne~205——1Ken~101——1Basar~189——1
+errors: []
+== tests/e2e/rta-basics.e2e.js
+migrated v2 stored? true | (saved on first change)
+noted heroes: Landy Ranger S Ravi 100% (1) Edit ⓘ
+392 of 392 heroes · 1 owned
+  dialog: Imported 4 owned heroes and gear for 0 of them. 1 names were not recognised (listed in the Data tab).
+fribbels: 4 heroes from gear.txt (<date>)Not recognised (1): Fake Hero Zzz
+  dialog: Imported 3 matches into "import:ladder-notes".
+sources:  manual1<date> import:ladder-notes3<date> Delete
+profile: player RivalOne: 3 games, you win 33% · Picks: Arbiter Vildred 100%, Destina 100%, Aria 100% · Prebans: — · First pick: Arbiter Vildred 67%
+preban ideas:  Aria ⓘ +6.3aoebarriercounter+3 learned You win only 0% against it (2 games)player RivalOne picks it in 100% of games Landy ⓘ +6aoebarriercleanse+3 my notes Tier Smy notes Counters your Ravi Arbiter Vildred ⓘ +5.6aoeattack buffcr push+1 learned You win only 33
+opp pick prediction:  Aria ⓘ +6aoebarriercounter+3 learned 100% win rate overall (2 games)player RivalOne picks it in 100% of games Destina ⓘ +5.4cleansecr pushheal+1 learned 67% win rate overall (3 games)player RivalOne picks it in 100% of games Kise ⓘ +3.3aoebarriercr push+1 player RivalOne picks it in 67% of games La
+my pick suggestions:  Landy ⓘ +3.3aoebarriercleanse+3 my notes Tier Slearned 33% vs Destina (3 games)deny Deny: also strong for them (+3) Ravi ⓘ +1.3aoecleansecontrol+2 game rule Element edge (+1)learned 100% vs Destina (1 game) Ruele of Light ⓘ -1barriercleanseheal+1 learned 33% win rate overall (3 games)learned 33% vs
+status: Your postban (1 left): ban one of their heroes
+  dialog: Preset saved. See the Teams tab.
+teams:  New preset Name Heroes Notes Save preset Cancel edit During a draft, heroes that complete a preset you've started get a bonus. My presets Landy core 0% in 1 game LandyRaviRuele of LightLiliasCidd EditDelete Best pairs learnedRuele of LightLandy25% in 4 gamesRuele of LightLilias0% in 3 gamesLiliasLa
+player detail: RivalOne player 4 games · you win 25% · they had first pick 3 times PicksDestina 4× (100%)Aria 4× (100%)Kise 3× (75%)Arbiter Vildred 3× (75%)Sez 2× (50%)Tamarinne 2× (50%)Belian 2× (50%) PrebansLuna 1
+portrait widths: [ 112, 112, 112, 112, 112 ]
+mobile hscroll: false
+errors: []
+== tests/e2e/rta-cr.e2e.js
+1) battle start: CR bar already read for this match
+   readings: ["opp Lone Wolf Peira 16.7%","me Ambitious Tywin 34.3%","opp Jenua 50.9%","opp Sea Phantom Politis 74.4%"] (the game said: Peira 16, Tywin 34, Jenua 50, Politis 74)
+2) RTA page without your speeds: CR bar read at the start of the battle (Lone Wolf Peira 16.7%, Ambitious Tywin 34.3%, Jenua 50.9%, Sea Phantom Politis 74.4%), but none of YOUR heroes there has a known s
+   with your Tywin at 200 speed: Opponent's speeds from the CR bar: Lone Wolf Peira ~97, Jenua ~297, Sea Phantom Politis ~434
+   scouting saved: ["Lone Wolf Peira 97 (cr-read)","Jenua 297 (cr-read)","Sea Phantom Politis 434 (cr-read)"] (expected about Peira 93, Jenua 297, Politis 434)
+3) the same picture with no arena draft before it: No arena match going on · readings: null
+errors: []
+== tests/e2e/rta-draft.e2e.js
+hero pictures: 458 wide portraits of 392 heroes · 392 round icons
+BAN screen: Draft: final ban · you 5/5 · opponent 5/5 · pre-bans 0/4 · <n> ms per look
+  mine 5/5 ["School Nurse Yulha","Estelle","Boss Arunka","Haru","Genesis Ras"]
+  theirs 5/5 ["Rhianna and Luciella","Tidal Rift Elvira","Zio","Shepherd of the Dark Diene","Eye of the Abyss Fumyr"] · held (unconfirmed): {}
+  my cards look confirmed (share of solid blue in each card's check band, needs ≥ 0.30): [0.76,0.53,0.65,0.53,0.44]
+RTA page draft (no calibration): mine 5/5 · theirs 5/5 {"me":["School Nurse Yulha","Estelle","Boss Arunka","Haru","Genesis Ras"],"opp":["Rhianna and Luciella","Tidal Rift Elvira","Zio","Shepherd of the Dark Diene","Eye of the Abyss Fumyr"]}
+same screen as a 2000×1070 window: Draft: final ban · you 5/5 · opponent 5/5 · pre-bans 0/4 · mine 5/5 · theirs 5/5
+steam-rta-menu.png: stage idle · read []
+steam-rta-match-found.png: stage idle · read []
+steam-rta-preban-select.png: stage preban · read []
+steam-rta-preban-select2.png: stage preban · read []
+steam-gw-enemy.png: stage idle · read []
+steam-rta-victory.png: stage idle · read []
+versus screen: stage versus · first pick: enemy
+second start: wide from cache true (458) · round from cache true (392) · picture downloads: 0
+BAN screen read from cached templates: 10 / 10
+errors: []
+== tests/e2e/rta-label.e2e.js
+slots offered for naming: 14 ["My preban #1","My preban #2","Opponent preban #1","Opponent preban #2","My pick #1","My pick #2"]
+corrections saved: 2
+BAN screen read again: {"me-pick-0":"Bellona (my corrections)","me-pick-1":"-","me-pick-2":"-","me-pick-3":"-","me-pick-4":"-","opp-pick-0":"-","opp-pick-1":"Arbiter Vildred (my corrections)","opp-pick-2":"-","opp-pick-3":"-","opp-pick-4":"-"}
+teams from the CR bar: {"me":["Stark","Aram"],"opp":["Frieren","Robin"]} (expected me: Stark, Aram · opp: Frieren, Robin)
+errors: []
+== tests/e2e/rta-layout.e2e.js
+before any picture: Steam client in a 16:9 window: the draft screen and Victory/Defeat work without drawing an
+head: Game picture 1343×758 (16:9): built-in positions in use. Nothing to set up unless a box is
+status line: Loading hero portraits 0/368…
+calibration popped open: false
+table: [["Draft screen (pre-bans + pick slots)","Built-in"],["Opponent's name","Not set (optional)"],["Battle: CR bar","Not set (optional)"],["Battle: expanded CR bar","Not set (optional)"],["Victory / Defeat","Built-in"],["Game's drafting help","Not set (optional)"]]
+built-in result box reads: "VICEFORY"
+check: Alignment check / Blue = your slots, red = opponent. Boxes should si
+result after drawing my own: ["Victory / Defeat","Yours"]
+after Use built-in: ["Victory / Defeat","Built-in"] own boxes left: 0
+pre-ban picker file: {"screen":"rta-preban-pick","taught":0,"builtIn":11,"confirmed":0,"read":14} (expect screen rta-preban-pick, taught 0, confirmed 0; raw guesses from the first frame before the screen is settled are fine)
+victory file screen: null (expect not rta-preban-pick)
+errors: []
+== tests/e2e/rta-match.e2e.js
+hero pictures: 458 wide portraits · 392 round icons + 67 skins · from: game icon
+0) my turn 1: hovered ["Westwind Executioner Schuri"] (right: true, not a pick: true) · picks mine 1 theirs 2 ["Rinak","Boss Arunka",null,null,null]
+0) my turn 2: hovered ["Renoa"] (right: true, not a pick: true) · picks mine 3 theirs 4 ["Rinak","Boss Arunka","Harsetti","Little Queen Charlotte",null]
+0) my turn 3: hovered ["Shepherd of the Dark Diene"] (right: true, not a pick: true) · picks mine 4 theirs 4 ["Rinak","Boss Arunka","Harsetti","Little Queen Charlotte",null]
+0b) title bar cut: 25 rows · mine 5/5 · theirs 5/5 [["Perfumer Byblis","Haru","Eye of the Abyss Fumyr","Shepherd of the Dark Diene","Aubade Ludwig"],["Boss Arunka","School Nurse Yulha","Spirit Eye Celine","Lone Wolf Peira","Arbiter Vildred"]]
+1) versus: Draft: match found · you 0/5 · opponent 0/5 · pre-bans 0/4 · opponent picks first
+2) pre-ban window: Draft: pre-bans · you 0/5 · opponent 0/5 · pre-bans 2/4 · opponent picks first · my pre-bans so far: ["Fern","Stark",null,null]
+3) picking: Draft: opponent's turn (turn 1) · you 4/5 · opponent 3/5 · pre-bans 4/4 · opponent picks first
+   pre-bans 4/4 ["Stark","Fern","Rhianna and Luciella","Lisette"] · mine 4/4 · theirs 3/3
+4) BAN screen: Draft: final ban · you 5/5 · opponent 4/5 · pre-bans 4/4 · opponent picks first · mine 5/5 · theirs 4/5 · bans yet: {"own":null,"enemy":null}
+5) formation: Draft: battle ready · you 5/5 · opponent 5/5 · pre-bans 4/4 · opponent picks first · banned: yours Auxiliary Lots, theirs Aubade Ludwig
+   mine 5/5 · theirs 5/5 · banned: {"own":"Auxiliary Lots","enemy":"Aubade Ludwig"} (right: true)
+6) RTA page, no click: complete true · first pick opp · my pre-bans right true · theirs right true · mine 5/5 · theirs 5/5 · I banned ["Aubade Ludwig"] · they banned ["Auxiliary Lots"]
+   status line: Draft complete. Record the result when the match ends.
+7) battle bar: Opponent already read for this match
+   RTA page: opponent "Rival_77" · for fun: "same guild as you" · Played for fun (same guild as you: Rival_77). The match will be kept in History but not counted in your statistics or in what the app learns. Count it
+   the same bar with no arena draft before it: No arena match going on · events: 0
+8) after the result screen: {"matches":[{"result":"win","source":"auto","opponent":"Rival_77","fun":true,"why":"same guild as you","bansUnknown":false,"iBanned":"Aubade Ludwig","theyBanned":"Auxiliary Lots","pre":4,"picks":10}],"counted":0,"walkovers":0,"draftActions":0,"nextFun":null}
+   History: {"card":"Played for fun1kept in the list below, not counted above and","counted":"Matches (enabled sources)0","row":"auto for fun (same guild as you) · not counted <date>, <time> ","button":"Count it"}
+   after "Count it": {"card":"(no card)","counted":"Matches (enabled sources)1","row":"auto <date>, <time> · They picked first","button":"For fun"}
+   after "For fun" again: {"card":"Played for fun1kept in the list below, not counted above and","counted":"Matches (enabled sources)0","row":"auto for fun (marked by you) · not counted <date>, <time> · Th","button":"Count it"}
+errors: []
+== tests/e2e/rta-pictures.e2e.js
+watcher saved a picture: true
+pictures listed: ["Ctrl+Shift+S","test draft"]
+after choosing a picture: {"calibOpen":false,"parts":["✓ Draft screen: all slots (prebans, picks, opponent name)","Battle: CR (turn order) bar","Battle: EXPANDED CR bar","✓ Victory / Defeat screen","The game's drafting help (suggested heroes)"],"oneBoxChoices":9}
+CR bar part: Step 1/1: drag a box over the CR (turn order) bar, from its 0% end to its 100% end, as tall/wide as the portraits on it
+one box: Step 1/1: drag a box over OPPONENT's pick slot #1
+calibration on saved picture: {"visible":true,"step":"Step 1/9: drag a box over MY preban #1","w":1280}
+after Back on step 1, open: false
+{"stepAfterBox":"Step 2/9: dr","stepAfterBack":"Step 1/9: dr","closed":true,"regionsSaved":0}
+teach options: ["rta-lobby","rta-found","rta-intro","rta-preban-pick","rta-draft","rta-battle","rta-cr-expanded","rta-result","gw-overview","gw-map","gw-enemy","gw-battle","gear-item"] · taught rta-intro: 1
+match start: {"before":{"id":"<id>","actions":14},"after":{"id":"<id>","actions":0},"pendingKept":false,"pictureNotes":0}
+errors: []
+== tests/e2e/rta-real-screens.e2e.js
+screens recognised with nothing taught: {"menu":"rta-lobby ✓","match-found":"rta-found ✓","match-start":"rta-intro ✓","preban-select":"rta-preban-pick ✓","preban-select2":"rta-preban-pick ✓","ban":"rta-draft ✓","victory":"null ✓"}
+taught screens: 0
+first pick read: opp (expected opp)
+selected pre-bans read on the picker: ["Lady of the Scales"]
+BAN screen pick slots: ["me-pick-0: Vivian? 0.69","me-pick-1: Closer Charles? 0.50","me-pick-2: Penelope? 0.45","me-pick-3: ae-KARINA? 0.66","me-pick-4: ae-KARINA? 0.64","opp-pick-0: Taeyou? 0.49","opp-pick-1: Ainos? 0.65","opp-pick-2: Sea Phantom Politis? 0.52","opp-pick-3: Sinful Angelica? 0.59","opp-pick-4: Ainos? 0.50"]
+errors: []
+== tests/e2e/rta-walkover.e2e.js
+result screen with no match going on: {"walkovers":[],"matches":0,"draftActions":0} · Confirm button seen: true
+draft before the result: {"walkovers":[],"matches":0,"draftActions":5}
+after VICTORY with an unfinished draft: {"walkovers":[{"result":"win","source":"auto","mine":0}],"matches":0,"draftActions":0}
+status: Watching · 0.5 checks/s · prebans 0+0, picks 0+0
+the same screen still up -> walkovers: 1 (1 = not counted twice)
+ten heroes on the board, bans not read -> before {"walkovers":1,"matches":0} after {"walkovers":1,"matches":[{"result":"win","source":"auto","bansUnknown":true}],"draftActions":0}
+played match, 3 + 1 heroes read -> walkovers 1 → 1 · matches 1 → 1 (both unchanged) · draft cleared: true
+  status: Watching · 0.5 checks/s · from the game watcher: pre-bans 0+0, picks 3+1
+History card: Ended before the draft was finished11 won (the opponent left), 0 lost · not counted above, not used for hero statistics
+History matches card: Matches (enabled sources)1
+errors: []
+== tests/e2e/seasons.e2e.js
+season list kept: ["Summer 2026 from <date>","Fall 2026 from <date>","Winter 2026 from <date>"]
+imported matches carry the season: ["pvp_rta_ss20"]
+seasons table: [
+ "Fall 2026 (now) | 2 | 50%",
+ "Summer 2026 | 13 | 92%",
+ "All seasons | 15 | 87%  <- counted"
+]
+all seasons: 15 matches · summary "Matches (enabled sources)15" · learned from 15
+choices: ["all seasons","the current season only (Fall 2026; switches by itself)","Fall 2026 only","Summer 2026 only"]
+Summer 2026 only: 13 matches · summary "Matches (enabled sources, Summer 2026)13" · learned from 13
+current season only (clock: 14 Nov, pre-season of Fall 2026): 2 matches · summary "Matches (enabled sources, Fall 2026)2" · learned from 2
+seasons table now: ["Fall 2026 (now) | 2 | 50%  <- counted"]
+after a restart the choice is kept: current · 2 matches
+update at start · never updated by hand: not run
+update at start · last update 7 hours ago: ran (9 lookups of games)
+update at start · just updated: not run
+update at start · 7 hours ago but switched off: not run
+card: Update at start done: 9 players, 10 new games. · switch shown: true
+errors: []
+== tests/e2e/snaps.e2e.js
+snapped at once: [true,true,true] · waiting right after: 3
+read from the snaps: ["item: Necklace CriticalHitChancePercent 11","hero screen: Rhianna and Luciella","crafted: 10 items"]
+card on the game: ["📸 Reading snaps: 1 left","📸 Reading snaps: 2 left","📸 Reading snaps: 3 left"]
+then back to the live picture (title screen): item reader says "Not an item's details panel"
+snap during reading (live = item panel): true ["hero screen: Rhianna and Luciella","item: Necklace CriticalHitChancePercent"]
+45 snaps in a row: waiting 40 (at most 41: 40 + the one being read)
+snap of the moment of the click (item panel, then the game went back to a hero): true ["item: Necklace"] · same screen again: same
+stopped while reading snaps: {"left":0,"watching":false}
+errors: []
+== tests/e2e/teach.e2e.js
+reader before: Defense: 6/6 heroes recognised [{"code":"c2185","sure":true},{"code":"c2079","sure":true,"name":"Lionheart Cermia"},{"code":"c1073","sure":true,"name":"Kawerik"},{"code":"c1172","sure":true,"name":"Frieren"},{"code":"c2186","sure":true},{"code":"c1193","sure":true}]
+teaching icon # 1
+guess for the box: The app recognises this as: Rhianna and Luciella 0.84, official · next: Closer Charles 0.63
+message: Learned: Bellona. Box the next hero, or close the picture.
+guess after Add: The app recognises this as: Bellona 1.00, taught by you · next: Rhianna and Luciella 0.84
+library: Bellona× · (1 example of 1 hero)
+reader after teaching: Defense: 6/6 heroes recognised · icon #1: {"code":"c1071","sure":true,"name":"Bellona"} (expected Bellona, sure)
+switched off: icon #1: {"code":"c2185","sure":true}
+after ×: Nothing yet. | stored: 0
+errors: []
+== tests/e2e/topmodel.e2e.js
+  best with names Abyssal Yufine: true · pick order shown: true · builds: art-one · Immunity / Speed76%58% wonart-two · Health / Resist24%59% won YouNo matches of y
+  the app's own hero card did not open: true
+lists (first line of each): [
+ "Picked more this week: Aki+2.241% → 43%",
+ "Picked less this week: Alexa−1.743% → 41%",
+ "Moves first: ae-WINTER100%",
+ "Needs the first turn: Ains+4.651% → 46%",
+ "Pre-bans with the first pick: All-Rounder Wanda11%",
+ "Pre-bans when picking second: ae-NINGNING61%",
+ "Opening picks: ae-WINTER47%",
+ "Strongest pairs: ae-KARINA+Afternoon Soak Flan+15.6212",
+ "Biggest counters: AinosbeatsAdventurer Ras+10.7255"
+]
+turn lists: ["Moves first: ae-WINTER100%","Needs the first turn: Ains+4.651% → 46%"]
+model check tile: Model check64%winner named in 1,000 games it had not seen (a coin: 50%); who moves first: 87% right
+sorted by my own matches: ["Achates","6 · 67%"]
+details, "You": YouYour matches with it (6 of 6)67%Top players win 56% with it: you do better than they do. “Best with” and “against” show what is left after the heroes' own strengt
+trend lists: Picked more this week <date> to <date> against the 7 days before · points of pick rateAki+2.241% → 43%Ainos+1.340% → 41%Albedo+1.042% → 43%ae-KARINA+0.842% → 43%Adlay+0.767% → 68%Abyssal Yufin
+trend column filled: 20 rows
+season line: Season newest (as the suggestions use it) Fall 2026 only · 4,500 gamesSummer 2026 only · 1,500 games Season Fall 2026 (its pre-season included), with 1,500 games of the season before mixed in at 55% weight: a new season starts with few Legend / Emperor games, the older ones fade out as it reaches 10,000. This is what the suggest
+Summer 2026 only: Games in use: 1,500 · Only games of Summer 2026 (its pre-season included).
+back to the newest: Games in use: 6,000
+after a restart: model ready, workers started: 0
+source switched off -> model reasons: {"rank":83,"reasons":[]} · line hidden: true
+errors: []
+== tests/e2e/typed-speed.e2e.js
+heroes row: Arbiter Vildred Thief — 282 spd typed — Edit ⓘ
+cache speed: 282
+guild dot with typed speed: gwdot green | Proven counter + your gear checks out | Guild record vs this exact team: 2-0 | Proven counter you own: Ruele of Light + Lilias + Arbiter Vildred (2-0, by Ann, Bob) | Your speeds match the teams that won.
+errors: []
+== tests/e2e/web-guild.e2e.js
+site files: css docs firestore.rules gear.html guild.html icon.svg index.html js live.html rta.html sw.js
+after the old offline app updates: registrations 0 · caches []
+guild page (web) app bar: ["Orbis Lens","Guild War","Get the desktop app"]
+game-reading buttons visible: []
+war tabs: ["War","Counters","Members","Enemies","Setup"]
+rta.html without old data -> guild.html
+rta.html with old data stays: true · This browser still has RTA data from the old web version. Save it, then in the app use RTA
+imported into the app: "old browser note"
+errors: []
