@@ -1375,11 +1375,13 @@
 
   // ------------------------------------------------------------------ setup
   function renderSetup() {
-    $('#my-name').value = conn.myName || '';
+    // (not a box you are typing in: a refresh in the background wiped a name being typed, DEVLOG #112)
+    const typing = (el) => document.activeElement === el;
+    if (!typing($('#my-name'))) $('#my-name').value = conn.myName || '';
     $('#share-speeds').checked = conn.shareSpeeds !== false;
     const sp = mySpeeds();
     $('#my-gear-info').textContent = sp.size ? `Your gear: speeds for ${sp.size} heroes found on this device (from gear.txt).` : 'No speeds on this device yet: dots can show "proven counter" but not check your gear. Import gear.txt (RTA → Data or Gear) or type your heroes\' speeds in RTA → Heroes → Edit (needed for the Steam version).';
-    $('#guild-name').value = conn.guildName || '';
+    if (!typing($('#guild-name'))) $('#guild-name').value = conn.guildName || '';
     $('#guild-info').innerHTML = conn.guildCode ? `Guild code: <code>${esc(conn.guildCode)}</code> (keep it within your guild: anyone with it can read and edit).` : 'Not in a guild yet.';
     if (conn.config && document.activeElement !== $('#fb-config')) $('#fb-config').value = JSON.stringify(conn.config, null, 1);
     const R0 = rules();

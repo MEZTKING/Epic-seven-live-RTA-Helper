@@ -30,7 +30,8 @@ const U = BASE + 'guild.html';
   await A.fill('#my-name', 'Ann'); await A.press('#my-name', 'Tab');
   await A.fill('#guild-name', 'Moonlight');
   await A.click('#guild-create');
-  await A.waitForTimeout(300);
+  // (wait for the new guild, not a fixed 300 ms: under load the status line came late)
+  await A.waitForFunction(() => /Moonlight.*you are Ann/.test(document.querySelector('#conn-status').textContent), null, { timeout: 15000 }).catch(() => {});
   console.log('setup:', await txt(A, '#guild-info'), '|', await txt(A, '#conn-status'));
   const B = await ctx.newPage(); watch(B);
   await B.goto(U);
@@ -45,13 +46,14 @@ const U = BASE + 'guild.html';
   await fs.nth(0).locator('.spd').nth(1).fill('231');
   await fs.nth(0).locator('.build').fill('SB: Speed+Crit, Alexa');
   await A.click('#target-form button[type=submit]');
-  await A.waitForTimeout(200);
+  await A.waitForSelector('#target-dialog', { state: 'hidden', timeout: 15000 }).catch(() => {});
   // ---- attacks: team 1 loss then win, team 2 win
   const attack = async (teamNo, heroes, res) => {
     await A.click(`[data-attack][data-team="${teamNo}"]`);
     for (let k = 0; k < 3; k++) await A.locator('#atk-heroes .h3').nth(k).fill(heroes[k]);
     await A.click(`#attack-form [data-res=${res}]`);
-    await A.waitForTimeout(150);
+    // (until the attack window has closed: under load 150 ms was not enough and the next click hit it)
+    await A.waitForSelector('#attack-dialog', { state: 'hidden', timeout: 15000 }).catch(() => {});
   };
   await attack(1, ['Ravi', 'Ken', 'Aria'], 'loss');
   await attack(1, ['Arbiter Vildred', 'Ruele of Light', 'Lilias'], 'win');
@@ -71,7 +73,7 @@ const U = BASE + 'guild.html';
   await A.click('#target-add');
   await A.fill('#target-form [name=player]', 'rivalone');
   for (let k = 0; k < 3; k++) await A.locator('#team-editors .gw-fs').nth(0).locator('.h3').nth(k).fill(['Landy', 'Seaside Bellona', 'Destina'][k]);
-  await A.click('#target-form button[type=submit]'); await A.waitForTimeout(200);
+  await A.click('#target-form button[type=submit]'); await A.waitForSelector('#target-dialog', { state: 'hidden', timeout: 15000 }).catch(() => {});
   console.log('war 2 card:', (await txt(A, '#targets')).slice(0, 260));
   console.log('ideas:', await txt(A, '#war-ideas'));
   await A.click('[data-attack][data-team="1"]');

@@ -7,7 +7,64 @@ bugs found and fixed, how it was tested, and what is still open. Newest entries 
 
 ---
 
-## 2026-12-01 · #111 · Snaps: fixes from a second review (picture before the click, mixed pictures, restarts) · this commit (previous: `33b075e`)
+## 2026-12-01 · #112 · Workflow: one command checks everything before a push, in a third of the time · this commit (previous: `8fee42a`)
+
+**Asked for:** "optimise the claude workflow".
+
+**Findings**
+- Before each push a session ran four separate steps:
+  - the browser suite, one test at a time, about 22-25 minutes;
+  - the desktop build;
+  - six desktop checks, one by one;
+  - a hand-made comparison of the browser output with the previous run, with filters retyped each time.
+- The browser tests and the desktop checks ran at the same time once, and a desktop check failed only because of the
+  load.
+- Two browser tests waited a fixed time instead of for the result: `guild-basics` (300 ms, the guild's name in the
+  status line) and `gw-standby` (900 ms, the next war shared with the guild). Under load they printed other things:
+  "My guild" instead of "Moonlight", `null` instead of the shared war. `guild-basics` had already timed out once
+  before (#108).
+- The second full run named `guild-basics` as flaky; reproduced with three other tests running. It was **a bug in the
+  Guild War page**, not only in the test:
+  - A refresh of the Setup tab in the background wrote the stored name back into the "Your name" box while it was
+    being typed, so the name was lost.
+  - With no name, "Won" / "Lost" asks "Who attacked?" and the attack window stays open.
+  - A guildmate typing their name while the page was still loading could hit the same thing.
+- The standby banner says "by Ann" once the shared war has arrived. The test read it before that, so it varied.
+
+**Changed**
+- New `tests/check-all.sh`, one command:
+  - unit tests;
+  - browser tests, 3 at a time, with a failed one run again alone and named as flaky;
+  - then the desktop build and its 6 checks (one retry each);
+  - the browser output compared with `tests/e2e/expected.log`; `--accept` keeps a new one;
+  - warnings when DEVLOG.md is unchanged or an e-mail address is in the diff;
+  - `--quick` (no desktop) and `--only <name part>`; logs in `.check/` (git-ignored).
+- New `tools/normalize-log.js`: times, dates, days, durations, ids, guild codes and the watcher log's size are left out
+  of test output, so two runs compare line by line.
+- `tests/e2e/expected.log`: the normalised output of this run. The test files already contain the same fixture names
+  (names replaced), so this adds no new names.
+- `js/guild-app.js` `renderSetup()`: the name and guild-name boxes are not overwritten while you are typing in them (the
+  Firebase box already worked like that).
+- `tests/e2e/guild-basics.e2e.js`, `tests/e2e/gw-standby.e2e.js`: wait for the result instead of a fixed time: the
+  name in the status line, the attack and target windows closed, the shared war before the banner is read.
+- `tests/check-all.sh` keeps a failed try's log (`<test>.first.log`) before running it again.
+- `CLAUDE.md`: a short Workflow section. `docs/HANDOFF.md` §6: the command and what it does.
+
+**Tested**
+- `bash tests/check-all.sh --accept`: 225 unit tests, 55 browser tests clean (3 at a time; slowest gw-offense 208 s),
+  desktop build + 6 checks clean, 621 s in all (before: about 25-30 minutes).
+- Its comparison against the run before (#111) showed only real changes: the two waits above, plus the number of hero
+  portraits from the CDN (458 / 456, outside data).
+- The two tests alone: they print the right values. The second full run found the flaky test above. After the fix,
+  `guild-basics` ran 5 times out of 5 cleanly with three `gw-offense` runs beside it (before: 1 failure in 4).
+- The final run with `--accept`: 225 unit, 55 browser (none flaky), desktop build + 6 checks clean, 764 s.
+- Still varies between runs: the number of hero portraits downloaded from the CDN (456 / 458), which is outside data.
+- **Not tested:** other machines. Outside data (portraits, the CeciliaBot API, record site lists) can change the
+  output; that shows as a difference to read, not as a failure.
+
+---
+
+## 2026-12-01 · #111 · Snaps: fixes from a second review (picture before the click, mixed pictures, restarts) · `8fee42a` (previous: `33b075e`)
 
 **Asked for:** "ask fable and continue working on this to fix all issues". A separate Fable agent reviewed #109 and #110
 without seeing my reasoning; each finding was checked against the code before fixing.

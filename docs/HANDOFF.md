@@ -425,6 +425,18 @@ repository. The RTA store (`localStorage['rta-helper-v2']`) also holds `walkover
 
 ## 6. Testing
 
+**Before every push: `bash tests/check-all.sh`** (DEVLOG #112; in a cloud session run it in the background and wait for
+it). One command for all of the below:
+- unit tests;
+- browser tests, 3 at a time, with a failed one run once more alone and named as flaky;
+- the desktop build and its 6 routine checks (one retry each);
+- the browser output compared with the committed `tests/e2e/expected.log`. Times, dates and ids are left out by
+  `tools/normalize-log.js`, so only real changes show; read them;
+- the commit rules: DEVLOG.md changed, no e-mail address in the diff.
+
+Logs go to `.check/` (git-ignored). Use `--quick` (no desktop) while working, `--only <part of a test name>` for one
+area, and `--accept` when the new output is right (commit `tests/e2e/expected.log` with the change).
+
 Counts at DEVLOG #63: **180 unit tests, 41 browser tests, 14 desktop checks.** Unit and browser suites were green at
 that commit; which desktop checks were run is in the devlog entry.
 
@@ -452,8 +464,8 @@ that commit; which desktop checks were run is in the devlog entry.
   (about 12 minutes of spaced lookups, writes the git-ignored `tools/dev/out/top-games.json`), then
   `node tools/dev/model-report.js`. The reference numbers are in that script's header and in DEVLOG #45 / #51 / #52.
 - **Not possible here:** Windows, the real game, a real Firebase project. Say so in the devlog's "Not tested".
-- After a change: run unit + browser suites (and the desktop checks when `desktop/` or page loading changed), then
-  write the devlog entry with what was tested and what wasn't.
+- After a change: `bash tests/check-all.sh` (see the top of this section), then write the devlog entry with what was
+  tested and what wasn't.
 
 ## 7. Status notes per feature (newest first; §0 has the overview)
 

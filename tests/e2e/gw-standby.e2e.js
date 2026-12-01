@@ -100,6 +100,8 @@ const dataUrl = (f) => `data:image/${f.endsWith('.png') ? 'png' : 'jpeg'};base64
   console.log('standby 2000×1070:', s1.note, JSON.stringify(s1.standby && { minutes: s1.standby.minutes, season: s1.standby.season, text: s1.standby.text }), '· overview reader:', s1.overview);
   await gp.waitForTimeout(900);
   // 3) the Guild War page
+  // (shared a moment later under load: wait for it, at most 10 s)
+  await gp.waitForFunction(() => !!(window.GuildApp.state.settings && window.GuildApp.state.settings.nextWar), null, { timeout: 10000 }).catch(() => {});
   console.log('banner:', (await gp.textContent('#war-standby')).replace(/\s+/g, ' ').trim().replace(/around [^)]*\)/, 'around <time>)').slice(0, 230));
   console.log('wars:', JSON.stringify(await wars()), '·', (await gp.textContent('#war-auto')).replace(/\s+/g, ' ').trim());
   console.log('shared with the guild:', JSON.stringify(await gp.evaluate(() => { const n = window.GuildApp.state.settings && window.GuildApp.state.settings.nextWar; return n ? { season: n.season, by: n.by, hours: Math.round((Date.parse(n.beginsAt) - Date.parse(n.at)) / 3600000) } : null; })));

@@ -40,4 +40,14 @@
 - Every new outside source (data, API, library, website, research reference) goes into `docs/SOURCES.md` in the same
   commit: address, what it provides, which files use it, its source label, what is sent to it, and the date it was checked.
 - Keep `docs/HANDOFF.md` current when architecture, storage keys, flows or status change, so any future session can continue.
-- Browser tests: `bash tests/e2e/run-all.sh` (fixtures in `tests/e2e/fixtures/`); unit tests: `npm test`.
+- Browser tests: `bash tests/e2e/run-all.sh` (fixtures in `tests/fixtures/`); unit tests: `npm test`.
+
+## Workflow (DEVLOG #112)
+- **Before every push** (each push ships a Windows update to the owner): `bash tests/check-all.sh` in the background.
+  It runs unit, browser (in parallel) and desktop checks, and shows what changed in the browser output against
+  `tests/e2e/expected.log`. Read the differences; when they are right, run it with `--accept` and commit
+  `tests/e2e/expected.log` with the change. `--quick` skips the desktop build while working; `--only gw-` runs one area.
+- Each commit: code + test + DEVLOG entry + HANDOFF/SOURCES where needed, the trailer lines, pushed to the session's
+  branch. The script warns when DEVLOG.md is unchanged or an e-mail address is in the diff.
+- The owner tests on Windows only through updates and screenshots: say plainly in the reply what could not be tested
+  here (Windows, the real game) and what to check.
