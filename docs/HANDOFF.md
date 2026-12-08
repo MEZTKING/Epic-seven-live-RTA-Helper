@@ -681,6 +681,16 @@ when fitted on this PC: hero, pairs, hero-vs-hero) and E7DaT knowledge (`notesFo
 'guild records' (`RTAGuildWar.heroAttackRecord`), 'battle records' (#107: every battle window read, any guild:
 `js/gwbattles.js`, `localStorage['e7-gw-battles']`, also "Beaten in other battles by" on each team) and 'my notes' (👍 / 👎 per hero, `localStorage['e7-gw-heroprefs']`).
 
+**Guild War war plan** (DEVLOG #114): quick snaps scout the enemy side.
+- `js/vision/hub.js` tags events read from a snap with `snap` and sends `vision:snap-read`.
+- `js/vision/gw-scout.js` (watcher window) pairs a snap's `guild:name-read` + `guild:defense` into `guild:scouted` and
+  keeps it in `localStorage['e7-gw-scouted']`; fortress maps from snaps wait in `e7-gw-fortseen`.
+- `js/guild-watch.js` `takeScouted()` takes the maps first, then the defenses -> `GuildApp.defenseFromSnap` (name
+  matched to this war's targets, teams with 3 sure heroes saved through `lineupsFromGame`; the rest listed from
+  `e7-gw-scoutlog`).
+- `js/gwplan.js` (`E7GWPlan`, pure): `progress`, `myAttacks` (greedy over `E7GWSuggest.suggestBoth` with `exclude`; no
+  hero twice; `conn.heroOnce`), `text`. Card `#war-plan` (`renderPlan` in `js/guild-app.js`).
+
 **Top-player model** (DEVLOG #45; port of E7DaT's statistical core, see `docs/E7DAT_NOTES.md`):
 - `js/topmodel.js` (`E7TopModel`, pure): `build(rows, opts)` → stats `{ meta (games, calib, backtest…), heroes, syn,
   ctr, rule, drafts }` or null below 400 usable games; `engine(stats)` → `Engine` (`model`, `policy`, `rows(mine,

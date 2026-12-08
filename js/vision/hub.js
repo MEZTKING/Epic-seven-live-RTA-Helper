@@ -251,7 +251,9 @@
     crop: (rect, o) => crop(rect, o, src),
     ocr,
     ocrWords,
-    publish: (type, data) => bus.publish(type, data),
+    // read from a quick snap: the event says which (`snap`), so a page can put together what belongs to one picture
+    // (a player's name and their defense, DEVLOG #114)
+    publish: (type, data) => bus.publish(type, src && src.snapId && data && typeof data === 'object' ? { ...data, snap: src.snapId } : data),
     note: (t) => {
       if (r.note !== t) {
         r.note = t;
@@ -422,6 +424,7 @@
     ring = [];
   }
   let lastSnap = { fp: null, t: 0 };
+  let snapSeq = 0;
   const smallFp = (c) => {
     const S = window.RTAScreens;
     if (!S) return null;
@@ -460,6 +463,7 @@
     const now = Date.now();
     if (!pic && fp && lastSnap.fp && now - lastSnap.t < 5000 && window.RTAScreens.similarity(fp, lastSnap.fp) > 0.99) return 'same';
     lastSnap = { fp, t: now };
+    c.snapId = ++snapSeq;
     snaps.push(c);
     if (snaps.length > SNAP_MAX) snaps.splice(0, snaps.length - SNAP_MAX);
     showSnaps(snaps.length + (reading ? 1 : 0));
@@ -492,6 +496,7 @@
           await tick(true);
           await new Promise((r) => setTimeout(r, 120));
         }
+        if (gen === g) bus.publish('vision:snap-read', { snap: c.snapId }); // every reader has had this picture
       }
     } finally {
       // back to the live picture, unless watching stopped or started again meanwhile (then the new one stays)

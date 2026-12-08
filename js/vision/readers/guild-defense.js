@@ -86,6 +86,7 @@
     return { canvas: c, dx: 0, dy: y0 };
   }
   let lastKey = '';
+  let lastSnap = 0; // the quick snap a defense was last said for (DEVLOG #114)
   // published only when two reads in a row agree: a Steam / Discord notification sliding over an icon for a moment
   // (they draw inside the game window, so the capture sees them) can't produce a wrong team
   let pendingKey = '';
@@ -157,13 +158,23 @@
       if (sure < 2) return ctx.note(`No defense recognised (${sure} heroes sure)`);
       const teams = [out.slice(0, 3), out.slice(3, 6)];
       const key = out.map((x) => (x && x.sure ? x.code : '-')).join(',');
-      if (key === lastKey) return ctx.note(`Defense: ${sure}/6 heroes recognised`);
+      // a quick snap of the page the watcher has read already: said again for that snap, so the snap's name and
+      // defense can be put together and saved (DEVLOG #114)
+      const snapId = (ctx.source && ctx.source.snapId) || 0;
+      if (key === lastKey) {
+        if (snapId && snapId !== lastSnap) {
+          lastSnap = snapId;
+          ctx.publish('guild:defense', { teams, sure });
+        }
+        return ctx.note(`Defense: ${sure}/6 heroes recognised`);
+      }
       if (key !== pendingKey) {
         pendingKey = key;
         return ctx.note(`Defense: ${sure}/6 heroes recognised (checking again…)`);
       }
       ctx.note(`Defense: ${sure}/6 heroes recognised`);
       lastKey = key;
+      lastSnap = snapId;
       ctx.publish('guild:defense', { teams, sure });
     },
     idle() {

@@ -340,7 +340,8 @@
       });
     return fortSaving;
   }
-  bus.on('guild:fortress', (d) => {
+  bus.on('guild:fortress', onFortress);
+  function onFortress(d) {
     if (d && d.away) {
       // the map was left: the marks go, the card stays (it is filled from the player's page next)
       if (seenFort) seenFort.left = true;
@@ -355,7 +356,60 @@
     if (d && d.side !== 'ours' && A.markBeaten) {
       fortSaving = fortSaving.then(() => A.markBeaten([...(d.players || []), ...(d.keep ? [d.keep] : [])])).catch(() => {});
     }
-  });
+  }
+  // ---- scouting from quick snaps (DEVLOG #114; js/vision/gw-scout.js) -------------------------------------------------
+  // Fortress maps and players' defenses read from snaps wait in localStorage until this page has taken them (it may
+  // have been closed while you played): the maps first (they give the names and fortresses), then the defenses.
+  const SCOUTED = 'e7-gw-scouted';
+  const FORTSEEN = 'e7-gw-fortseen';
+  const waitingIn = (k) => {
+    try {
+      return (JSON.parse(localStorage.getItem(k) || '[]') || []).filter((x) => x && Date.now() - Date.parse(x.at || 0) < 12 * 3600 * 1000);
+    } catch (_) {
+      return [];
+    }
+  };
+  const keepIn = (k, list) => {
+    try {
+      localStorage.setItem(k, JSON.stringify(list));
+    } catch (_) { /* storage not available */ }
+  };
+  // a map that arrived on the bus was handled by onFortress above: it need not wait
+  bus.on('guild:fort-queued', (d) => d && d.qid && keepIn(FORTSEEN, waitingIn(FORTSEEN).filter((x) => x.qid !== d.qid)));
+  let scouting = false;
+  async function takeScouted() {
+    if (scouting || !A.defenseFromSnap) return;
+    scouting = true;
+    try {
+      // maps that waited while this page was closed (a war must be open to save them)
+      const war = A.state.wars.find((w) => w.id === A.warId);
+      if (war && war.status !== 'done') {
+        for (const x of waitingIn(FORTSEEN)) {
+          keepIn(FORTSEEN, waitingIn(FORTSEEN).filter((y) => y.qid !== x.qid));
+          onFortress(x.d);
+          await fortSaving;
+        }
+      }
+      await fortSaving; // (a map just read is saved before the defenses look for its names)
+      for (const x of waitingIn(SCOUTED)) {
+        // taken out first (another Guild War window must not save it too), put back when there is no war yet
+        keepIn(SCOUTED, waitingIn(SCOUTED).filter((y) => y.qid !== x.qid));
+        let r = 'error';
+        try {
+          r = await A.defenseFromSnap(x);
+        } catch (_) { /* dropped */ }
+        if (r === 'no-guild' || r === 'no-war') {
+          keepIn(SCOUTED, [x, ...waitingIn(SCOUTED)]);
+          break;
+        }
+      }
+    } catch (_) { /* never let this break the page */ }
+    scouting = false;
+  }
+  bus.on('guild:scouted', () => takeScouted());
+  A.onChange(() => (waitingIn(SCOUTED).length || waitingIn(FORTSEEN).length) && takeScouted());
+  setTimeout(() => (waitingIn(SCOUTED).length || waitingIn(FORTSEEN).length) && takeScouted(), 1800);
+  setInterval(() => (waitingIn(SCOUTED).length || waitingIn(FORTSEEN).length) && takeScouted(), 5000);
   /** How alike two names are: 0 = the same, 1 = nothing in common (edits over the longer length). */
   function unlike(a, b) {
     const n = (x) => [...String(x || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '')];

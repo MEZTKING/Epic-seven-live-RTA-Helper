@@ -7,7 +7,74 @@ bugs found and fixed, how it was tested, and what is still open. Newest entries 
 
 ---
 
-## 2026-12-01 · #113 · The expected test output is committed after all · this commit (previous: `af023df`)
+## 2026-12-08 · #114 · Guild War: the war plan from quick snaps · this commit (previous: `4918075`)
+
+**Asked for:** "build the war plan from snaps" (idea 1 of the list after #111: right-click through every enemy defense
+once; the app lists every enemy with its teams and what to attack with; shareable with the guild).
+
+**Findings**
+- A snapped player's page was read but never saved: the defense needed the "Save as … defense" button, pressed
+  while that page was on screen. Flicking through 20 players with right-click saved nothing.
+- The name and the defense come from two readers as two events. Nothing said they belong to the same picture.
+- The defense and fortress readers only speak when what they see changes. The watcher has usually read a page live
+  before you right-click out of it, so the snap of the same page said nothing.
+- Fortress maps and defenses are saved by the Guild War page, which may be closed while you play. Only battle results
+  had a waiting list.
+- The "Try:" line is per defender. It does not look at your other attacks, so the same best heroes were suggested for
+  every defender.
+
+**Changed**
+- `js/vision/hub.js`: events read from a snap carry `snap` (its number). `vision:snap-read { snap }` is sent when every
+  reader has had that picture.
+- New `js/vision/gw-scout.js` (watcher window):
+  - puts a snap's name and defense together: `guild:scouted { qid, at, name, teams }`;
+  - keeps them in `localStorage['e7-gw-scouted']` (12 h, at most 40) until the page takes them;
+  - keeps fortress maps read from snaps the same way in `e7-gw-fortseen` (at most 8).
+- `js/vision/readers/guild-defense.js`, `guild-fortress.js`: a snap of something already read live is said again, once
+  per snap.
+- `js/guild-watch.js`: takes waiting maps first (names and fortresses), then the defenses. `onFortress` is the old
+  handler, now also used for waiting maps.
+- `js/guild-app.js`:
+  - `defenseFromSnap`: the name is matched to this war's defenders (also a slightly misread one); a new name makes a
+    new defender. Only a team with 3 heroes sure is saved, through `lineupsFromGame`, so a changed defense keeps its
+    earlier line-up.
+  - What could not be saved goes on a "need a look" list (`e7-gw-scoutlog`, this PC). A click opens the defense form
+    with what was seen.
+  - The War plan card (`#war-plan`, `renderPlan`): scouting progress per fortress, the need-a-look list, my attacks,
+    "Copy enemy defenses as text".
+- New pure module `js/gwplan.js` (`E7GWPlan`):
+  - `progress`: scouted / partly / not yet / cleared, per fortress.
+  - `myAttacks`: the best defenses for the attacks I have left, one after another. No hero twice; heroes of my
+    attacks so far are left out; defenders assigned to me come first, those assigned to others are left out; every
+    standing team needs a team.
+  - `text`: the enemy side as plain text for a chat.
+- The plan uses the same sources as "Try:" (top players, E7DaT knowledge, guild records, battle records, my notes),
+  named on the card. Nothing is merged or sent anywhere.
+- Guildmates see the scouted defenses as before (shared records); their plan is worked out from their own heroes.
+
+**Tested**
+- `tests/gwplan.test.js` (4 tests): progress, attack order, no hero twice, used heroes, assigned defenders, one team
+  left standing, too few heroes, the text.
+- New `tests/e2e/gw-plan.e2e.js`, on the owner's pictures (names replaced):
+  - With the Guild War page closed, a fortress map and a player's page were read live and then snapped; both waited
+    in storage. On opening the page the 7 defenders were saved with their fortress and the defense (3 + 3 heroes) was
+    on its player, whose name the snap had read with one wrong character.
+  - Plan: 6 heroes for the first defender, 12 for two, none twice. After logging round 1 as won its heroes were not
+    planned again and the plan showed one round left for that defender.
+  - The rule switch, the text, the "need a look" list (a hero not sure; a name not read) and its form.
+- Plan speed: 0.3 s for 21 defenders and 100 heroes (cached afterwards).
+- Full check (`tests/check-all.sh`): 229 unit, 56 browser (none flaky), desktop build + 6 checks clean. The existing
+  Guild War tests print the same as before.
+- **Not tested:** a real war on Windows (how many defenders a right-click run through three fortresses really saves).
+
+**Open / assumptions**
+- "A hero attacks only once per war" is how I know the game's rule; the card has a switch for it.
+- A name that matches no defender and is misread makes a new defender with the wrong name. It can be edited; the
+  fortress maps normally give the names first.
+
+---
+
+## 2026-12-01 · #113 · The expected test output is committed after all · `4918075` (previous: `af023df`)
 
 **Asked for:** part of #112. **Bug:** `.gitignore` leaves out every `*.log`, so `tests/e2e/expected.log` was not in
 the #112 commit (git refused it, and the rest went in). A future session would then have had nothing to compare against.

@@ -28,6 +28,8 @@
   let lastKey = '';
   let pendingKey = '';
   let published = '';
+  let lastOut = null; // what was published for `published`
+  let lastSnap = 0; // the quick snap it was last said for (DEVLOG #114)
   let shown = false; // a map was published and is still on screen (an "away" is sent once when it is left)
   // What the guild already has for this war's fortresses (written by the Guild War page, shared between guildmates
   // through its records): { enemy: { <fortress 0..2>: [{ name, pos: [x from the middle, y], keep }] }, ours: {…} }.
@@ -105,7 +107,16 @@
       if (badges.length < 2) return ctx.note(`${fort}: no defenders found`);
       // the same map twice in a row before reading names (OCR is slow; the map may still be scrolling in)
       const key = `${side}|${pager.index}|${badges.map((b) => `${Math.round(b.x / 20)},${Math.round(b.y / 20)}${b.state[0]}`).join(';')}`;
-      if (key === published) return ctx.note(`${fort} (${side === 'ours' ? 'our side' : 'enemy'}): ${badges.length + 1} defenders (read)`);
+      if (key === published) {
+        // a quick snap of the map the watcher has read already: said again for that snap, so it is saved even when
+        // the Guild War page was closed at the first reading (js/vision/gw-scout.js keeps it for the page)
+        const sid = (ctx.source && ctx.source.snapId) || 0;
+        if (sid && sid !== lastSnap && lastOut) {
+          lastSnap = sid;
+          ctx.publish('guild:fortress', lastOut);
+        }
+        return ctx.note(`${fort} (${side === 'ours' ? 'our side' : 'enemy'}): ${badges.length + 1} defenders (read)`);
+      }
       if (key !== pendingKey) {
         pendingKey = key;
         before = { rgba: new Uint8ClampedArray(rgba), W, H }; // this look, to take the falling snow out of the next one
@@ -166,7 +177,9 @@
       lastKey = published = key;
       ctx.note(`${fort} (${side === 'ours' ? 'our side' : 'enemy'}): ${players.length} defenders + keep (${players.filter((p) => p.name).length + (kn ? 1 : 0)} names read, ${players.filter((p) => p.state === 'beaten').length} beaten)`);
       shown = true;
-      ctx.publish('guild:fortress', { side, index: pager.index, fort, players, keep: kn ? { ...kn, keep: true } : null });
+      lastOut = { side, index: pager.index, fort, players, keep: kn ? { ...kn, keep: true } : null };
+      lastSnap = (ctx.source && ctx.source.snapId) || 0;
+      ctx.publish('guild:fortress', lastOut);
     },
   });
 })();

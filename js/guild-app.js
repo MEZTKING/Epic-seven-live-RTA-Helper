@@ -208,6 +208,7 @@
     if (!warId) {
       $('#war-summary').innerHTML = '';
       $('#war-ideas').classList.add('hidden');
+      if ($('#war-plan')) $('#war-plan').classList.add('hidden');
       box.innerHTML = '<p class="hint">Press <b>New war</b> when a Guild War starts, then add the enemy defenses you see.</p>';
       return;
     }
@@ -238,6 +239,7 @@
       <div class="card"><div class="hint">Attacks</div><div class="stat">${sum.wins}-${sum.attacks - sum.wins}</div><div class="hint">win rate ${pct(sum.wins, sum.attacks)}</div></div>
       <div class="card"><div class="hint">Attacks left this war (guild)</div><div class="stat">${sum.attacksLeft}</div><div class="hint">${me() ? `You: ${myLeft ?? R0.attacksPerMember}` : ''}</div></div>
       <div class="card"><div class="hint">Members who still have attacks this war</div><div class="small">${sum.members.filter((m) => m.left > 0).map((m) => `${esc(m.name)} (${m.left})`).join(', ') || '—'}</div></div>`;
+    renderPlan(sum, war, myLeft ?? R0.attacksPerMember);
     const ideas = GW.assignmentIdeas(state, warId, R0).filter((i) => i.members.length);
     const ib = $('#war-ideas');
     ib.classList.toggle('hidden', !ideas.length);
@@ -417,6 +419,49 @@
     });
     if (!touched) return { target, what: 'same' };
     return { target: await put('target', { ...target, teams }), what: changed ? 'updated' : 'new' };
+  }
+  // ---- scouting from quick snaps (DEVLOG #114) -----------------------------------------------------------------------
+  // A snap of an enemy player's page (js/vision/gw-scout.js: the name and the defense of one picture) is saved as that
+  // player's defense by itself. What could not be saved (name not read, a hero not sure) is kept on this PC for the
+  // war plan's "need a look" list: 'e7-gw-scoutlog' [{ at, warId, name, what, isNew, unsure: [rounds], teams, pic }].
+  const SCOUTLOG = 'e7-gw-scoutlog';
+  const scoutLog = () => {
+    try {
+      return JSON.parse(localStorage.getItem(SCOUTLOG) || '[]') || [];
+    } catch (_) {
+      return [];
+    }
+  };
+  /** -> 'no-guild' | 'no-war' (kept waiting) | 'new' | 'updated' | 'same' | 'unsure' | 'no-name' */
+  async function defenseFromSnap(d) {
+    if (!backend) return 'no-guild';
+    const war = state.wars.find((w) => w.id === warId);
+    if (!war || war.status === 'done') return 'no-war';
+    const nm = (d && d.name) || {};
+    const known = state.targets.filter((t) => t.warId === warId).map((t) => t.player);
+    let name = null;
+    for (const x of [nm.text, ...(nm.options || [])]) name = name || (x ? GW.matchPlayer(x, known) : null);
+    const isNew = !name;
+    if (!name) name = String(nm.text || '').trim();
+    const lineups = ((d && d.teams) || []).slice(0, 2).map((t) => {
+      const hs = (t || []).filter((x) => x && x.sure && x.code).map((x) => x.code);
+      return hs.length === 3 ? hs : null;
+    });
+    while (lineups.length < 2) lineups.push(null);
+    const unsure = lineups.map((l, i) => (l ? 0 : i + 1)).filter(Boolean);
+    let what;
+    if (name.length < 2) what = 'no-name';
+    else if (!lineups.some(Boolean)) what = 'unsure';
+    else what = (await lineupsFromGame(name, lineups)).what;
+    const entry = { at: new Date().toISOString(), warId, name, what, isNew: isNew && what !== 'no-name' && what !== 'unsure', unsure, teams: unsure.length || what === 'no-name' ? d.teams : null, pic: what === 'no-name' ? nm.pic || '' : '' };
+    try {
+      // one line per player (the newest reading), this war only
+      const rest = scoutLog().filter((x) => x.warId === warId && !(name.length >= 2 && GW.playerKey(x.name) === GW.playerKey(name)));
+      localStorage.setItem(SCOUTLOG, JSON.stringify([...rest, entry].slice(-60)));
+    } catch (_) { /* full: the defense itself is saved */ }
+    if (window.E7Diag) window.E7Diag.log('guild', `snap: ${name || '(name not read)'} -> ${what}${unsure.length ? `, round ${unsure.join(' and ')} not sure` : ''}`);
+    renderWar();
+    return what;
   }
   // The attack being prepared / fought: { warId, enemy, mine: [[codes], [codes]], theirs: [[codes], [codes]], at, started }
   const PENDING = 'e7-gw-pending-attack';
@@ -1117,6 +1162,109 @@
     ideaCache.set(key, out);
     return out;
   }
+  // ---- the war plan (DEVLOG #114; js/gwplan.js) ----------------------------------------------------------------------
+  // How far the scouting is, what the snaps could not save, and MY attacks: the best defenses for the attacks I have
+  // left, one after another, no hero twice (in the game a hero attacks once per war; conn.heroOnce = false turns that
+  // off). Worked out from the same sources as "Try:" (each named), on this PC, from my own heroes.
+  let planCache = { key: '', plan: [] };
+  function myPlan(sum, left) {
+    const GP = window.E7GWPlan;
+    const SG = window.E7GWSuggest;
+    const pool = myHeroes();
+    if (!GP || !SG || pool.length < 3) return [];
+    const once = conn.heroOnce !== false;
+    const used = once ? state.attacks.filter((a) => a.warId === warId && GW.playerKey(a.by) === GW.playerKey(me())).flatMap((a) => a.heroes || []) : [];
+    const prefs = gwPrefs();
+    const key = JSON.stringify([warId, left, once, used, pool.length, topModelNow ? 1 : 0, prefs, state.attacks.length, (localStorage.getItem(BATTLES_KEY) || '').length, sum.targets.map((x) => [x.target.id, x.target.assignedTo || '', x.teams.map((t) => (t.cleared ? 1 : 0)), (x.target.teams || []).map((t) => t.heroes || [])])]);
+    if (planCache.key === key) return planCache.plan;
+    const roleOf = (c) => (HEROES.find((h) => h.code === c) || {}).role || '';
+    const BT = window.E7GWBattles;
+    const opts = { model: topModelNow, know: KNOW(), nameOf, roleOf, gwRecord: GW.heroAttackRecord(state), battleRecord: BT ? BT.heroRecord(battles()) : null, mine: prefs };
+    const ideas = (t, standing, exclude) => SG.suggestBoth(standing, pool, { ...opts, exclude });
+    const plan = GP.myAttacks(sum.targets, { left, used, ideas, me: me(), teamsPerDefense: rules().teamsPerDefense });
+    planCache = { key, plan, used };
+    return plan;
+  }
+  function renderPlan(sum, war, left) {
+    const el = $('#war-plan');
+    const GP = window.E7GWPlan;
+    if (!el || !GP) return;
+    el.classList.remove('hidden');
+    const R0 = rules();
+    const pr = GP.progress(sum.targets, { teamsPerDefense: R0.teamsPerDefense });
+    const fortLine = pr.byFort.filter((f) => f.fort).map((f) => `${esc(f.fort)} ${f.scouted}/${f.total}`).join(' · ');
+    // what the snaps could not save, as long as that player's defense is still not complete
+    const scouted = (name) => {
+      const t = state.targets.find((x) => x.warId === warId && GW.playerKey(x.player) === GW.playerKey(name));
+      return !!t && (t.teams || []).slice(0, R0.teamsPerDefense).filter((tm) => (tm.heroes || []).filter(Boolean).length >= 3).length >= R0.teamsPerDefense;
+    };
+    const log = scoutLog().filter((x) => x.warId === warId);
+    const look = log.filter((x) => (x.what === 'no-name' || x.unsure.length) && !(x.name.length >= 2 && scouted(x.name)));
+    const saved = log.filter((x) => x.what === 'new' || x.what === 'updated' || x.what === 'same').length;
+    const lookHtml = look.length
+      ? `<div class="ins warn"><b>${look.length} snap${look.length === 1 ? '' : 's'} need a look:</b> ${look
+          .map((x, i) => `<button class="link" data-plan-fix="${i}">${x.name.length >= 2 ? esc(x.name) : x.pic ? `<img class="gw-fort-pic" style="vertical-align:middle" src="${x.pic}" alt="name not read" />` : 'a player'}</button> <span class="hint">(${x.what === 'no-name' ? 'name not read' : `round ${x.unsure.join(' and ')}: a hero not sure`})</span>`)
+          .join(' · ')}</div>`
+      : '';
+    el._look = look;
+    const once = conn.heroOnce !== false;
+    const plan = left > 0 ? myPlan(sum, left) : [];
+    const used = once ? [...new Set(planCache.used || [])] : [];
+    let mine;
+    if (left <= 0) mine = '<div class="hint">You have no attacks left this war.</div>';
+    else if (myHeroes().length < 3) mine = '<div class="hint">No attacks planned: the app does not know your geared heroes here (desktop app: import your gear.txt on the Gear page).</div>';
+    else if (!plan.length) mine = `<div class="hint">No attacks planned yet: ${pr.scouted ? 'no standing defense with both teams known that your heroes left over can take.' : 'no enemy defense is scouted yet.'}</div>`;
+    else
+      mine = plan
+        .map((x, n) => {
+          const t = x.target;
+          return `<div class="gw-plan-row"><div><b>${n + 1}.</b> <button class="link" data-history="${esc(t.player)}">${esc(t.player)}</button>${t.tower ? ` <span class="hint">· ${esc(t.tower)}${t.keep ? ' · keep' : ''}</span>` : ''}${t.assignedTo ? ' <span class="hint">· assigned to you</span>' : ''}</div>
+            ${x.teams.map((tm) => `<div class="gw-plan-team"><span class="hint">Round ${tm.no}: ${tm.defense.map(nameOf).map(esc).join(', ')}</span> <b>←</b> ${tm.attack.map(chip).join('')} <button class="btn" data-attack="${esc(t.id)}" data-team="${tm.no}">Log attack</button></div>`).join('')}</div>`;
+        })
+        .join('');
+    const basis = [topModelNow && 'top players', KNOW() && 'E7DaT knowledge', 'guild records', 'battle records', 'my notes'].filter(Boolean).map((b) => SRC_BADGE[b] || `<span class="src fribbels">${b}</span>`).join(' ');
+    el.innerHTML = `<h3>War plan <span class="spacer"></span><button class="btn" id="plan-copy" title="The enemy side as text, to paste in your guild's chat">Copy enemy defenses as text</button></h3>
+      <div><b>Scouted:</b> ${pr.scouted} of ${pr.total} defenders with both teams${pr.partly ? ` · ${pr.partly} partly` : ''}${pr.unscouted ? ` · ${pr.unscouted} not yet` : ''} · ${pr.cleared} cleared${fortLine ? ` <span class="hint">(${fortLine})</span>` : ''}${saved ? ` <span class="hint">· ${saved} saved from snaps</span>` : ''}</div>
+      ${lookHtml}
+      <div class="hint desktop-only">Quick scouting: open each fortress map and each enemy's page in the game and right-click back (or Ctrl+Shift+D): the app keeps the picture and saves the defense by itself.</div>
+      <h4 style="margin:10px 0 4px">Your attacks: ${Math.max(0, left)} left ${left > 0 && plan.length ? `<span class="hint">from your heroes · ${basis}</span>` : ''}</h4>
+      ${mine}
+      ${once && used.length ? `<div class="hint">Already used this war (not planned again): ${used.map(nameOf).map(esc).join(', ')}</div>` : ''}
+      <label class="hint"><input type="checkbox" id="plan-once" ${once ? 'checked' : ''} /> A hero attacks only once per war</label>
+      <div id="plan-msg" class="hint"></div>`;
+  }
+  if ($('#war-plan')) {
+    $('#war-plan').addEventListener('click', async (e) => {
+      const fix = e.target.closest('[data-plan-fix]');
+      if (fix) {
+        const x = ($('#war-plan')._look || [])[Number(fix.dataset.planFix)];
+        if (x) openTarget(null, { player: x.name.length >= 2 ? x.name : '', teams: x.teams || [[], []] });
+        return;
+      }
+      const hi = e.target.closest('[data-history]');
+      if (hi) return openHistory(hi.dataset.history);
+      const at = e.target.closest('[data-attack]');
+      if (at) return openAttack(at.dataset.attack, Number(at.dataset.team));
+      if (e.target.closest('#plan-copy')) {
+        const war = state.wars.find((w) => w.id === warId);
+        const txt = window.E7GWPlan.text(GW.warSummary(state, warId, rules()).targets, { enemyGuild: war ? war.enemyGuild : '', forts: fortsOf(war), nameOf, teamsPerDefense: rules().teamsPerDefense });
+        let ok = true;
+        try {
+          await navigator.clipboard.writeText(txt);
+        } catch (_) {
+          ok = false;
+        }
+        window.__gwPlanText = txt; // (tests; and a fallback when the clipboard is not allowed)
+        $('#plan-msg').textContent = ok ? 'Copied: paste it in your guild\'s chat.' : 'Could not copy by itself (the browser did not allow it).';
+      }
+    });
+    $('#war-plan').addEventListener('change', (e) => {
+      if (e.target.id !== 'plan-once') return;
+      conn.heroOnce = e.target.checked;
+      saveConn();
+      renderWar();
+    });
+  }
   const SRC_BADGE = { 'top players': '<span class="src record">top players</span>', 'E7DaT knowledge': '<span class="src know">E7DaT knowledge</span>', 'guild records': '<span class="src fribbels">guild records</span>', 'my notes': '<span class="src notes">my notes</span>' };
   /** "Try: A + B + C" with its two best reasons, each with its source; '' when there is no idea. */
   function ideaLine(t, i) {
@@ -1595,6 +1743,7 @@
   }
   window.GuildApp = {
     openTargetWith: (seen) => openTarget(null, seen),
+    defenseFromSnap,
     attackIdeas,
     ideaLine,
     battleLine,

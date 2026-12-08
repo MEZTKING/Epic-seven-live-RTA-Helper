@@ -22,7 +22,7 @@
 6) the first list again: ["RivalOne 5,036 pts best chance1–0 against this defenseWon with: Saria, Amid (1–0)","Rival 5,037 ptsnot fought yet","RivalThree99 5,037 ptsnot fought yet"]
 errors: []
 == tests/e2e/ceciliabot.e2e.js
-effects cached for 389 heroes
+effects cached for 392 heroes
 auto tags AV: ["aoe","attack buff","cr push","revive"] | Belian: ["aoe","control","cr reduce","debuffer","dispel","heal","provoke"]
 card skills: S1 · SweepAttacks two enemies with a swordstorm, transferring two debuffs from the caster.Awakened: Attacks two enemies with a swordstorm, transferring two debuffs from the caster. When a critical hit is made, ignores Effect Resistance.S2 · Dark Contract (passive) · 5 turn cooldownAt the start of the turn, when Focus is full, resets skill cooldown of Dark Blade. Upon dying, revives to 10% Health, 
 card tags: aoeattack buffcr pushrevive
@@ -313,6 +313,21 @@ markers now: ["guild-fort:0 []","guild-fort:1 []"] · card closed: true
 after typing "Rival7b" on the game: ["Rival7b","Rival8"]
 snow: page "left" events 0 (0 = never left) · names read 8 · one snowy frame alone counts as the page: true
    defense reader: Defense: 5/6 heroes recognised ["Defense: 4/6 heroes recognised (checking again…)","Defense: 5/6 heroes recognised (checking again…)","Defense: 5/6 heroes recognised"]
+errors: []
+== tests/e2e/gw-plan.e2e.js
+war: ["NightOwls:active"]
+map read live: ["fortress"] · snap: true
+page read live: ["defense","fortress","name-read"] · snap: true
+waiting for the Guild War page: {"maps":["Stinger Fortress: 6 defenders"],"defenses":["龙独乐乐: 3+3 heroes sure"]}
+saved by itself: ["りょうちゃん @ Stinger Fortress: 0","ミカちゃま @ Stinger Fortress: 0","sukiyaki2417 @ Stinger Fortress: 0","和也 @ Stinger Fortress: 0","さくら @ Stinger Fortress: 0","ティーナ @ Stinger Fortress: 0","龙猫乐乐 (keep) @ Stinger Fortress: 3+3"] · still waiting: {"maps":0,"defenses":0}
+plan card: War plan Copy enemy defenses as text Scouted: 1 of 7 defenders with both teams · 6 not yet · 0 cleared (Stinger Fortress 1/7) · 1 saved from snaps Quick scouting: open each fortress map and each enemy's page in the game and right-click back (or Ctrl+Shift+D): the app keeps the picture and saves the defense by itself. Your attack
+my attacks: ["龙猫乐乐: Karin + Cartuja + Cecilia | Mercedes + Vildred + Zerato"] · heroes 6 · no hero twice: true
+with a second defense scouted: 2 attacks planned · 12 heroes · no hero twice: true
+after logging round 1 as won: ["龙猫乐乐: rounds 1","りょうちゃん: rounds 2"] · its heroes planned again: 0 · used heroes listed
+rule off ("a hero attacks only once"): used heroes listed: false
+text for the guild: ["Guild War vs NightOwls: enemy defenses","","Stinger Fortress"] · lines 10 · the scouted teams in it: true
+need a look: 2 snaps need a look: <player> (round 1: a hero not sure) · a player (name not read) · saved of that player: rounds [0,3]
+"fix" opens the defense form: true · player filled: true
 errors: []
 == tests/e2e/gw-result.e2e.js
 own map: Left fortress (our side): 8 defenders + keep (9 names read, 0 beaten) · side ours

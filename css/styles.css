@@ -722,5 +722,9 @@ label.inline { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 
 .cl-group summary .setb { position: static; display: inline-flex; vertical-align: middle; transform: none; }
 /* Guild War ideas: 👍 / 👎 per hero (DEVLOG #106) */
 .gw-try-hero { display: inline-flex; align-items: center; gap: 2px; margin-right: 6px; }
+/* the war plan (DEVLOG #114) */
+#war-plan h3 { display: flex; align-items: center; gap: 8px; margin-top: 0; }
+.gw-plan-row { background: var(--panel-2); border-radius: 6px; padding: 6px 8px; margin: 4px 0; }
+.gw-plan-team { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; }
 .gw-vote button { font-size: 12px; padding: 0 2px; opacity: 0.45; }
 .gw-vote button.on, .gw-vote button:hover { opacity: 1; }
