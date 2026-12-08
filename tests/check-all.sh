@@ -112,7 +112,8 @@ if [ -z "$ONLY" ]; then
       grep '^[<>]' "$OUT/changes.diff" | cut -c1-160 | head -30
     fi
   else say "browser output: no tests/e2e/expected.log yet (run with --accept)"; fi
-  if [ $ACCEPT = 1 ]; then cp "$OUT/e2e.norm" "$EXP"; say "kept this run as tests/e2e/expected.log"; fi
+  if [ $ACCEPT = 1 ] && [ -n "$BAD" ]; then say "NOT kept as tests/e2e/expected.log: a browser test failed (fix it, then --accept again)"
+  elif [ $ACCEPT = 1 ]; then cp "$OUT/e2e.norm" "$EXP"; say "kept this run as tests/e2e/expected.log"; fi
 fi
 CHANGED=$(git status --porcelain | awk '{print $2}' | grep -v '^\.check/')
 if [ -n "$CHANGED" ] && ! echo "$CHANGED" | grep -qx 'DEVLOG.md'; then say "commit rules: files changed but DEVLOG.md not (every change needs an entry)"; fi

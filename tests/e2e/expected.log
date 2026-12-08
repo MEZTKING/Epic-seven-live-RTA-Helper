@@ -758,16 +758,6 @@ switched off: icon #1: {"code":"c2185","sure":true}
 after ×: Nothing yet. | stored: 0
 errors: []
 == tests/e2e/topmodel.e2e.js
-  best with names Abyssal Yufine: true · pick order shown: true · builds: art-one · Immunity / Speed76%58% wonart-two · Health / Resist24%59% won YouNo matches of y
-  the app's own hero card did not open: true
-lists (first line of each): [
- "Picked more this week: Aki+2.241% → 43%",
- "Picked less this week: Alexa−1.743% → 41%",
- "Moves first: ae-WINTER100%",
- "Needs the first turn: Ains+4.651% → 46%",
- "Pre-bans with the first pick: All-Rounder Wanda11%",
- "Pre-bans when picking second: ae-NINGNING61%",
- "Opening picks: ae-WINTER47%",
  "Strongest pairs: ae-KARINA+Afternoon Soak Flan+15.6212",
  "Biggest counters: AinosbeatsAdventurer Ras+10.7255"
 ]
@@ -782,6 +772,16 @@ Summer 2026 only: Games in use: 1,500 · Only games of Summer 2026 (its pre-seas
 back to the newest: Games in use: 6,000
 after a restart: model ready, workers started: 0
 source switched off -> model reasons: {"rank":83,"reasons":[]} · line hidden: true
+review right after the match: ["After the draft and bans the model gave you 27% (20% before the bans).","The draft was behind before the first turn.","The costliest choice was pick 5: about 29.1 points of win chance."]
+review window: Match review · <date> · ResultLOSSyou picked first · Win chance after draft and bans27%20% before the bans · You move first21%expected · Costliest choicepick 5Adlay · −29.1 points
+  pick 1 | Abyssal Yufine | costly −5 · rank 6 of 16 | Better by the model: Abigail +5 Achates +3.6
+  pick 2 | Ainos | costly −23.9 · rank 13 of 14 | Better by the model: Achates +23.9 ae-NINGNING +18.4
+  pick 3 | Ainos 2.0 | costly −22.7 · rank 13 of 14 | Better by the model: Achates +22.7 ae-NINGNING +21.2Picked into Aki -8.3Answered later by Alencia -3.6
+  pick 4 | Ains | costly −23 · rank 11 of 12 | Better by the model: ae-NINGNING +23 Achates +15.5Answered later by Alexa -1.6
+  pick 5 | Adlay | costly −29.1 · rank 12 of 12 | Better by the model: ae-NINGNING +29.1 Alexa +23.3Picked into Adin -7.2
+   Your ban: Alexa costly −4.8 · the model would ban Aki · Their ban: Ainos as the model expected
+  the partner or the strong hero offered as better: true · my last pick was picked into Adin: true
+History → Review opens it: 5
 errors: []
 == tests/e2e/typed-speed.e2e.js
 heroes row: Arbiter Vildred Thief — 282 spd typed — Edit ⓘ

@@ -830,6 +830,72 @@
     for (const e of store.scouting) if (e.draftId === draft.id) Object.assign(e, { matchId, player: (draft.opponent || '').trim() });
     for (const e of store.gameHelp) if (e.draftId === draft.id) Object.assign(e, { matchId, opponent: (draft.opponent || '').trim() });
   }
+  // ---- after-match review (DEVLOG #116; js/rtareview.js) ---------------------------------------------------------------
+  // The draft of a finished match against the model fitted on top players' games ('top players', on this PC): what
+  // each pick and the ban cost by its numbers, from the heroes I own. Shown right after a match is recorded (short)
+  // and from History → Review (whole).
+  const reviewEngine = () => (window.E7RecordsApp && window.E7RecordsApp.topModel ? window.E7RecordsApp.topModel() : null);
+  function reviewOf(m) {
+    const RV = window.E7RtaReview;
+    const eng = reviewEngine();
+    return RV && eng && eng.ready ? RV.review(m, eng, { owned: cache.owned.size ? cache.owned : null }) : null;
+  }
+  const REVIEW_SRC = '<span class="src record">top players</span>';
+  const VERDICT = { best: ['ok', 'good pick'], fine: ['', 'fine'], costly: ['bad', 'costly'], unknown: ['', 'too few games'] };
+  function reviewHtml(m, r) {
+    const pc = (x) => `${Math.round(x * 100)}%`;
+    const pickRows = r.picks
+      .map((p) => {
+        const [cls, word] = VERDICT[p.verdict];
+        const better = p.better.length ? `Better by the model: ${p.better.map((b) => `${heroChip(b.code)} <span class="meta">+${b.pp}</span>`).join(' ')}` : '';
+        const ans = p.answeredBy.length ? `Answered later by ${p.answeredBy.slice(0, 2).map((a) => `${esc(nameOf(a.code))} <span class="meta">${a.pp}</span>`).join(', ')}` : '';
+        const into = p.into.length ? `Picked into ${p.into.slice(0, 2).map((a) => `${esc(nameOf(a.code))} <span class="meta">${a.pp}</span>`).join(', ')}` : '';
+        return `<tr><td>${p.slot}</td><td>${heroChip(p.code)}</td><td><span class="rv ${cls}">${word}</span>${p.known ? ` <span class="meta">${p.cost >= 1 ? `−${p.cost} · ` : ''}rank ${p.rank} of ${p.of}</span>` : ''}</td><td>${[better, into, ans].filter(Boolean).join('<br>') || '<span class="meta">—</span>'}</td></tr>`;
+      })
+      .join('');
+    const ban = r.ban
+      ? `<div><b>Your ban:</b> ${heroChip(r.ban.code)} <span class="rv ${VERDICT[r.ban.verdict][0]}">${r.ban.verdict === 'best' ? 'good ban' : VERDICT[r.ban.verdict][1]}</span>${r.ban.verdict === 'best' ? '' : ` <span class="meta">−${r.ban.cost}</span> · the model would ban ${heroChip(r.ban.best.code)}`}</div>`
+      : '';
+    const their = r.theirBan ? `<div><b>Their ban:</b> ${heroChip(r.theirBan.code)}${r.theirBan.expected && r.theirBan.expected !== r.theirBan.code ? ` <span class="meta">the model expected ${esc(nameOf(r.theirBan.expected))}</span>` : r.theirBan.expected ? ' <span class="meta">as the model expected</span>' : ''}</div>` : '';
+    return `<div class="review">
+      <div class="hint">${REVIEW_SRC} From top players' games on this PC. It knows the heroes, pairs and counters, not your gear or how the battle went. Numbers are points of win chance.</div>
+      <div class="cards" style="margin:8px 0">
+        <div class="card"><div class="hint">Result</div><div class="stat"><span class="res ${m.result}">${m.result === 'win' ? 'WIN' : 'LOSS'}</span></div><div class="hint">${m.firstPick === 'me' ? 'you picked first' : 'they picked first'}</div></div>
+        <div class="card"><div class="hint">Win chance after draft and bans</div><div class="stat">${pc(r.wrPlayed)}</div><div class="hint">${r.wrDraft !== null ? `${pc(r.wrDraft)} before the bans` : ''}</div></div>
+        ${r.pFirst !== null ? `<div class="card"><div class="hint">You move first</div><div class="stat">${pc(r.pFirst)}</div><div class="hint">expected</div></div>` : ''}
+        <div class="card"><div class="hint">Costliest choice</div><div class="stat">${r.worst ? (r.worst.kind === 'ban' ? 'the ban' : `pick ${r.worst.slot}`) : 'none'}</div><div class="hint">${r.worst ? `${esc(nameOf(r.worst.code))} · −${r.worst.cost} points` : 'no pick or ban cost much'}</div></div>
+      </div>
+      <ul class="plain-list">${r.lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
+      ${pickRows ? `<table class="rv-table"><thead><tr><th>#</th><th>Your pick</th><th>Verdict</th><th>What else</th></tr></thead><tbody>${pickRows}</tbody></table>` : ''}
+      ${ban}${their}
+      <div class="meta" style="margin-top:6px"><b>Me:</b> ${heroList(m.myPicks)} · <b>${esc(m.opponent || 'Opp')}:</b> ${heroList(m.oppPicks)}</div>
+    </div>`;
+  }
+  function openReview(id) {
+    const m = store.matches.find((x) => x.id === id);
+    if (!m) return;
+    const r = reviewOf(m);
+    $('#review-title').textContent = `Match review${m.opponent ? ` · vs ${m.opponent}` : ''}${m.date ? ` · ${new Date(m.date).toLocaleDateString()}` : ''}`;
+    $('#review-body').innerHTML = r
+      ? reviewHtml(m, r)
+      : `<p class="hint">${reviewEngine() ? 'This match has too few heroes recorded to review (it needs at least four on each side).' : 'No review yet: it needs the top players\' games. Get them once in <b>Records</b> (Update top players\' games); the review then works for every match, also old ones.'}</p>`;
+    if (!$('#review-dialog').open) $('#review-dialog').showModal();
+  }
+  /** Right after a match is recorded: the short story under the suggestions, with a way to the whole review. */
+  function showLastReview(m) {
+    const el = $('#last-review');
+    if (!el) return;
+    const r = m ? reviewOf(m) : null;
+    if (!r) return el.classList.add('hidden');
+    el.innerHTML = `<h3>Last match <span class="res ${m.result}">${m.result === 'win' ? 'WIN' : 'LOSS'}</span> ${REVIEW_SRC} <button class="btn" id="last-review-x" title="Hide" style="float:right">✕</button></h3>
+      <ul class="plain-list">${r.lines.slice(0, 3).map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
+      <button class="btn" id="last-review-open">Open the review</button>`;
+    el.classList.remove('hidden');
+    $('#last-review-open').onclick = () => openReview(m.id);
+    $('#last-review-x').onclick = () => el.classList.add('hidden');
+  }
+  if ($('#review-close')) $('#review-close').addEventListener('click', () => $('#review-dialog').close());
+
   function recordResult(result, source = 'manual', extra = null) {
     const pts = $('#result-points').value.trim();
     const m = { ...matchFromDraft(store.draft, result, $('#result-notes').value.trim(), source, pts === '' ? null : Number(pts)), ...(extra || {}) };
@@ -841,6 +907,9 @@
     store.draft = freshDraft(store.draft.firstPick);
     save();
     renderDraft();
+    try {
+      showLastReview(m);
+    } catch (_) { /* the review is extra: never in the way of recording */ }
   }
   /**
    * A match that ended before the draft was finished: the opponent left or lost the connection and the game showed
@@ -1367,7 +1436,7 @@
           <div><div><b>Me:</b> ${heroList(m.myPicks)}${m.theyBanned ? ` <span class="meta">(lost ${esc(nameOf(m.theyBanned))})</span>` : ''}</div>
           <div><b>${esc(m.opponent || 'Opp')}:</b> ${heroList(m.oppPicks)}${m.iBanned ? ` <span class="meta">(banned ${esc(nameOf(m.iBanned))})</span>` : ''}</div>
           <div class="meta"><span class="src other">${esc(m.source)}</span>${m.fun ? ` <span class="src other" title="Kept here, counted nowhere">for fun${m.funWhy ? ` (${esc(m.funWhy)})` : ''} · not counted</span>` : ''}${typeof m.points === 'number' ? ` ${m.points} pts ·` : ''} ${m.date ? new Date(m.date).toLocaleString() : ''} · ${m.firstPick === 'me' ? 'I picked first' : 'They picked first'}${m.notes ? ' · ' + esc(m.notes) : ''}</div></div>
-          <span class="hist-btns"><button class="btn" data-fun="${esc(m.id)}" title="${m.fun ? 'Count this match again in your statistics' : 'Played for fun (a friend, a guildmate, a test): keep it here but do not count it in statistics or learning'}">${m.fun ? 'Count it' : 'For fun'}</button><button class="btn" data-del="${esc(m.id)}" title="Delete">✕</button></span></li>`;
+          <span class="hist-btns"><button class="btn" data-review="${esc(m.id)}" title="The draft of this match against what top players would have done: where it was won or lost">Review</button><button class="btn" data-fun="${esc(m.id)}" title="${m.fun ? 'Count this match again in your statistics' : 'Played for fun (a friend, a guildmate, a test): keep it here but do not count it in statistics or learning'}">${m.fun ? 'Count it' : 'For fun'}</button><button class="btn" data-del="${esc(m.id)}" title="Delete">✕</button></span></li>`;
         })
         .join('') || '<li class="hint">Finish a draft and press Win or Loss to log a match.</li>';
   }
@@ -1385,6 +1454,8 @@
     return `<svg class="pts" viewBox="0 0 ${W} ${H}" role="img" aria-label="Rank points over time"><path d="${path}" /> ${dots}<text x="4" y="12">${hi}</text><text x="4" y="${H - 1}">${lo}</text></svg><div class="hint">Now: <b>${ys[ys.length - 1]}</b> (${ys[ys.length - 1] - ys[0] >= 0 ? '+' : ''}${ys[ys.length - 1] - ys[0]} over ${points.length} entries)</div>`;
   }
   $('#hist-list').addEventListener('click', (e) => {
+    const rv = e.target.closest('[data-review]');
+    if (rv) return openReview(rv.dataset.review);
     const f = e.target.closest('[data-fun]');
     if (f) {
       const m = store.matches.find((x) => x.id === f.dataset.fun);

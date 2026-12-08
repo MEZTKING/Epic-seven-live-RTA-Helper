@@ -681,6 +681,11 @@ when fitted on this PC: hero, pairs, hero-vs-hero) and E7DaT knowledge (`notesFo
 'guild records' (`RTAGuildWar.heroAttackRecord`), 'battle records' (#107: every battle window read, any guild:
 `js/gwbattles.js`, `localStorage['e7-gw-battles']`, also "Beaten in other battles by" on each team) and 'my notes' (👍 / 👎 per hero, `localStorage['e7-gw-heroprefs']`).
 
+**RTA after-match review** (DEVLOG #116): `js/rtareview.js` (`E7RtaReview.review(match, engine, { owned })`, pure)
+replays a recorded match's draft against `E7RecordsApp.topModel()` (`Engine.rows` per pick, `Engine.bans`). `js/app.js`:
+`reviewOf`, `reviewHtml`, `openReview(id)` (`#review-dialog`, History → Review), `showLastReview(m)` (`#last-review`,
+after `recordResult`). Matches with `teamsFrom: 'cr bar'` get the overall numbers only.
+
 **Guild War war plan** (DEVLOG #114): quick snaps scout the enemy side.
 - `js/vision/hub.js` tags events read from a snap with `snap` and sends `vision:snap-read`.
 - `js/vision/gw-scout.js` (watcher window) pairs a snap's `guild:name-read` + `guild:defense` into `guild:scouted` and

@@ -235,6 +235,34 @@ const { autoAsk } = require('./_ask.js');
   await p.click('.tab[data-tab=draft]');
   await p.waitForTimeout(300);
   console.log('source switched off -> model reasons:', JSON.stringify((await reasonsFor(C)) || 'none'), '· line hidden:', await p.evaluate(() => document.querySelector('#top-model-line').classList.contains('hidden')));
+  // 7) the after-match review (DEVLOG #116): I hold B and leave its partner C and the strong A on the table; their D
+  //    beats my E; I ban a filler. Recorded as a loss: the short review appears, History → Review shows the whole
+  {
+    const myTeam = [B, names.codes[11], names.codes[12], names.codes[13], E];
+    const their = [names.codes[16], names.codes[17], D, names.codes[18], names.codes[19]];
+    await p.evaluate(([m, t]) => window.RTAApp.replaceDraft(window.RTALogic.boardToDraft({ prebans: { me: [], opp: [] }, picks: { me: m, opp: t }, postbans: { me: [t[4]], opp: [m[1]] } }, 'me'), { newMatch: true }), [myTeam, their]);
+    await p.waitForSelector('#result-box:not(.hidden)', { timeout: 10000 }).catch(() => {});
+    await p.click('#record-loss');
+    await p.waitForSelector('#last-review:not(.hidden)', { timeout: 10000 }).catch(() => {});
+    console.log('review right after the match:', JSON.stringify(await p.$$eval('#last-review li', (els) => els.map((e) => e.textContent))));
+    await p.click('#last-review-open');
+    const rv = await p.evaluate(() => ({
+      title: document.querySelector('#review-title').textContent.replace(/\d+\/\d+\/\d+/, '<date>'),
+      cards: [...document.querySelectorAll('#review-body .card')].map((c) => c.textContent.replace(/\s+/g, ' ').trim()),
+      picks: [...document.querySelectorAll('#review-body .rv-table tbody tr')].map((r) => [...r.cells].map((c) => c.textContent.replace(/\s+/g, ' ').trim()).join(' | ')),
+      ban: [...document.querySelectorAll('#review-body .review > div')].map((d) => d.textContent.replace(/\s+/g, ' ').trim()).filter((t) => /^(Your|Their) ban/.test(t)),
+    }));
+    console.log('review window:', rv.title, '·', rv.cards.join(' · '));
+    for (const row of rv.picks) console.log('  pick', row.slice(0, 170));
+    console.log('  ', rv.ban.join(' · '));
+    const better = rv.picks.join(' ');
+    console.log('  the partner or the strong hero offered as better:', better.includes(names.C) || better.includes(names.A), '· my last pick was picked into', names.D + ':', rv.picks[4].includes('Picked into ' + names.D));
+    await p.click('#review-close');
+    await p.click('.tab[data-tab=history]');
+    await p.click('#hist-list [data-review]');
+    console.log('History → Review opens it:', await p.evaluate(() => document.querySelector('#review-dialog').open && document.querySelectorAll('#review-body .rv-table tbody tr').length));
+    await p.click('#review-close');
+  }
   console.log('errors:', errs);
   await b.close();
 })();

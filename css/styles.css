@@ -722,6 +722,14 @@ label.inline { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 
 .cl-group summary .setb { position: static; display: inline-flex; vertical-align: middle; transform: none; }
 /* Guild War ideas: 👍 / 👎 per hero (DEVLOG #106) */
 .gw-try-hero { display: inline-flex; align-items: center; gap: 2px; margin-right: 6px; }
+/* RTA after-match review (DEVLOG #116) */
+.last-review { background: var(--panel-2); border-radius: 8px; padding: 8px 10px; margin-top: 10px; }
+.last-review h3 { margin: 0 0 4px; }
+.rv-table { width: 100%; border-collapse: collapse; margin: 6px 0; }
+.rv-table th, .rv-table td { text-align: left; padding: 4px 8px 4px 0; vertical-align: middle; border-bottom: 1px solid var(--panel-2); }
+.rv { font-weight: 600; }
+.rv.ok { color: var(--win); }
+.rv.bad { color: var(--loss); }
 /* the end-of-war report (DEVLOG #115) */
 #war-report h4 { margin: 12px 0 4px; }
 .gw-report { width: 100%; border-collapse: collapse; }

@@ -7,7 +7,55 @@ bugs found and fixed, how it was tested, and what is still open. Newest entries 
 
 ---
 
-## 2026-12-08 · #115 · Guild War: the end-of-war report · this commit (previous: `0027b39`)
+## 2026-12-08 · #116 · RTA: the after-match review · this commit (previous: `f83e396`)
+
+**Asked for:** "build the after-match review for rta next" (idea 4 of the list after #111: after each match, the draft
+against what the top-player model suggested at each pick, to see where a game was lost in the draft).
+
+**Findings**
+- A recorded match already has what is needed: both teams in pick order (when they came from the draft), the
+  pre-bans, both bans, who picked first, the result.
+- The model's engine (`E7TopModel.Engine.rows` / `.bans`) can be asked about any draft position, so a finished draft
+  can be replayed pick by pick with the same numbers the live suggestions use.
+- Teams filled in from the battle's CR bar (`teamsFrom: 'cr bar'`) are not in pick order. Those matches get the overall
+  numbers only.
+- Adding up what every pick "cost" gives nonsense (108 points in the test), because each number is measured against
+  the best choice at that moment. The review names the single costliest choice instead.
+
+**Changed**
+- New pure module `js/rtareview.js` (`E7RtaReview.review(match, engine, { owned })`):
+  - Per pick of mine: its rank among the heroes I own that were free then, what it cost against the best of them,
+    up to two better heroes, enemy heroes already picked that are good against it ("picked into"), and enemy heroes
+    picked after it that are ("answered later").
+  - My ban against the model's best ban; their ban against the one the model expected.
+  - The expected win chance before the bans and for the 4 v 4 that was played; the chance to move first.
+  - A verdict in words: the draft was ahead, even or behind. For a loss with the draft ahead: "lost in the battle
+    (gear, turn order or play), not in the picks".
+- `js/app.js` + `rta.html`:
+  - History: a **Review** button on every match, opening the review window (`#review-dialog`).
+  - Right after a match is recorded: the three-line story under the suggestions (`#last-review`), with "Open the
+    review".
+  - Without the top players' games it says where to get them (Records).
+- Source: 'top players' (the model fitted on this PC), named in the review. Nothing new is fetched or sent.
+
+**Tested**
+- `tests/rtareview.test.js` (5 tests, on the made-up world with planted effects): a pick that left the strong hero
+  and the pair's partner is costly, with those offered as better; only owned heroes are offered; heroes I picked
+  later are not; "picked into" and "answered later"; the best ban and its better win chance; ahead / behind / even;
+  CR-bar teams; four heroes a side.
+- `tests/e2e/topmodel.e2e.js`, new step 7: a 5 v 5 with bans recorded as a loss. The short review appears (27%
+  after draft and bans, "behind before the first turn", costliest pick 5), the window lists all five picks with the
+  planted partner / strong hero as better and "Picked into" the planted counter, and History → Review opens it.
+- Full check (`bash tests/check-all.sh --accept`): 238 unit tests, 57 browser tests, desktop build + 6 checks, all clean. The first run caught two things: a stray quote in my edit of the History row had broken the "For fun / Count it" button (the `rta-match` output changed; fixed), and `web-guild` failed only because a leftover test server of mine held its port. `check-all.sh --accept` now refuses to keep the output of a run in which a browser test failed.
+- **Not tested:** the owner's real matches (how the advice reads against real drafts).
+
+**Open / assumptions**
+- The review judges with today's model, not the one of the day the match was played.
+- A pick counts as "costly" from 2.5 points of win chance; that threshold is my choice.
+
+---
+
+## 2026-12-08 · #115 · Guild War: the end-of-war report · `f83e396` (previous: `0027b39`)
 
 **Asked for:** "build the end-of-war report next" (idea 2 of the list after #111: which of our defenses held and which
 fell, who used their attacks, which enemy teams beat us most, what to change for the next war).

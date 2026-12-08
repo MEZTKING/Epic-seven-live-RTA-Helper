@@ -96,6 +96,7 @@
               <button id="save-team-preset" class="btn">Save my team as preset</button>
             </div>
           </div>
+          <div id="last-review" class="last-review hidden"></div>
         </aside>
       </div>
     </section>
@@ -487,6 +488,13 @@
     </section>
   </main>
 
+  <!-- After-match review (DEVLOG #116) -->
+  <dialog id="review-dialog" class="wide-dialog">
+    <h3 id="review-title">Match review</h3>
+    <div id="review-body"></div>
+    <div class="btn-row"><span class="spacer"></span><button id="review-close" class="btn">Close</button></div>
+  </dialog>
+
   <!-- Hero editor -->
   <dialog id="hero-dialog">
     <form id="hero-form" method="dialog">
@@ -562,6 +570,7 @@
   <script src="js/auto.js"></script>
   <script src="js/topmodel.js"></script>
   <script src="js/teamplan.js"></script>
+  <script src="js/rtareview.js"></script>
   <script src="js/records-app.js"></script>
   <script src="js/topstats.js"></script>
   <script src="js/topstats-ui.js"></script>

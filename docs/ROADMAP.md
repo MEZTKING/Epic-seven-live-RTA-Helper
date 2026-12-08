@@ -146,6 +146,7 @@ A module for everything outside PvP: which heroes and which gear setups to use, 
   (DEVLOG #48).
 - [ ] Seasons, to confirm at the next real season change: the list's time zone, the pre-season code, the blend.
 - [x] Statistics page: weekly trend, my own matches and build next to the top players' (DEVLOG #49).
+- [x] After-match review (DEVLOG #116): each pick and the ban against the model, from History and after a match.
 - [ ] Statistics page, next: what top players pick at a given draft position, element / class filters, a list of
   the heroes I build differently (needs my gear: gear.txt or the screen-read gear).
 - [x] Record site on the owner's PC (2026-11-14, from a screenshot): "Find me" on Global, first import (97 games) and
