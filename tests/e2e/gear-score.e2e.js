@@ -52,7 +52,7 @@ const GAME = {
   const back = await show('gear-weapon-wide.jpg');
   console.log('   the Bow of Agony panel again (another screen, same panel): published from what was read before:', back.panel === 55, '·', back.panelNote);
   // 3) the Gear page
-  const g = await ctx.newPage();
+  const g = require('./reveal')(await ctx.newPage());
   g.on('pageerror', (e) => errs.push('gear: ' + e.message));
   await g.goto(BASE + 'gear.html');
   await g.waitForTimeout(500);

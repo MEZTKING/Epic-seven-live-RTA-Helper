@@ -15,6 +15,21 @@
   const setLabel = (s) => (G.SETS[s] ? G.SETS[s][0] : String(s || '').replace(/Set$/, ''));
 
   let gs = GS.load();
+  // Tabs (DEVLOG #117): the page was one long scroll. The tab is remembered; with no gear yet it opens on "Import & rules".
+  const TAB_KEY = 'e7-gear-tab';
+  function showTab(name) {
+    if (!document.querySelector(`.gtab[data-gtab="${name}"]`)) name = 'items';
+    document.querySelectorAll('.gtab').forEach((p) => p.classList.toggle('active', p.dataset.gtab === name));
+    document.querySelectorAll('#gear-tabs .tab').forEach((b) => b.classList.toggle('active', b.dataset.gtab === name));
+    try { localStorage.setItem(TAB_KEY, name); } catch (e) { /* private mode */ }
+  }
+  /** Show the tab an element lives in (a link from one tab to something in another). */
+  function revealTab(el) {
+    const p = el && el.closest('.gtab');
+    if (p && !p.classList.contains('active')) showTab(p.dataset.gtab);
+    return el;
+  }
+  document.getElementById('gear-tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-gtab]'); if (b) showTab(b.dataset.gtab); });
   let evald = { profiles: [], results: [] };
   let shown = 150;
 
@@ -81,6 +96,7 @@
       gs = load();
       recompute();
       render();
+      showTab('items');
     } catch (err) {
       alert('Could not import: ' + err.message);
     }
@@ -453,7 +469,7 @@
     simSeed = 1;
     selected = selected === t.dataset.item ? null : t.dataset.item;
     render();
-    if (selected && innerWidth < 1100) $('#gs-detail').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    if (selected && innerWidth < 1100) revealTab($('#gs-detail')).scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   });
   $('#gs-cards').addEventListener('click', (e) => {
     const t = e.target.closest('[data-item]');
@@ -461,7 +477,7 @@
     simSeed = 1;
     selected = selected === t.dataset.item ? null : t.dataset.item;
     render();
-    if (selected && innerWidth < 1100) $('#gs-detail').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    if (selected && innerWidth < 1100) revealTab($('#gs-detail')).scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   });
   $('#f-view').addEventListener('change', () => {
     try {
@@ -834,7 +850,7 @@
       for (const m of moves) planMove(m.item.id, m.from, m.to);
       save();
       render();
-      $('#gs-moves-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      revealTab($('#gs-moves-card')).scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       return;
     }
     save();
@@ -913,7 +929,7 @@
     for (const sel of ['#f-verdict', '#f-gear', '#f-set', '#f-eq', '#f-hero']) $(sel).value = '';
     $('#f-view').value = 'cards';
     render();
-    $('#gs-detail').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    revealTab($('#gs-detail')).scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   // ---- auto-gear a hero (DEVLOG #92) -------------------------------------------------------------------------------
   const AG = window.E7GearAuto;
@@ -1094,7 +1110,7 @@
         for (const r of ok) for (const m of B.movesFor(r.code, r.build.items, wornByOf)) planMove(m.item.id, m.from, m.to);
         save();
         render();
-        $('#gs-moves-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        revealTab($('#gs-moves-card')).scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
       return;
     }
@@ -1126,13 +1142,13 @@
         $('#ps-hero').value = nameOf(code);
         psTab = np.id;
         renderPresets();
-        $('#ps-out').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        revealTab($('#ps-out')).scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       } else {
         const moves = B.movesFor(code, b.items, (it) => it.equipped || (it.worn ? '?' : null));
         for (const m of moves) planMove(m.item.id, m.from, m.to);
         save();
         render();
-        $('#gs-moves-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        revealTab($('#gs-moves-card')).scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
       return;
     }
@@ -1301,6 +1317,7 @@
 
   // ---------------------------------------------------- API for gear-scan.js
   window.GearApp = {
+    showTab,
     get gs() {
       return gs;
     },
@@ -1346,5 +1363,6 @@
 
   recompute();
   render();
+  showTab((() => { try { return localStorage.getItem(TAB_KEY); } catch (e) { return null; } })() || (allItems().length ? 'items' : 'setup'));
   loadPics();
 })();

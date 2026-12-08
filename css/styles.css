@@ -741,3 +741,16 @@ label.inline { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 
 .gw-plan-team { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; }
 .gw-vote button { font-size: 12px; padding: 0 2px; opacity: 0.45; }
 .gw-vote button.on, .gw-vote button:hover { opacity: 1; }
+
+/* UI tidy-up (DEVLOG #117) */
+.src-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 4px 18px; }
+.src-grid label.inline { display: flex; align-items: flex-start; margin: 0; }
+.src-grid label.inline > input { flex: none; margin-top: 4px; }
+.src-grid label.inline > .src { flex: none; }
+details.fold > summary { cursor: pointer; user-select: none; }
+details.fold > summary > h3 { display: inline; }
+details.fold[open] > summary { margin-bottom: 8px; }
+details.more-tools > .card, details.more-tools > .cards { margin-top: 10px; }
+.gtab { display: none; }
+.gtab.active { display: block; }
+.src-grid.one { grid-template-columns: 1fr; }

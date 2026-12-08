@@ -88,7 +88,7 @@ pages) and puts an overlay on top of the game. The web (GitHub Pages) only hosts
 |---|---|---|
 | `index.html` | Home (module picker + status per module) | `js/home.js` |
 | `rta.html` | RTA helper (tabs: Draft, Auto, Speed, Heroes, Teams, Players, History, **Top players**, Data) | `js/app.js` (UI + storage), `js/auto.js` (old screen reader, follows the watcher), `js/records-app.js` (official record site), `js/topstats-ui.js` (statistics tab), `js/pip.js` (mini window) |
-| `gear.html` | Gear Sorter + screen gear reader | `js/gear-app.js`, `js/gear-scan.js` |
+| `gear.html` | Gear Sorter + screen gear reader; four tabs since #117 (`.gtab[data-gtab]`: items / heroes / upgrades / setup, `GearApp.showTab`, remembered in `localStorage['e7-gear-tab']`) | `js/gear-app.js`, `js/gear-scan.js` |
 | `guild.html` | Guild War (tabs: War, Counters, Members, Enemies, Setup), shared via Firebase | `js/guild-app.js`, `js/guild-pip.js`, `js/guild-watch.js`, `js/sync.js` |
 | `live.html` | Live: screen detector, overlay preview, teach heroes, desktop app info | `js/live.js` |
 | `vision.html` | The game watcher (hidden window in the desktop app) | `js/vision/hub.js` + readers |

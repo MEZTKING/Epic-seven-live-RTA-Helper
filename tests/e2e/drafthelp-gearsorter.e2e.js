@@ -17,7 +17,7 @@ const scene = { mePreban: ['Belian', 'Luna'], oppPreban: ['Krau', 'Aria'], mePic
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 1400, height: 1000 } });
   await autoAsk(ctx); // answers the app's in-page questions (js/ask.js)
-  const p = await ctx.newPage();
+  const p = require('./reveal')(await ctx.newPage());
   const errs = [];
   const watch = (pg) => { pg.on('pageerror', (e) => errs.push('pageerror ' + e.message)); pg.on('console', (m) => m.type() === 'error' && !/Failed to load resource|ERR_/.test(m.text()) && errs.push(m.text())); };
   watch(p);
@@ -77,7 +77,7 @@ const scene = { mePreban: ['Belian', 'Luna'], oppPreban: ['Krau', 'Aria'], mePic
   console.log('gh src:', await txt(p, '#src-game-help'));
 
   // ---------- gear sorter
-  const g = await ctx.newPage(); watch(g);
+  const g = require('./reveal')(await ctx.newPage()); watch(g);
   g.on('dialog', (d) => d.accept());
   await g.goto(BASE + 'gear.html');
   await g.setInputFiles('#gs-file', FX + '/gear3.txt');
@@ -101,7 +101,7 @@ const scene = { mePreban: ['Belian', 'Luna'], oppPreban: ['Krau', 'Aria'], mePic
   // main app picked up roster + speeds from the gear page import
   await p.reload();
   console.log('main app builds after gear-page import:', await p.evaluate(() => window.RTAApp.cache.builds.size), 'owned:', await p.evaluate(() => window.RTAApp.cache.owned.size));
-  const m = await ctx.newPage(); watch(m);
+  const m = require('./reveal')(await ctx.newPage()); watch(m);
   await m.setViewportSize({ width: 390, height: 844 });
   await m.goto(BASE + 'gear.html');
   console.log('gear mobile hscroll:', await m.evaluate(() => document.documentElement.scrollWidth > innerWidth));

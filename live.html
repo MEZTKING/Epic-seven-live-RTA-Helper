@@ -21,14 +21,14 @@
 
     <div class="card wide" id="watch">
       <h3>Game watcher</h3>
-      <p class="hint">One watcher for the whole app: it captures the game once, works out which screen is showing and runs every reader
-        (Gear item details, Guild War enemy name; RTA moves here next). Modules just receive what it finds, so there's no "start" button per module.
-        <b>Desktop app:</b> it runs by itself in the background after you pick the game window once.
-        <b>Browser:</b> it runs on this page; keep this tab open.</p>
+      <p class="hint">Reads the game for every module: it works out which screen is showing and runs the right reader.
+        <span class="desktop-only">It runs by itself after you pick the game window once.</span> It only <b>reads</b> the screen; nothing ever clicks or types into the game.</p>
       <div class="btn-row"><button id="vw-start" class="btn primary">Start watching</button><button id="vw-stop" class="btn hidden">Stop</button><button class="btn" data-diag-copy title="Copies what the app sees and did, to paste to Claude">Copy report for Claude</button></div>
       <label class="inline">Reading speed <select data-vision-speed></select></label>
       <p id="vw-status" class="hint"></p>
-      <ul id="vw-readers" class="plain-list"></ul>
+      <details class="fold"><summary><b>What it reads</b> <span class="hint">(every reader and what it last did)</span></summary>
+        <ul id="vw-readers" class="plain-list"></ul>
+      </details>
       <h4 style="margin:12px 0 6px">Recent events</h4>
       <ul id="vw-log" class="plain-list small"></ul>
     </div>
@@ -71,26 +71,10 @@
         Pictures\Orbis Lens\&lt;date&gt;.</p>
     </div>
 
-    <div class="card wide">
-      <h3>How it works: four layers</h3>
-      <ol class="layers">
-        <li><b>Capture:</b> a live picture of the game window.</li>
-        <li><b>Screen detector:</b> recognises which game screen is showing (taught once, below). Readers only run on their own screen.</li>
-        <li><b>Readers:</b> RTA draft, drafting help, postbans, opponent name, CR bar, Victory/Defeat · Guild War enemy name · Gear item details.</li>
-        <li><b>Overlay:</b> draws what the readers found next to the game's own UI: suggestions by the draft slot, enemy speeds, Guild War dots, gear verdicts.</li>
-      </ol>
-      <p class="hint">Everything only <b>reads</b> the screen. Nothing ever clicks or types into the game.</p>
-    </div>
-
     <div class="cards">
       <div class="card">
-        <h3>Screens taught on this device</h3>
-        <p class="hint">Teach a screen from its module while the game watcher is watching (Gear → "This is the item screen", Guild War → "This is the enemy screen", RTA → Auto). 2–3 examples each work best.</p>
-        <table class="mini"><thead><tr><th>Screen</th><th>Module</th><th>Examples</th><th></th></tr></thead><tbody id="live-screens"></tbody></table>
-      </div>
-      <div class="card">
         <h3>Overlay</h3>
-        <p class="hint">In the <b>desktop app</b> the overlay is transparent, click-through and sits on top of the game. In a browser you can open a <b>preview</b> to see what it would draw.</p>
+        <p class="hint">The overlay sits on top of the game and shows what the readers found. The preview shows what it is drawing right now.</p>
         <div class="btn-row"><button id="live-preview" class="btn primary">Open overlay preview</button><button id="live-test" class="btn" title="Shows a card on the overlay for 5 seconds">Show a test card on the overlay</button><button class="btn" data-reset-game-area>Reset game area</button></div>
         <p id="live-area" class="hint"></p>
         <p id="live-ovstatus" class="hint hidden"></p>
@@ -98,14 +82,20 @@
         <ul id="live-layers" class="plain-list"><li class="hint">Nothing yet. Start reading in a module.</li></ul>
       </div>
       <div class="card">
-        <h3>Desktop app</h3>
-        <p class="hint">Needed for the overlay on top of the game, and to skip the "choose a window to share" prompt each session.</p>
-        <ol class="hint" style="padding-left:18px;margin:0">
-          <li>Install Node.js (LTS).</li>
-          <li>In the project folder: <code>cd desktop</code>, <code>npm install</code>, <code>npm start</code>.</li>
-          <li>Or build one .exe: <code>npm run dist</code>.</li>
-        </ol>
-        <p class="hint">Shortcuts: <b>Ctrl+Shift+O</b> overlay on/off · <b>Ctrl+Shift+E</b> main window. Details in <code>desktop/README.md</code>.</p>
+        <h3>Shortcuts</h3>
+        <ul class="plain-list">
+          <li><b>Right-click in the game</b>: quick snap of the screen, read in turn (switch it in the menu: Game window)</li>
+          <li><b>Ctrl+Shift+O</b>: overlay on / off</li>
+          <li><b>Ctrl+Shift+E</b>: show this window</li>
+          <li><b>Ctrl+Shift+S</b>: save a game picture</li>
+          <li><b>Ctrl + / −</b>: bigger / smaller text</li>
+        </ul>
+      </div>
+      <div class="card">
+        <details><summary><b>Screens you taught</b> <span class="hint">(rarely needed: the app knows the game's screens already)</span></summary>
+        <p class="hint">Teach a screen from its module while the game watcher is watching (Gear → "This is the item screen", Guild War → "This is the enemy screen", RTA → Auto). 2–3 examples each work best.</p>
+        <table class="mini"><thead><tr><th>Screen</th><th>Module</th><th>Examples</th><th></th></tr></thead><tbody id="live-screens"></tbody></table>
+        </details>
       </div>
     </div>
   </main>

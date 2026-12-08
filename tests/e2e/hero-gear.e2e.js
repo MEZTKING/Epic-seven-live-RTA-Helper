@@ -90,7 +90,7 @@ const REAL = {
   const store = await lv.evaluate(() => { const gs = window.GearStore.load(); const sn = gs.heroSeen; return { heroes: Object.values(sn).map((h) => h.name), weapon: gs.scanned.find((x) => x.key === 'k-weapon').wornBy, boots: gs.scanned.filter((x) => x.gear === 'Boots').map((x) => x.wornBy || '-') }; });
   console.log('   saved:', JSON.stringify(store));
   // 3) the Gear page
-  const g = await ctx.newPage();
+  const g = require('./reveal')(await ctx.newPage());
   g.on('pageerror', (e) => errs.push('gear: ' + e.message));
   await g.goto(BASE + 'gear.html');
   await g.waitForTimeout(500);

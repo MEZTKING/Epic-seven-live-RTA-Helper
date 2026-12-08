@@ -499,7 +499,7 @@ home status: 3 matches logged · 67% wins | Fights are logged by themselves from
 rta.html | url ok: true | active: RTA | subtabs: Draft,Auto,Speed,Heroes,Teams,Players,History,Top players,Data
   rta tab switch works: true
   brand -> home: true
-gear.html | url ok: true | active: Gear | subtabs: (none)
+gear.html | url ok: true | active: Gear | subtabs: Items,Heroes,Upgrades & space,Import & rules
   brand -> home: true
 guild.html | url ok: true | active: Guild War | subtabs: War,Counters,Members,Enemies,Setup
   web guild page: home link visible: false | other modules visible: false | desktop app link: true

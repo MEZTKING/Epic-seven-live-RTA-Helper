@@ -16,7 +16,7 @@ const os = require('os');
   const app = await _electron.launch({ executablePath: process.argv[2], args: ['--no-sandbox', `--user-data-dir=${userData}`] });
   const errs = [];
   await new Promise((r) => setTimeout(r, 6000));
-  const main = app.windows().find((w) => w.url().endsWith('index.html'));
+  const main = require('../e2e/reveal')(app.windows().find((w) => w.url().endsWith('index.html')));
   main.on('pageerror', (e) => errs.push(e.message));
   await main.goto('e7://app/gear.html');
   await main.waitForTimeout(1500);

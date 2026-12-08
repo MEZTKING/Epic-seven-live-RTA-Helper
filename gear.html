@@ -15,57 +15,21 @@
       <a class="brand" href="index.html" title="Orbis Lens home">Orbis Lens</a>
       <nav class="modules" aria-label="Modules"><a class="mod" href="rta.html">RTA</a><a class="mod" href="arena.html">Arena</a><a class="mod active" href="gear.html" aria-current="page">Gear</a><a class="mod" href="guild.html">Guild War</a><a class="mod" href="live.html">Live</a></nav>
     </div>
+    <nav class="tabs" role="tablist" id="gear-tabs">
+      <button class="tab active" data-gtab="items" role="tab">Items</button>
+      <button class="tab" data-gtab="heroes" role="tab">Heroes</button>
+      <button class="tab" data-gtab="upgrades" role="tab">Upgrades &amp; space</button>
+      <button class="tab" data-gtab="setup" role="tab">Import &amp; rules</button>
+    </nav>
   </header>
 
   <main>
-    <div class="cards">
-      <div class="card">
-        <h3>Your gear <span class="src fribbels">Fribbels</span></h3>
-        <p class="hint">Import <b>gear.txt</b> from the Fribbels optimizer (<a href="https://github.com/RexQian/Fribbels-Epic-7-Optimizer" target="_blank" rel="noopener">RexQian fork</a>). Shared with the RTA Helper: importing here also updates your roster and speeds there.</p>
-        <div id="gs-src" class="hint"></div>
-        <div class="btn-row"><label class="btn file-btn">Import gear.txt<input id="gs-file" type="file" accept=".txt,.json,application/json,text/plain" hidden /></label></div>
-        <div id="gf-box" class="gf-box hidden">
-          <div class="hint"><b>Re-import by itself</b> (desktop app): <span id="gf-state"></span></div>
-          <div class="btn-row"><button id="gf-auto" class="btn hidden">Use the Fribbels optimizer's autosave</button><button id="gf-choose" class="btn">Choose a file…</button><button id="gf-stop" class="btn hidden">Stop</button></div>
-        </div>
-      </div>
-      <div class="card">
-        <h3>Rules</h3>
-        <label>Score <select id="r-score"><option value="game">Epic Seven's Equipment Score</option><option value="wss">Fribbels gear score (substats only)</option></select></label>
-        <p class="hint">Epic Seven's score is the number the game shows (read from the screen; estimated for gear.txt items). Rules of thumb below are in this score, for items at +15.</p>
-        <label>Keep if <span data-score-name>score</span> ≥ <input id="r-keep" type="number" min="0" max="200" /></label>
-        <label>Reforge if <span data-score-name>score</span> after reforge ≥ <input id="r-reforge" type="number" min="0" max="200" /></label>
-        <label>Always keep with speed substat ≥ <input id="r-speed" type="number" min="0" max="40" /></label>
-        <label>"Upgrade" means fit better by more than <input id="r-margin" type="number" min="0" max="30" /></label>
-      </div>
-      <div class="card">
+    <section class="gtab" data-gtab="items">
+      <div class="card wide">
         <h3>Summary</h3>
         <div id="gs-summary" class="verdicts"></div>
         <p class="hint">Extract = level 85+ gear (gives materials when extracted); Sell = lower level gear. Check in game before you extract or sell anything important.</p>
       </div>
-    </div>
-
-    <div class="card wide">
-      <h3>Read gear from the game <span class="src other">screen</span> <small class="hint">(no Fribbels needed)</small></h3>
-      <p class="hint">Open your <b>Inventory</b> in the game and click an item: the <b>game watcher</b> (desktop app: always on; browser: the Live page) reads its details panel, tells you on the overlay whether to keep, enhance, reforge or extract it and whom it suits best, and adds it here, even when this page is closed. Nothing to draw or teach. <b>Faster:</b> switch the inventory's display format to <b>Full</b> (filter button): every item on the screen is read at once and gets a label (KEEP, ENHANCE, REFORGE, EXTRACT, SELL; WORN = on a hero); scroll to read more. Click one item of each set once so its set badge is learned. Only reads the screen; nothing is sent anywhere. Items read this way aren't linked to a hero (use gear.txt for that).</p>
-      <div class="btn-row">
-        <button id="gs-scan" class="btn primary">Start the game watcher</button>
-        <label class="inline"><input id="gs-scan-use" type="checkbox" /> Use screen-read items</label>
-        <label class="inline">Reading speed <select data-vision-speed></select></label>
-        <button id="gs-scan-clear" class="btn danger">Delete screen-read items</button>
-      </div>
-      <details class="hint"><summary>Items not read?</summary>
-        <p>The panel's place is built in (measured on the Steam client). If your items are not read, draw the boxes yourself once; your boxes then win.</p>
-        <div class="btn-row">
-          <button id="gs-scan-boxes" class="btn">Set boxes</button>
-          <button class="btn" data-reset-game-area title="Pick the game window / draw the game area again">Reset game area</button>
-        </div>
-      </details>
-      <div id="gs-scan-info" class="hint"></div>
-      <div id="gs-scan-status" class="hint"></div>
-      <ul id="gs-scan-log" class="plain-list"></ul>
-    </div>
-
     <div class="filters">
       <select id="f-verdict"><option value="">All verdicts</option><option value="keep">Keep</option><option value="enhance">Enhance</option><option value="reforge">Reforge</option><option value="extract">Extract</option><option value="sell">Sell</option></select>
       <select id="f-gear"><option value="">All slots</option></select>
@@ -93,7 +57,8 @@
       </table>
     </div>
     <div class="btn-row"><button id="gs-more" class="btn hidden">Show more</button></div>
-
+    </section>
+    <section class="gtab" data-gtab="heroes">
     <div class="card wide" style="margin-top:12px">
       <h3>Heroes you are gearing <span class="src notes">my list</span></h3>
       <p class="hint">Suggestions ("best for", "upgrade for", the overlay, upgrades) only think of these heroes. Empty = every hero that has gear.</p>
@@ -108,20 +73,6 @@
       <p class="hint">Never suggested as "upgrade for" / "best for" (the items they wear stay theirs). Handy when you gear almost everyone.</p>
       <div class="btn-row"><input id="sk-hero" list="gs-allheroes" placeholder="Add a hero to leave out" autocomplete="off" /><button id="sk-add" class="btn">Leave out</button><button id="sk-clear" class="btn">Clear the list</button></div>
       <div id="sk-list" class="pr-list"></div>
-    </div>
-    <div class="card wide" style="margin-top:12px">
-      <h3>Free up inventory space <small class="hint">(the game counts spare items only: worn items take no space)</small></h3>
-      <div id="cl-out"></div>
-    </div>
-    <div class="card wide" style="margin-top:12px">
-      <details id="up-box" open><summary><b>Item upgrades</b> <small class="hint">what is worth enhancing, reforging or modifying next (click one to see it and simulate)</small></summary>
-        <div id="up-out" class="up-cols"></div>
-      </details>
-    </div>
-    <div class="card wide" style="margin-top:12px">
-      <h3>Gear presets <span class="src notes">my presets</span> <small class="hint">(6 items you choose per hero, e.g. "RTA speed"; saved on this PC)</small></h3>
-      <div class="btn-row"><input id="ps-hero" list="gs-allheroes" placeholder="Hero" autocomplete="off" /></div>
-      <div id="ps-out"></div>
     </div>
     <div class="card wide" style="margin-top:12px">
       <h3>Auto-gear a hero <span class="src fribbels">your items</span> <small class="hint">(the best six items for a goal, with the minimums and sets you want)</small></h3>
@@ -146,20 +97,28 @@
       <div id="ag-out"></div>
     </div>
     <div class="card wide" style="margin-top:12px">
-      <details id="gs-designs-box"><summary>Gear designs seen <span id="gs-designs-count" class="hint"></span></summary>
-        <p class="hint">Every design the game watcher has seen, kept once (many items share one). The name comes from the item's details panel the first time you click one; type a name to fix it. Designs with a name are recognised on every inventory tile.</p>
-        <div id="gs-designs" class="design-grid"></div>
-      </details>
+      <h3>Gear presets <span class="src notes">my presets</span> <small class="hint">(6 items you choose per hero, e.g. "RTA speed"; saved on this PC)</small></h3>
+      <div class="btn-row"><input id="ps-hero" list="gs-allheroes" placeholder="Hero" autocomplete="off" /></div>
+      <div id="ps-out"></div>
     </div>
-    <datalist id="gs-allheroes"></datalist>
-    <div class="cards" style="margin-top:12px">
-      <div class="card">
+      <div class="card wide">
         <h3>What a hero wants</h3>
         <p class="hint">Built from the substats on the hero's current gear plus a class default. Change any weight to make it yours (0 = useless, 1 = top priority).</p>
         <input id="hp-hero" list="gs-heroes" placeholder="Hero" class="full" autocomplete="off" />
         <div id="hp-out"></div>
       </div>
-      <div class="card">
+    </section>
+    <section class="gtab" data-gtab="upgrades">
+    <div class="card wide" style="margin-top:12px">
+      <details id="up-box" open><summary><b>Item upgrades</b> <small class="hint">what is worth enhancing, reforging or modifying next (click one to see it and simulate)</small></summary>
+        <div id="up-out" class="up-cols"></div>
+      </details>
+    </div>
+    <div class="card wide" style="margin-top:12px">
+      <h3>Free up inventory space <small class="hint">(the game counts spare items only: worn items take no space)</small></h3>
+      <div id="cl-out"></div>
+    </div>
+      <div class="card wide">
         <h3>Shop check: worth buying?</h3>
         <p class="hint">Enter an item from a shop (or a fresh drop) to see if it's an upgrade for anyone.</p>
         <div class="two">
@@ -174,7 +133,59 @@
         <div class="btn-row"><button id="b-check" class="btn primary">Check</button></div>
         <div id="b-out"></div>
       </div>
+    </section>
+    <section class="gtab" data-gtab="setup">
+    <div class="cards">
+      <div class="card">
+        <h3>Your gear <span class="src fribbels">Fribbels</span></h3>
+        <p class="hint">Import <b>gear.txt</b> from the Fribbels optimizer (<a href="https://github.com/RexQian/Fribbels-Epic-7-Optimizer" target="_blank" rel="noopener">RexQian fork</a>). Shared with the RTA Helper: importing here also updates your roster and speeds there.</p>
+        <div id="gs-src" class="hint"></div>
+        <div class="btn-row"><label class="btn file-btn">Import gear.txt<input id="gs-file" type="file" accept=".txt,.json,application/json,text/plain" hidden /></label></div>
+        <div id="gf-box" class="gf-box hidden">
+          <div class="hint"><b>Re-import by itself</b> (desktop app): <span id="gf-state"></span></div>
+          <div class="btn-row"><button id="gf-auto" class="btn hidden">Use the Fribbels optimizer's autosave</button><button id="gf-choose" class="btn">Choose a file…</button><button id="gf-stop" class="btn hidden">Stop</button></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Rules</h3>
+        <label>Score <select id="r-score"><option value="game">Epic Seven's Equipment Score</option><option value="wss">Fribbels gear score (substats only)</option></select></label>
+        <p class="hint">Epic Seven's score is the number the game shows (read from the screen; estimated for gear.txt items). Rules of thumb below are in this score, for items at +15.</p>
+        <label>Keep if <span data-score-name>score</span> ≥ <input id="r-keep" type="number" min="0" max="200" /></label>
+        <label>Reforge if <span data-score-name>score</span> after reforge ≥ <input id="r-reforge" type="number" min="0" max="200" /></label>
+        <label>Always keep with speed substat ≥ <input id="r-speed" type="number" min="0" max="40" /></label>
+        <label>"Upgrade" means fit better by more than <input id="r-margin" type="number" min="0" max="30" /></label>
+      </div>
     </div>
+    </div>
+    <div class="card wide">
+      <h3>Read gear from the game <span class="src other">screen</span> <small class="hint">(no Fribbels needed)</small></h3>
+      <p class="hint">Open your <b>Inventory</b> in the game and click an item: the <b>game watcher</b> (desktop app: always on; browser: the Live page) reads its details panel, tells you on the overlay whether to keep, enhance, reforge or extract it and whom it suits best, and adds it here, even when this page is closed. Nothing to draw or teach. <b>Faster:</b> switch the inventory's display format to <b>Full</b> (filter button): every item on the screen is read at once and gets a label (KEEP, ENHANCE, REFORGE, EXTRACT, SELL; WORN = on a hero); scroll to read more. Click one item of each set once so its set badge is learned. Only reads the screen; nothing is sent anywhere. Items read this way aren't linked to a hero (use gear.txt for that).</p>
+      <div class="btn-row">
+        <button id="gs-scan" class="btn primary">Start the game watcher</button>
+        <label class="inline"><input id="gs-scan-use" type="checkbox" /> Use screen-read items</label>
+        <label class="inline">Reading speed <select data-vision-speed></select></label>
+        <button id="gs-scan-clear" class="btn danger">Delete screen-read items</button>
+      </div>
+      <details class="hint"><summary>Items not read?</summary>
+        <p>The panel's place is built in (measured on the Steam client). If your items are not read, draw the boxes yourself once; your boxes then win.</p>
+        <div class="btn-row">
+          <button id="gs-scan-boxes" class="btn">Set boxes</button>
+          <button class="btn" data-reset-game-area title="Pick the game window / draw the game area again">Reset game area</button>
+        </div>
+      </details>
+      <div id="gs-scan-info" class="hint"></div>
+      <div id="gs-scan-status" class="hint"></div>
+      <ul id="gs-scan-log" class="plain-list"></ul>
+    </div>
+
+    <div class="card wide" style="margin-top:12px">
+      <details id="gs-designs-box"><summary>Gear designs seen <span id="gs-designs-count" class="hint"></span></summary>
+        <p class="hint">Every design the game watcher has seen, kept once (many items share one). The name comes from the item's details panel the first time you click one; type a name to fix it. Designs with a name are recognised on every inventory tile.</p>
+        <div id="gs-designs" class="design-grid"></div>
+      </details>
+    </div>
+    </section>
+    <datalist id="gs-allheroes"></datalist>
   </main>
   <dialog id="gs-calib" class="wide-dialog">
     <h3>Box the item panel</h3>

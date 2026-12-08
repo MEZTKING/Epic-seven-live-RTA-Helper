@@ -109,57 +109,26 @@
         <button id="auto-stop" class="btn hidden">Stop</button>
         <button class="btn" data-diag-copy title="Copies what the reader sees and did, to paste to Claude">Copy report for Claude</button>
       </div>
-      <!-- Everything below is for when the automatic reading needs help: folded away (the owner: "too many buttons",
-           DEVLOG #62). The reading itself needs none of them. -->
-      <details class="more-tools">
-      <summary>More tools (only when the automatic reading needs help)</summary>
-      <div class="btn-row">
-        <button id="auto-calibrate" class="btn">Calibrate slots</button>
-        <button id="auto-pics" class="btn" title="Draw the boxes on a picture saved during a match, whenever you have time">Calibrate on a saved picture</button>
-        <button id="auto-save-pic" class="btn" title="Desktop app: Ctrl+Shift+S works anywhere">Save a game picture</button>
-        <label class="btn file-btn">Use a screenshot<input id="auto-shot" type="file" accept="image/*" hidden /></label>
-        <button id="auto-overlay" class="btn">Check alignment</button>
-        <button class="btn" data-reset-game-area title="Draw the box around the game window again (after moving or resizing it)">Reset game area</button>
-      </div>
-      <div class="btn-row">
-        <button id="auto-calib-cr" class="btn">Calibrate CR bar</button>
-        <button id="auto-calib-cr-exp" class="btn" title="Open the expanded CR view in battle first">Calibrate expanded CR bar</button>
-        <button id="auto-calib-result" class="btn">Calibrate result banner</button>
-        <button id="auto-calib-help" class="btn" title="Turn on drafting help in RTA first">Calibrate game's drafting help</button>
-        <button id="auto-read-cr" class="btn" title="Shortcut: R">Read CR bar now</button>
-        <button id="auto-read-teams" class="btn" title="Finds every hero on the CR bar (round icons) and which side they're on">Read teams from the CR bar</button>
-        <label class="inline">100% end
-          <select id="auto-cr-end"><option value="auto">auto</option><option value="top">top</option><option value="bottom">bottom</option><option value="right">right</option><option value="left">left</option></select>
-        </label>
-      </div>
-      </details>
       <div id="auto-cr-out" class="hint"></div>
+      <div class="card wide">
+        <h3>What I see</h3>
+        <p class="hint">Click a slot to correct it. The app saves that image as a "my corrections" example and recognises the hero better next time.</p>
+        <div id="auto-slots" class="auto-slots"></div>
+        <div id="auto-fix" class="auto-fix hidden">
+          <span id="auto-fix-label"></span>
+          <input id="auto-fix-input" list="hero-names" placeholder="Correct hero name" autocomplete="off" />
+          <button id="auto-fix-save" class="btn primary">Save</button>
+          <button id="auto-fix-clear" class="btn">It's empty</button>
+          <button id="auto-fix-cancel" class="btn">Cancel</button>
+        </div>
+      </div>
       <div class="card wide" style="margin-top:10px">
-        <h3>Match review: what the app saw</h3>
+        <h3>What the app saw in each match</h3>
         <p class="hint">Every match keeps a timeline, what each slot looked like, and pictures (match start, the draft screen every 20 s, the draft board).
           <b>Show with boxes</b> draws where the app looks; if a box isn't on the hero, that's why it isn't read. <b>Download</b> a picture to send it to Claude.</p>
         <div class="btn-row"><select id="mr-match"></select><button id="mr-refresh" class="btn">Refresh</button><button id="mr-copy" class="btn">Copy this match for Claude</button></div>
         <div id="mr-body"></div>
       </div>
-      <div class="card wide" style="margin-top:10px">
-        <h3>What the reader knows about the screen</h3>
-        <p id="auto-layout-head" class="hint"></p>
-        <table class="mini layout-status"><thead><tr><th>Part</th><th>Boxes</th><th></th></tr></thead><tbody id="auto-layout"></tbody></table>
-        <p class="hint"><b>Built-in</b> = positions shipped with the app for the Steam client (16:9), nothing to draw. <b>Yours</b> = boxes you drew; they win over built-in ones.
-          <b>Check</b> shows the boxes on the game picture (live, or your newest saved picture).</p>
-      </div>
-      <div class="card wide" style="margin-top:10px">
-        <h3>Screens (automatic switching)</h3>
-        <p class="hint">Teach each screen once while it's showing, so readers only run on the right screen (e.g. the CR-bar reader only at battle start). Shared with the Guild War and Gear pages on this device. Teach 2–3 examples each for best results.</p>
-        <div class="btn-row">
-          <select id="auto-teach-screen"><option value="rta-lobby">RTA menu (World Arena, Find Opponent)</option><option value="rta-found">RTA match found (Here comes a new challenger!)</option><option value="rta-intro">RTA match start (versus / profile art)</option><option value="rta-draft">RTA draft (picks and bans)</option><option value="rta-battle">RTA battle start (CR bar visible)</option><option value="rta-cr-expanded">RTA expanded CR bar</option><option value="rta-result">RTA Victory / Defeat</option></select>
-          <button id="auto-teach" class="btn primary">This is that screen</button>
-          <button id="auto-forget" class="btn">Forget it</button>
-          <a class="btn" href="live.html">Overlay &amp; all screens ↗</a>
-        </div>
-        <div id="auto-screen" class="hint"></div>
-      </div>
-      <p class="hint">Keep this browser window visible next to the emulator (not minimised). It only <b>looks</b> at the screen; it never clicks or types into the game.</p>
 
       <dialog id="pics" class="wide-dialog">
         <h3>Saved game pictures</h3>
@@ -198,6 +167,47 @@
         <div class="calib-wrap"><canvas id="calib-canvas"></canvas></div>
       </div>
 
+      <!-- Everything below is for when the automatic reading needs help: folded away (the owner: "too many buttons",
+           DEVLOG #62). The reading itself needs none of them. -->
+      <details class="more-tools">
+      <summary>More tools (only when the automatic reading needs help)</summary>
+      <div class="btn-row">
+        <button id="auto-calibrate" class="btn">Calibrate slots</button>
+        <button id="auto-pics" class="btn" title="Draw the boxes on a picture saved during a match, whenever you have time">Calibrate on a saved picture</button>
+        <button id="auto-save-pic" class="btn" title="Desktop app: Ctrl+Shift+S works anywhere">Save a game picture</button>
+        <label class="btn file-btn">Use a screenshot<input id="auto-shot" type="file" accept="image/*" hidden /></label>
+        <button id="auto-overlay" class="btn">Check alignment</button>
+        <button class="btn" data-reset-game-area title="Draw the box around the game window again (after moving or resizing it)">Reset game area</button>
+      </div>
+      <div class="btn-row">
+        <button id="auto-calib-cr" class="btn">Calibrate CR bar</button>
+        <button id="auto-calib-cr-exp" class="btn" title="Open the expanded CR view in battle first">Calibrate expanded CR bar</button>
+        <button id="auto-calib-result" class="btn">Calibrate result banner</button>
+        <button id="auto-calib-help" class="btn" title="Turn on drafting help in RTA first">Calibrate game's drafting help</button>
+        <button id="auto-read-cr" class="btn" title="Shortcut: R">Read CR bar now</button>
+        <button id="auto-read-teams" class="btn" title="Finds every hero on the CR bar (round icons) and which side they're on">Read teams from the CR bar</button>
+        <label class="inline">100% end
+          <select id="auto-cr-end"><option value="auto">auto</option><option value="top">top</option><option value="bottom">bottom</option><option value="right">right</option><option value="left">left</option></select>
+        </label>
+      </div>
+      <div class="card wide" style="margin-top:10px">
+        <h3>What the reader knows about the screen</h3>
+        <p id="auto-layout-head" class="hint"></p>
+        <table class="mini layout-status"><thead><tr><th>Part</th><th>Boxes</th><th></th></tr></thead><tbody id="auto-layout"></tbody></table>
+        <p class="hint"><b>Built-in</b> = positions shipped with the app for the Steam client (16:9), nothing to draw. <b>Yours</b> = boxes you drew; they win over built-in ones.
+          <b>Check</b> shows the boxes on the game picture (live, or your newest saved picture).</p>
+      </div>
+      <div class="card wide" style="margin-top:10px">
+        <h3>Screens (automatic switching)</h3>
+        <p class="hint">Teach each screen once while it's showing, so readers only run on the right screen (e.g. the CR-bar reader only at battle start). Shared with the Guild War and Gear pages on this device. Teach 2–3 examples each for best results.</p>
+        <div class="btn-row">
+          <select id="auto-teach-screen"><option value="rta-lobby">RTA menu (World Arena, Find Opponent)</option><option value="rta-found">RTA match found (Here comes a new challenger!)</option><option value="rta-intro">RTA match start (versus / profile art)</option><option value="rta-draft">RTA draft (picks and bans)</option><option value="rta-battle">RTA battle start (CR bar visible)</option><option value="rta-cr-expanded">RTA expanded CR bar</option><option value="rta-result">RTA Victory / Defeat</option></select>
+          <button id="auto-teach" class="btn primary">This is that screen</button>
+          <button id="auto-forget" class="btn">Forget it</button>
+          <a class="btn" href="live.html">Overlay &amp; all screens ↗</a>
+        </div>
+        <div id="auto-screen" class="hint"></div>
+      </div>
       <div class="cards">
         <div class="card">
           <h3>Detection</h3>
@@ -224,18 +234,7 @@
         </div>
       </div>
 
-      <div class="card wide">
-        <h3>What I see</h3>
-        <p class="hint">Click a slot to correct it. The app saves that image as a "my corrections" example and recognises the hero better next time.</p>
-        <div id="auto-slots" class="auto-slots"></div>
-        <div id="auto-fix" class="auto-fix hidden">
-          <span id="auto-fix-label"></span>
-          <input id="auto-fix-input" list="hero-names" placeholder="Correct hero name" autocomplete="off" />
-          <button id="auto-fix-save" class="btn primary">Save</button>
-          <button id="auto-fix-clear" class="btn">It's empty</button>
-          <button id="auto-fix-cancel" class="btn">Cancel</button>
-        </div>
-      </div>
+      </details>
       <video id="auto-video" class="hidden" muted playsinline></video>
     </section>
 
@@ -398,23 +397,26 @@
           <h3>Official match records <span class="src record">official record</span></h3>
           <div id="records-card-body"></div>
         </div>
-        <div class="card">
-          <h3>Suggestion sources</h3>
-          <label class="inline block"><input id="use-notes" type="checkbox" /> <span class="src notes">my notes</span> tiers, counters, synergies</label>
-          <label class="inline block"><input id="use-learned" type="checkbox" /> <span class="src learned">learned</span> stats from enabled matches</label>
-          <label class="inline block"><input id="use-element" type="checkbox" /> <span class="src rule">game rule</span> element advantage</label>
-          <label class="inline block"><input id="use-presets" type="checkbox" /> <span class="src presets">presets</span> my team presets</label>
-          <label class="inline block"><input id="use-player" type="checkbox" /> <span class="src player">player</span> opponent history</label>
-          <label class="inline block"><input id="use-meta" type="checkbox" /> <span class="src meta">meta</span> imported meta datasets</label>
-          <label class="inline block"><input id="use-speed" type="checkbox" /> <span class="src speed">speed</span> your gear vs scouted speeds</label>
-          <label class="inline block"><input id="use-deny" type="checkbox" /> <span class="src deny">deny</span> heroes also strong for them</label>
-          <label class="inline block"><input id="use-game-help" type="checkbox" /> <span class="src game">game help</span> the game's own drafting help</label>
-          <label class="inline block"><input id="use-knowledge" type="checkbox" /> <span class="src know">E7DaT knowledge</span> hero mechanics: what blocks what (fixed data of Nov 2026)</label>
-          <label class="inline block"><input id="use-top-players" type="checkbox" /> <span class="src top">top players</span> win-rate model and statistics from top players' recorded games</label>
-          <label class="inline block"><input id="use-record-profile" type="checkbox" /> <span class="src record">official record</span> this opponent's recorded arena games</label>
-          <label class="inline block"><input id="use-manual-owned" type="checkbox" /> Owned ticks I set by hand</label>
-          <div id="src-notes" class="hint"></div>
+      </div>
+
+      <div class="card wide">
+        <h3>Suggestion sources <small class="hint">(what the pick and ban advice may use; untick one to leave it out)</small></h3>
+        <div class="src-grid">
+        <label class="inline block"><input id="use-notes" type="checkbox" /> <span class="src notes">my notes</span> tiers, counters, synergies</label>
+        <label class="inline block"><input id="use-learned" type="checkbox" /> <span class="src learned">learned</span> stats from enabled matches</label>
+        <label class="inline block"><input id="use-element" type="checkbox" /> <span class="src rule">game rule</span> element advantage</label>
+        <label class="inline block"><input id="use-presets" type="checkbox" /> <span class="src presets">presets</span> my team presets</label>
+        <label class="inline block"><input id="use-player" type="checkbox" /> <span class="src player">player</span> opponent history</label>
+        <label class="inline block"><input id="use-meta" type="checkbox" /> <span class="src meta">meta</span> imported meta datasets</label>
+        <label class="inline block"><input id="use-speed" type="checkbox" /> <span class="src speed">speed</span> your gear vs scouted speeds</label>
+        <label class="inline block"><input id="use-deny" type="checkbox" /> <span class="src deny">deny</span> heroes also strong for them</label>
+        <label class="inline block"><input id="use-game-help" type="checkbox" /> <span class="src game">game help</span> the game's own drafting help</label>
+        <label class="inline block"><input id="use-knowledge" type="checkbox" /> <span class="src know">E7DaT knowledge</span> hero mechanics: what blocks what (fixed data of Nov 2026)</label>
+        <label class="inline block"><input id="use-top-players" type="checkbox" /> <span class="src top">top players</span> win-rate model and statistics from top players' recorded games</label>
+        <label class="inline block"><input id="use-record-profile" type="checkbox" /> <span class="src record">official record</span> this opponent's recorded arena games</label>
+        <label class="inline block"><input id="use-manual-owned" type="checkbox" /> Owned ticks I set by hand</label>
         </div>
+        <div id="src-notes" class="hint"></div>
       </div>
 
       <div class="cards">
@@ -438,31 +440,35 @@
         </div>
         <div class="card">
           <h3>Other settings</h3>
-          <label class="inline block"><input id="use-sound" type="checkbox" /> Beep when it's my turn to pick</label>
-          <label class="inline block"><input id="use-auto-record" type="checkbox" /> Record results read from the screen (as source <span class="src other">auto</span>)</label>
+          <div class="src-grid one">
+            <label class="inline block"><input id="use-sound" type="checkbox" /> Beep when it's my turn to pick</label>
+            <label class="inline block"><input id="use-auto-record" type="checkbox" /> Record results read from the screen (as source <span class="src other">auto</span>)</label>
+          </div>
         </div>
       </div>
 
       <div class="card wide">
-        <h3>Suggestion weights</h3>
+        <details class="fold"><summary><h3>Suggestion weights</h3></summary>
         <p class="hint">How much each source counts (1× = normal, 0 = ignore). <b>Tune from my matches</b> learns these from which sources predicted your wins and losses (needs 15+ matches).</p>
         <div id="weights" class="weights"></div>
         <div class="btn-row"><button id="weights-tune" class="btn primary">Tune from my matches</button><button id="weights-reset" class="btn">Reset to 1×</button></div>
         <p id="tune-out" class="hint"></p>
+        </details>
       </div>
 
       <div class="card wide">
-        <h3>Meta datasets <span class="src meta">meta</span></h3>
+        <details class="fold"><summary><h3>Meta datasets <span class="src meta">meta</span></h3></summary>
         <p class="hint">Season pick, ban and win rates, e.g. typed from the official World Arena infographics. Each dataset is its own source: <b>meta: name</b>.</p>
         <div class="table-wrap"><table class="mini"><thead><tr><th>Use</th><th>Dataset</th><th>Heroes</th><th>Added</th><th></th></tr></thead><tbody id="meta-sources"></tbody></table></div>
         <div class="btn-row">
           <label class="btn file-btn">Import meta (CSV)<input id="meta-file" type="file" accept=".csv,text/csv" hidden /></label>
           <button id="meta-template" class="btn">Download meta template</button>
         </div>
+        </details>
       </div>
 
       <div class="card wide">
-        <h3>Match sources</h3>
+        <details class="fold"><summary><h3>Match sources</h3></summary>
         <p class="hint">Your own logged matches are the <b>manual</b> source. Imported datasets each keep their own name. Learned stats and player profiles only use the sources ticked here.</p>
         <div class="table-wrap">
           <table class="mini">
@@ -474,11 +480,12 @@
           <label class="btn file-btn">Import matches (CSV)<input id="csv-file" type="file" accept=".csv,text/csv" hidden /></label>
           <button id="csv-template" class="btn">Download CSV template</button>
         </div>
+        </details>
       </div>
 
       <div class="card wide">
         <h3>Backup</h3>
-        <p class="hint">Everything is saved in this browser only. Export to keep a backup or move to another device.</p>
+        <p class="hint">Everything is saved on this PC only. Export to keep a backup or move to another PC.</p>
         <div class="btn-row">
           <button id="export" class="btn">Export everything</button>
           <label class="btn file-btn">Import backup<input id="import" type="file" accept="application/json" hidden /></label>

@@ -30,7 +30,7 @@ const dataUrl = (f) => 'data:image/jpeg;base64,' + __fs.readFileSync(__path.join
       await new Promise((r) => setTimeout(r, 300));
     }, dataUrl(f));
   }
-  const g = await ctx.newPage();
+  const g = require('./reveal')(await ctx.newPage());
   g.on('pageerror', (e) => errs.push('gear: ' + e.message));
   await g.goto(BASE + 'gear.html');
   await g.setInputFiles('#gs-file', __path.join(__dirname, 'fixtures', 'gear3.txt'));

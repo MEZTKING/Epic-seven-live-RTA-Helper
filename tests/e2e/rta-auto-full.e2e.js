@@ -23,7 +23,7 @@ const log = (...a) => console.log(...a);
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 1400, height: 1500 } });
   await autoAsk(ctx); // answers the app's in-page questions (js/ask.js)
-  const p = await ctx.newPage();
+  const p = require('./reveal')(await ctx.newPage());
   const errs = [];
   p.on('pageerror', (e) => errs.push('pageerror ' + e.message));
   p.on('console', (m) => m.type() === 'error' && !/Failed to load resource|ERR_/.test(m.text()) && errs.push(m.text()));

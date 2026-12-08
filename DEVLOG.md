@@ -7,7 +7,53 @@ bugs found and fixed, how it was tested, and what is still open. Newest entries 
 
 ---
 
-## 2026-12-08 · #116 · RTA: the after-match review · this commit (previous: `f83e396`)
+## 2026-12-08 · #117 · UI tidy-up: Gear tabs, RTA Auto / Data reordered, Live and home trimmed · this commit (previous: `3382db8`)
+
+**Asked for:** "fix all the application ui so everything that is important and needed is there and everything
+useless is gone".
+
+**Findings** (every page and tab looked at on screenshots)
+- Home: a "More coming" card that does nothing; bullets from the emulator days.
+- Live: a "Desktop app: install Node.js…" card and a "How it works: four layers" card (developer text), a table of
+  taught screens (rarely needed since the built-in screens), a 21-line list of readers above everything else.
+- RTA → Auto: the slots the reader sees ("What I see") sat at the very bottom under calibration tables, screen
+  teaching, the detection slider and recognition sources; a line about "this browser window next to the emulator".
+- RTA → Data: "Suggestion sources" squeezed into a narrow column (labels wrapped, checkboxes shrank to dots);
+  three rarely used tables (weights, meta datasets, match sources) took half the page.
+- Gear: one very long page (import, rules, reading, items, lists, upgrades, presets, auto-gear, designs, shop check).
+- Guild War, Arena and the other RTA tabs: nothing to remove.
+
+**Changed** (nothing was deleted that does something; rarely needed tools are folded, not gone)
+- `gear.html`, `js/gear-app.js`: four tabs: **Items** (summary, filters, items, moves), **Heroes** (heroes you gear /
+  don't gear, gear them all, auto-gear, presets, what a hero wants), **Upgrades & space** (item upgrades, free up
+  space, shop check), **Import & rules** (gear.txt, rules, reading from the game, designs seen). The tab is remembered
+  (`localStorage['e7-gear-tab']`); with no gear it opens on Import & rules and goes to Items after an import; a link
+  from one tab to something in another (an upgrade → the item, "moves") switches tab by itself (`revealTab`).
+- `rta.html` Auto: status and Start, then "What I see", then "What the app saw in each match"; everything else
+  (calibration, boxes table, screen teaching, detection, recognition sources) inside the folded "More tools".
+- `rta.html` Data: "Suggestion sources" is a full-width grid; weights, meta datasets and match sources are folded.
+- `live.html`: the two developer cards are gone, a "Shortcuts" card took their place (right-click snap, Ctrl+Shift+O /
+  E / S, text size); the readers list and the taught screens are folded; shorter texts.
+- `index.html`: "More coming" card gone; bullets say what the modules do today.
+- `css/styles.css`: `.gtab`, `.src-grid`, `details.fold`.
+- Tests: the browser tests that use folded tools or Gear tabs open them first.
+
+**Tested**
+- `bash tests/check-all.sh --accept`: 238 unit tests and 57 browser tests clean; desktop build + 5 checks clean, and
+  the sixth (`gearfile`, which presses "Stop" on the Gear page) failed in that run because the button is now on another
+  tab: the test opens the tab first and passes when run again on the same build. Only expected output change: the Gear
+  page now lists its four tabs.
+- Nine tests used folded tools or the old single Gear page: they now go through `tests/e2e/reveal.js`, which shows an
+  element's tab / folded section before acting on it.
+- Each changed page looked at on screenshots (1400 px wide, browser).
+
+**Not tested / to check on Windows**
+- Looked at here only in the Linux build and in the browser at 1400 px wide: check the Gear tabs with your real gear,
+  and that nothing you use often ended up folded away (say which, and it moves back out).
+
+---
+
+## 2026-12-08 · #116 · RTA: the after-match review · `3382db8` (previous: `f83e396`)
 
 **Asked for:** "build the after-match review for rta next" (idea 4 of the list after #111: after each match, the draft
 against what the top-player model suggested at each pick, to see where a game was lost in the draft).

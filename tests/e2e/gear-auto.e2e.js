@@ -16,7 +16,7 @@ const { autoAsk, ask } = require('./_ask.js');
   const ctx = await b.newContext({ viewport: { width: 1300, height: 950 } });
   await autoAsk(ctx);
   const errs = [];
-  const g = await ctx.newPage();
+  const g = require('./reveal')(await ctx.newPage());
   g.on('pageerror', (e) => errs.push(e.message));
   await g.goto(BASE + 'gear.html');
   await g.evaluate(() => localStorage.clear());

@@ -43,7 +43,7 @@ const dataUrl = (f) => 'data:image/jpeg;base64,' + __fs.readFileSync(__path.join
   console.log('1) designs seen:', d1.designs, '· with a name:', JSON.stringify(d1.named));
   console.log('   items:', d1.items, '· with a name:', d1.itemsNamed, '· Bow of Agony:', d1.agony);
   // 2)
-  const g = await ctx.newPage();
+  const g = require('./reveal')(await ctx.newPage());
   g.on('pageerror', (e) => errs.push('gear: ' + e.message));
   g.on('dialog', (dl) => dl.accept());
   await g.goto(BASE + 'gear.html');
