@@ -691,6 +691,11 @@ when fitted on this PC: hero, pairs, hero-vs-hero) and E7DaT knowledge (`notesFo
 - `js/gwplan.js` (`E7GWPlan`, pure): `progress`, `myAttacks` (greedy over `E7GWSuggest.suggestBoth` with `exclude`; no
   hero twice; `conn.heroOnce`), `text`. Card `#war-plan` (`renderPlan` in `js/guild-app.js`).
 
+**Guild War end-of-war report** (DEVLOG #115): `js/gwreport.js` (`E7GWReport`, pure; loaded after `js/guildwar.js`):
+`build(state, warId, { rules, nameOf })` from one war's `attack` / `defense` / `target` records, `text(report)`.
+`GuildApp.openReport(warId)` draws it into `#hist-dialog` (button `#war-report-btn`; opens after "Mark finished" and
+from the standby line). Only logged battles count; the report says so.
+
 **Top-player model** (DEVLOG #45; port of E7DaT's statistical core, see `docs/E7DAT_NOTES.md`):
 - `js/topmodel.js` (`E7TopModel`, pure): `build(rows, opts)` → stats `{ meta (games, calib, backtest…), heroes, syn,
   ctr, rule, drafts }` or null below 400 usable games; `engine(stats)` → `Engine` (`model`, `policy`, `rows(mine,

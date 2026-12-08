@@ -171,7 +171,9 @@ A module for everything outside PvP: which heroes and which gear setups to use, 
 - [x] "Beaten" from the enemy map marks targets cleared; reminder 30 minutes before the next war (DEVLOG #50).
 - [ ] Count attacks left from the game (the map shows who is beaten, not who attacked).
 - [x] War plan from quick snaps (DEVLOG #114): snapped defenses saved by themselves, my attacks with no hero twice.
-- [ ] War plan, next: the plan on the overlay and the pop-out; an end-of-war report (which defenses held, who attacked).
+- [x] End-of-war report (DEVLOG #115).
+- [ ] War plan, next: the plan on the overlay and the pop-out.
+- [ ] War report, next: the war's final score and each member's attacks used read from the game (needs pictures of those screens).
 - [ ] RTA screens at a wider window: verify the anchors (needs RTA screenshots from the maximized window; see the E7DaT section).
 - [x] Enemy defense panel at a wider window: pinned left (DEVLOG #39).
 - [ ] Better name reading (game font): 6–8 of 10 names exact now; corrections are remembered.

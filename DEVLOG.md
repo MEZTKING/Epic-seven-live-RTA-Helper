@@ -7,7 +7,53 @@ bugs found and fixed, how it was tested, and what is still open. Newest entries 
 
 ---
 
-## 2026-12-08 · #114 · Guild War: the war plan from quick snaps · this commit (previous: `4918075`)
+## 2026-12-08 · #115 · Guild War: the end-of-war report · this commit (previous: `0027b39`)
+
+**Asked for:** "build the end-of-war report next" (idea 2 of the list after #111: which of our defenses held and which
+fell, who used their attacks, which enemy teams beat us most, what to change for the next war).
+
+**Findings**
+- Everything needed is already in the guild's records: `attack` (ours, with the defense it was made against) and
+  `defense` (attacks on us, with the enemy's team when it was read from a battle window). Nothing looked at one war as
+  a whole.
+- The records only hold battles that were logged (battle windows read while the app watched, or typed in). The
+  report has to say so, most of all where it lists who has attacks left.
+
+**Changed**
+- New pure module `js/gwreport.js` (`E7GWReport`), from one war's records (source 'guild records'):
+  - `build`: totals (rounds won and lost, defenders cleared, attacks used, defense held and lost), members, members
+    with attacks not logged as used, our defenses (most lost first), enemy teams that beat us and the heroes in them,
+    our best attack teams, enemy defenses that stopped us, what was left standing.
+  - Advice only from clear cases: a defense that lost 3 of 4 or more, one that held 60% of 3 or more, enemy heroes
+    in 2+ of the teams that beat us, a defense we lost to twice, an attack team that won every time (2+).
+  - `text`: the report as plain text for the guild's chat.
+- `js/guild-app.js` `openReport(warId)`: the report in the wide window, with "Copy as text".
+  - Opened by the new **War report** button on the War tab (any war in the list, also one still running: "so far").
+  - Opens by itself after "Mark finished"; "Show the war report" on the line that says the game ended the war.
+- `js/guildwar.js`: `defenseOf` exported. `guild.html`: the button and the script; `css/styles.css`: the tables.
+
+**Bugs found and fixed**
+- The report script was loaded before `js/guildwar.js`, so the button did nothing. Found by the browser test; the
+  script is loaded after it now and looks the logic up when used.
+
+**Tested**
+- `tests/gwreport.test.js` (4 tests): this war only, totals, members, attacks left, our defenses (heroes from the
+  record or the member's saved defense), who beat us, threats, best attacks, what stopped us, what stands, the advice
+  lines, the text, an empty war.
+- New `tests/e2e/gw-report.e2e.js`: a war with attacks and lost defenses logged in the page. The report shows 1-3,
+  0/1 defenders cleared, 2 of 3 attacks used, 0 held and 3 lost, with the advice "Ann's round 1 defense … lost 3 of 3:
+  worth changing" and "We lost 2 of 2 attacks against …". The text has 19 lines. "Mark finished" opens the report.
+- Full check (`tests/check-all.sh`): 233 unit, 57 browser (none flaky), desktop build + 6 checks clean. The only other
+  change in the output: the standby line now offers "Show the war report".
+- **Not tested:** a real finished war's records on the owner's PC.
+
+**Open**
+- The final score of a war and each member's attacks used are not read from the game (no pictures of those screens
+  yet; asked the owner for them).
+
+---
+
+## 2026-12-08 · #114 · Guild War: the war plan from quick snaps · `0027b39` (previous: `4918075`)
 
 **Asked for:** "build the war plan from snaps" (idea 1 of the list after #111: right-click through every enemy defense
 once; the app lists every enemy with its teams and what to attack with; shareable with the guild).

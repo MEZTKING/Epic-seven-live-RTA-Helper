@@ -798,9 +798,10 @@
     if (window.E7Diag) window.E7Diag.log('guild', `standby page seen: ${open.map((w) => 'war vs ' + w.enemyGuild).join(', ')} marked finished`);
     const el = $('#war-auto');
     if (el) {
-      el.innerHTML = `The game shows no war running, so the war vs <b>${open.map((w) => esc(w.enemyGuild)).join(', ')}</b> was marked finished. <button class="btn" id="war-auto-undo">Undo</button> <button class="btn" id="war-auto-ok">OK</button>`;
+      el.innerHTML = `The game shows no war running, so the war vs <b>${open.map((w) => esc(w.enemyGuild)).join(', ')}</b> was marked finished. <button class="btn primary" id="war-auto-report">Show the war report</button> <button class="btn" id="war-auto-undo">Undo</button> <button class="btn" id="war-auto-ok">OK</button>`;
       el.classList.remove('hidden');
       $('#war-auto-ok').onclick = () => el.classList.add('hidden');
+      $('#war-auto-report').onclick = () => openReport(open[0].id);
       $('#war-auto-undo').onclick = async () => {
         try {
           localStorage.setItem(STANDBY_UNDONE, String(Date.now()));
@@ -860,7 +861,10 @@
   });
   $('#war-done').addEventListener('click', async () => {
     const w = state.wars.find((x) => x.id === warId);
-    if (w && confirm(`Mark the war vs ${w.enemyGuild} as finished?`)) await put('war', { ...w, status: 'done' });
+    if (w && confirm(`Mark the war vs ${w.enemyGuild} as finished?`)) {
+      await put('war', { ...w, status: 'done' });
+      openReport(w.id); // how it went (DEVLOG #115)
+    }
   });
   $('#targets').addEventListener('click', (e) => {
     const b = e.target.closest('[data-record]');
@@ -1162,6 +1166,55 @@
     ideaCache.set(key, out);
     return out;
   }
+  // ---- the end-of-war report (DEVLOG #115; js/gwreport.js) ------------------------------------------------------------
+  // From this war's own records ('guild records'): how it went, members, our defenses, what beat us, what to change.
+  // Shown in the wide window (the one of a player's history); "Copy as text" for the guild's chat.
+  function openReport(id = warId) {
+    const RP = window.E7GWReport;
+    const r = RP && id ? RP.build(state, id, { rules: rules(), nameOf }) : null;
+    if (!r) return alert('No war to report on yet.');
+    const hs = (codes) => (codes || []).map(chip).join('') || '<span class="hint">—</span>';
+    const tbl = (head, rows) => (rows.length ? `<table class="gw-report"><thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((c) => `<tr>${c.map((x) => `<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>` : '<p class="hint">Nothing logged.</p>');
+    const act = r.members.filter((m) => m.rounds || m.held || m.lost);
+    $('#hist-title').innerHTML = `War report: vs ${esc(r.war.enemyGuild)}${r.war.season ? ` · ${esc(r.war.season)}` : ''}${r.war.status === 'done' ? '' : ' <span class="hint">(so far: the war is still running)</span>'}`;
+    $('#hist-body').innerHTML = `<div id="war-report">
+      <div class="hint"><span class="src fribbels">guild records</span> Only battles that were logged count: read from the game's battle windows while the app watched, or typed in. A battle nobody opened is not in here.</div>
+      <div class="cards" style="margin:8px 0">
+        <div class="card"><div class="hint">Our attacks (rounds)</div><div class="stat">${r.attack.wins}-${r.attack.losses}</div><div class="hint">win rate ${pct(r.attack.wins, r.attack.rounds)}</div></div>
+        <div class="card"><div class="hint">Defenders cleared</div><div class="stat">${r.attack.cleared}/${r.attack.defenders}</div><div class="hint">${r.attack.teamsCleared}/${r.attack.teamsTotal} teams</div></div>
+        <div class="card"><div class="hint">Attacks used</div><div class="stat">${r.attack.tokensUsed}/${r.attack.tokensTotal}</div><div class="hint">as logged</div></div>
+        <div class="card"><div class="hint">Our defense (rounds)</div><div class="stat">${r.defense.held} held</div><div class="hint">${r.defense.lost} lost</div></div>
+      </div>
+      ${r.advice.length ? `<h4>For the next war</h4><ul class="gw-advice">${r.advice.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
+      <h4>Members</h4>
+      ${tbl(['Member', 'Rounds won-lost', 'Attacks used', 'Defense held / lost'], act.map((m) => [`<b>${esc(m.name)}</b>`, `${m.wins}-${m.losses}`, `${m.used} of ${rules().attacksPerMember}`, `${m.held} / ${m.lost}`]))}
+      ${r.unused.length ? `<div class="hint">Attacks not logged as used: ${r.unused.map((m) => `${esc(m.name)} (${m.left})`).join(', ')}</div>` : ''}
+      <h4>Our defenses <span class="hint">the ones that fell most first</span></h4>
+      ${tbl(['Member', 'Round', 'Team', 'Held', 'Lost'], r.ourDefenses.map((d) => [esc(d.member), d.team, hs(d.heroes), d.held, d.lost]))}
+      <h4>Enemy teams that beat us</h4>
+      ${tbl(['Team', 'Won', 'Used by'], r.beatUs.map((b) => [hs(b.heroes), `${b.wins} of ${b.games}`, esc(b.attackers.join(', '))]))}
+      <h4>Our best attack teams</h4>
+      ${tbl(['Team', 'Won', 'By'], r.bestAttacks.map((b) => [hs(b.heroes), `${b.wins} of ${b.games}`, esc(b.by.join(', '))]))}
+      <h4>Enemy defenses that stopped us</h4>
+      ${tbl(['Team', 'We lost', 'Of'], r.stoppedUs.map((b) => [hs(b.heroes), `${b.losses} of ${b.games}`, esc(b.players.join(', '))]))}
+      ${r.standing.length ? `<h4>Left standing</h4><div class="hint">${r.standing.map((x) => `${esc(x.player)}${x.tower ? ` (${esc(x.tower)})` : ''}: round ${x.teams.join(' and ')}`).join(' · ')}</div>` : ''}
+      <div class="btn-row" style="margin-top:10px"><button class="btn" id="report-copy">Copy as text</button><span id="report-msg" class="hint"></span></div>
+    </div>`;
+    $('#report-copy').onclick = async () => {
+      const txt = RP.text(r, { nameOf });
+      let ok = true;
+      try {
+        await navigator.clipboard.writeText(txt);
+      } catch (_) {
+        ok = false;
+      }
+      window.__gwReportText = txt; // (tests; and a fallback when the clipboard is not allowed)
+      $('#report-msg').textContent = ok ? 'Copied: paste it in your guild\'s chat.' : 'Could not copy by itself (the browser did not allow it).';
+    };
+    if (!$('#hist-dialog').open) $('#hist-dialog').showModal();
+  }
+  if ($('#war-report-btn')) $('#war-report-btn').addEventListener('click', () => openReport());
+
   // ---- the war plan (DEVLOG #114; js/gwplan.js) ----------------------------------------------------------------------
   // How far the scouting is, what the snaps could not save, and MY attacks: the best defenses for the attacks I have
   // left, one after another, no hero twice (in the game a hero attacks once per war; conn.heroOnce = false turns that
@@ -1744,6 +1797,7 @@
   window.GuildApp = {
     openTargetWith: (seen) => openTarget(null, seen),
     defenseFromSnap,
+    openReport,
     attackIdeas,
     ideaLine,
     battleLine,

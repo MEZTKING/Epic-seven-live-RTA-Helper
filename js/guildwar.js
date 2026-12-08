@@ -500,7 +500,7 @@
     return s;
   }
 
-  const api = { matchPlayer, editDistance, LEVELS, PROVEN, isProven, recordVs, enemySpeeds, teamVerdict, gearCheck, targetVerdict, playerProfile, DEFAULT_RULES, defenseChange, teamKey, playerKey, buildState, targetStatus, attacksUsed, warSummary, counterBook, suggestCounters, assignmentIdeas, enemyHistory, memberStats, threatHeroes, heroAttackRecord, newId };
+  const api = { defenseOf, matchPlayer, editDistance, LEVELS, PROVEN, isProven, recordVs, enemySpeeds, teamVerdict, gearCheck, targetVerdict, playerProfile, DEFAULT_RULES, defenseChange, teamKey, playerKey, buildState, targetStatus, attacksUsed, warSummary, counterBook, suggestCounters, assignmentIdeas, enemyHistory, memberStats, threatHeroes, heroAttackRecord, newId };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.RTAGuildWar = api;
 })(typeof window !== 'undefined' ? window : globalThis);

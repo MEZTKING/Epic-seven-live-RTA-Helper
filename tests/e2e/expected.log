@@ -329,6 +329,19 @@ text for the guild: ["Guild War vs NightOwls: enemy defenses","","Stinger Fortre
 need a look: 2 snaps need a look: <player> (round 1: a hero not sure) · a player (name not read) · saved of that player: rounds [0,3]
 "fix" opens the defense form: true · player filled: true
 errors: []
+== tests/e2e/gw-report.e2e.js
+title: War report: vs Foes Guild · Season 9 (so far: the war is still running)
+totals: Our attacks (rounds)1-3win rate 25% | Defenders cleared0/11/2 teams | Attacks used2/3as logged | Our defense (rounds)0 held3 lost
+advice: ["Ann's round 1 defense (Belian, Ruele of Light, Ravi) lost 3 of 3: worth changing.","We lost 2 of 2 attacks against Belian, Luna, Krau: agree on a counter before the next war.","1 attack of 3 not logged as used (1 member). Attacks nobody opened in the app are not counted, so check before asking."]
+  Members: Ann / 1-3 / 2 of 3 / 0 / 3
+  Our defenses: Ann / 1 / BelianRuele of LightRavi / 0 / 3
+  Enemy teams that beat us: Nothing logged.
+  Our best attack teams: Arbiter VildredRuele of LightLilias / 1 of 1 / Ann
+  Enemy defenses that stopped us: BelianLunaKrau / 2 of 2 / RivalOne ; LandySeaside BellonaTamarinne / 1 of 2 / RivalOne
+  Left standing: RivalOne (Stinger Fortress): round 2
+text: ["Guild War vs Foes Guild (Season 9): report so far","Attack: 1-3 in rounds, 0/1 defenders cleared, 2/3 attacks used","Defense: held 0, lost 3"] · lines 19 · has "For the next war": true
+after "Mark finished": true · War report: vs Foes Guild · Season 9
+errors: []
 == tests/e2e/gw-result.e2e.js
 own map: Left fortress (our side): 8 defenders + keep (9 names read, 0 beaten) · side ours
   names: ["AmberFox","BirchOwl","CedarElk9","DuneHawk","FrostBee22","GaleWolf","HazelRay7","Marlows8","KeepOne7"] · exactly right 8 of 9
@@ -398,7 +411,7 @@ steam-window-titlebar-lobby.jpg: standby event none · Not the standby page
 wars before the standby page: ["Old Foes:active"]
 standby 2000×1070: Standby: no war running · next war in 29 h {"minutes":1740,"season":"2026-3","text":"in 29h"} · overview reader: Not the overview (no shield / swords switch)
 banner: No Guild War right now. read from the game The game shows the standby page (season 2026-3). The next war begins about <n> <unit> (around <time>). Read 0 min ago by Ann; the game only shows whole hours, so the time is rough.
-wars: ["Old Foes:done"] · The game shows no war running, so the war vs Old Foes was marked finished. Undo OK
+wars: ["Old Foes:done"] · The game shows no war running, so the war vs Old Foes was marked finished. Show the war report Undo OK
 shared with the guild: {"season":"2026-3","by":"Ann","hours":29}
 after Undo: ["Old Foes:active"]
 standby in a small window 1162×654 (title bar cut): Standby: no war running · next war in 29 h {"minutes":1740,"season":"2026-3"}
