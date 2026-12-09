@@ -144,3 +144,39 @@ test('the link to Auto-gear on the Gear page: the hero, the setup, the targets a
   assert.strictEqual(P.readGearLink('#autogear=<script>'), null);
   assert.deepStrictEqual(P.readGearLink('#autogear=c1&spd=-3&chc=abc&eff=%E0%A4%A&efr=40').min, { efr: 40 });
 });
+
+test('a team read from the game (#130): one setup per boss and difficulty, teams kept, your stage name kept', () => {
+  const s = P.empty();
+  const read = { content: 'Advent', boss: 'Dazzled Magnar', level: 'Hell', teams: [['a', 'b', 'c'], ['d', 'e', 'f'], ['g', 'h', 'i']] };
+  const r1 = P.fromGame(s, read, T0);
+  assert.deepStrictEqual({ created: r1.created, changed: r1.changed }, { created: true, changed: false });
+  const u = s.setups[0];
+  assert.deepStrictEqual([u.contentId, u.stage, u.from, u.key, u.teams], ['advent', 'Dazzled Magnar · Hell', 'game', 'advent|dazzled magnar|hell', [3, 3, 3]]);
+  assert.deepStrictEqual(P.teamsOf(u), read.teams);
+  assert.ok(s.contents.find((c) => c.id === 'advent').stages.includes('Dazzled Magnar · Hell'));
+  // seen again: counted
+  assert.deepStrictEqual(P.fromGame(s, read, T0 + 1000), { id: u.id, created: false, changed: false });
+  assert.strictEqual(s.setups[0].seen.n, 2);
+  // renamed and edited on the page: still read from the game, teams kept
+  P.saveSetup(s, { id: u.id, contentId: 'advent', stage: 'Enraged Blazing Emissary · Hell', name: u.name, heroes: u.heroes, teams: [3, 3, 3], targets: { a: { speed: 200 } } }, T0 + 2000);
+  assert.deepStrictEqual([s.setups[0].from, s.setups[0].seen.n, s.setups[0].teams], ['game', 2, [3, 3, 3]]);
+  // another team, nothing logged: the setup follows it, with your stage name
+  const r3 = P.fromGame(s, { ...read, teams: [['a', 'x'], ['y']] }, T0 + 3000);
+  assert.deepStrictEqual([r3.created, r3.changed, s.setups.length, s.setups[0].stage, s.setups[0].teams], [false, true, 1, 'Enraged Blazing Emissary · Hell', [2, 1]]);
+  assert.deepStrictEqual(s.setups[0].targets, { a: { speed: 200 } });
+  // runs logged for it: a new team starts a new setup and the old one stays as it was
+  P.logRun(s, u.id, 'clear', '', T0 + 4000);
+  const r4 = P.fromGame(s, read, T0 + 5000);
+  assert.deepStrictEqual([r4.created, s.setups.length, s.setups[1].stage], [true, 2, 'Enraged Blazing Emissary · Hell']);
+  assert.deepStrictEqual(P.teamsOf(s.setups[0]), [['a', 'x'], ['y']]);
+  // a new content from the screen's title; a hero twice or no hero: nothing
+  assert.ok(P.fromGame(s, { content: 'Side Story', teams: [['a']] }, T0).created);
+  assert.ok(s.contents.some((c) => c.name === 'Side Story'));
+  assert.strictEqual(P.fromGame(s, { content: 'Advent', teams: [['a'], ['a']] }), null);
+  assert.strictEqual(P.fromGame(s, { content: 'Advent', teams: [[]] }), null);
+  // kept through a reload; bad teams dropped by normalize
+  const back = P.normalize(JSON.parse(JSON.stringify(s)));
+  assert.deepStrictEqual(back.setups.map((x) => x.teams || null), s.setups.map((x) => x.teams || null));
+  const bad = P.normalize({ ...JSON.parse(JSON.stringify(s)), setups: [{ ...s.setups[0], teams: [5, 5] }] });
+  assert.strictEqual(bad.setups[0].teams, undefined);
+});

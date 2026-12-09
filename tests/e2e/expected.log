@@ -611,6 +611,29 @@ errors: []
 test card shown: {"card":" ✓ The overlay is workingSuggestions, enemy speeds, gear verdicts andGuild War dots appear on the game like this.This card goes away in 5 seconds.","badge":"✓ Orbis Lens overlay is working"}
 after <n> s, card gone: true
 errors: []
+== tests/e2e/pve-read.e2e.js
+1) difficulty screen: {"content":"Advent","boss":"Dazzled Magnar","levels":[{"name":"Hard","cost":25},{"name":"Hell","cost":40},{"name":"Epic Hell","cost":50}]} 
+   pve-team: Not a PvE team screen
+   pve-stage: PvE difficulty screen: Advent · Dazzled Magnar · Hard 25, Hell 40, Epic Hell 50
+   kept for the team screen: Advent · Dazzled Magnar · Hard 25, Hell 40, Epic Hell 50
+2) team screen: content Advent · cost 40 · [Afternoon Soak Flan, Setsuka, Tenebria, -] [Haru, Diene, Ken, -] [Sigret, Furious, Karin, -]
+   saved: new setup · Advent · Dazzled Magnar · Hell · Afternoon Soak Flan, Setsuka, Tenebria, Haru, Diene, Ken, Sigret, Furious, Karin
+   store: {"setups":1,"content":"advent","stage":"Dazzled Magnar · Hell","name":"Team from the game","teams":[3,3,3],"from":"game","key":"advent|dazzled magnar|hell","seen":1}
+3) again: same setup, changed false · setups 1 · seen 2
+   arena-prep-wide.jpg: events []
+   steam-gw-enemy-wide.jpg: events []
+   gear-weapon-wide.jpg: events []
+4) PvE page, Advent: [
+ "Team from the game Dazzled Magnar · Hell read from the game Seen on the team screen 2 times, last <date>. Rename the stage with Edit: the next team for this boss and difficulty keeps your name. Team 1Afternoon Soak Flan Gear Afternoon Soak FlanSetsuka Gear SetsukaTenebria Gear TenebriaTeam 2Haru Gear HaruDiene Gear DieneKen Gear KenTeam 3Sigret Gear SigretFurious Gear FuriousKarin Gear Karin No runs logged yetGear this teamClearedFailedUndo lastEditDelete"
+]
+   teams on the card: ["Team 1","Team 2","Team 3"]
+   edit form: {"rows":12,"teams":["1:Afternoon Soak Flan","1:Setsuka","1:Tenebria","2:Haru","2:Diene","2:Ken","3:Sigret","3:Furious","3:Karin","1:_","2:_","3:_"]}
+   after renaming: {"stage":"Enraged Blazing Emissary · Hell","from":"game","teams":[3,3,3],"seen":2}
+   another team for that boss: created false, changed true, stage Enraged Blazing Emissary · Hell · setups 1 · Ras, Cecilia, Rose
+   a team with an unsure hero: not taken
+   page after the storage event: ["Team from the game Enraged Blazing Emissary · Hell read from the game Seen on the team scr"]
+   mobile hscroll: false
+errors: []
 == tests/e2e/pve.e2e.js
  "health 12,000+"
 ]
@@ -648,7 +671,7 @@ servers tried for the opponent: ["find world_global","find world_eu","find world
 predicting the opponent's pick: ["Rival01 picked it in 80% of their last 10 arena games (+4)"]
 with their pick on the board: Rhianna and Luciella: A Symbol of Unity + Might / Speed (4 of 8 games) · starts at ~96% CR
 top players: Done: 9 players, 10 new games. · 9 games in the statistics, 45 heroes
-lookups made in total: 21
+lookups made in total: 20
 Guild War enemy card: official record Rival01 Korea · legend · last 10 arena games, 100% won, first pick in 40%Picks: Rhianna and Luciella 80%, Rinak 60%, Notos 50%, Perfumer Byblis 40%, Boss Arunka 30%, Frieren 20%Pre-bans: Zio 100%, Harsetti 100% · First picks: Notos 75%, Rhianna and Luciella 25% · Usually fastest: Rinak 40%, Rhianna and Luciella 30%Their win rate with: Rhianna and Luciella won 6 of 6 (100%), Rinak won 4 of 4 (100%), No
 errors: []
 == tests/e2e/rta-art.e2e.js

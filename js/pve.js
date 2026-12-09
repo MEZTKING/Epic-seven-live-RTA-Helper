@@ -15,6 +15,14 @@
  *   saveSetup(s, { id?, contentId, stage, name, heroes: [codes, 1-5],
  *                  targets: { code: { speed, chc, chd, eff, efr, hp, note } }, note }, now) -> id | null
  *                                             (targets keep only positive numbers; an old store with speed only still works)
+ *                                             Since #130 a setup may also have `teams` (team sizes, e.g. [3, 3, 3]: the
+ *                                             heroes in order, team by team; up to 4 teams, 16 heroes) and, when the game
+ *                                             watcher read it, `from: 'game'`, `key` (content | boss | difficulty) and
+ *                                             `seen: { n, first, last }` (source 'read from the game', not 'my notes')
+ *   fromGame(s, { content, boss, level, teams: [[codes]] }, now) -> { id, created, changed } | null   a team read on the
+ *                                             game's team screen: one setup per content + boss + difficulty, updated when
+ *                                             the team changes (a setup with runs logged is kept and a new one started);
+ *                                             the stage name you gave such a setup is kept for the next team
  *   removeSetup(s, id)
  *   logRun(s, setupId, 'clear' | 'fail', note, now) / removeRun(s, runId)
  *   record(s, setupId)                        -> { clears, fails, runs, rate (0..1 | null), last: { result, at } | null }
@@ -71,6 +79,38 @@
     if (note) out.note = note;
     return Object.keys(out).length ? out : null;
   }
+  // several teams in one setup (#130): team sizes that add up to the heroes; at most 4 teams of 1-5, 16 heroes
+  const MAX_TEAMED = 16;
+  function cleanTeams(t, n) {
+    if (!Array.isArray(t) || t.length < 2 || t.length > 4) return null;
+    const sizes = t.map((x) => Math.round(Number(x)) || 0);
+    if (sizes.some((x) => x < 1 || x > 5) || sizes.reduce((a, b) => a + b, 0) !== n) return null;
+    return sizes;
+  }
+  /** The fields a setup read from the game carries (#130). */
+  function extra(x, teams) {
+    const o = {};
+    if (teams) o.teams = teams;
+    if (x.from === 'game') {
+      o.from = 'game';
+      o.key = String(x.key || '').slice(0, 160);
+      const sn = x.seen && typeof x.seen === 'object' ? x.seen : {};
+      o.seen = { n: Math.max(1, Math.round(Number(sn.n)) || 1), first: String(sn.first || x.at || ''), last: String(sn.last || x.at || '') };
+    }
+    return o;
+  }
+  /** The heroes of a setup team by team: [[codes]] (one team when it has no `teams`). */
+  function teamsOf(setup) {
+    const h = (setup && setup.heroes) || [];
+    if (!setup || !Array.isArray(setup.teams)) return [h.slice()];
+    const out = [];
+    let i = 0;
+    for (const n of setup.teams) {
+      out.push(h.slice(i, i + n));
+      i += n;
+    }
+    return out;
+  }
   const uid = (p, now) => `${p}-${now.toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 
   const empty = () => ({ version: 1, contents: START.map(([name, stages]) => ({ id: slug(name), name, stages: stages.slice() })), setups: [], runs: [] });
@@ -87,13 +127,14 @@
     for (const x of Array.isArray(raw.setups) ? raw.setups : []) {
       if (!x || !x.id || sids.has(x.id) || !ids.has(x.contentId) || !Array.isArray(x.heroes) || !x.heroes.length) continue;
       sids.add(x.id);
-      const heroes = x.heroes.filter(Boolean).slice(0, 5);
+      const teams = cleanTeams(x.teams, x.heroes.filter(Boolean).length);
+      const heroes = x.heroes.filter(Boolean).slice(0, teams ? MAX_TEAMED : 5);
       const targets = {};
       for (const c of heroes) {
         const t = cleanTarget(x.targets && typeof x.targets === 'object' ? x.targets[c] : null);
         if (t) targets[c] = t;
       }
-      s.setups.push({ id: String(x.id), contentId: x.contentId, stage: clean(x.stage), name: clean(x.name), heroes, targets, note: clean(x.note, 400), at: x.at || '' });
+      s.setups.push({ id: String(x.id), contentId: x.contentId, stage: clean(x.stage), name: clean(x.name), heroes, targets, note: clean(x.note, 400), at: x.at || '', ...extra(x, teams) });
     }
     for (const r of Array.isArray(raw.runs) ? raw.runs : []) if (r && r.id && sids.has(r.setupId) && (r.result === 'clear' || r.result === 'fail')) s.runs.push({ id: String(r.id), setupId: r.setupId, result: r.result, note: clean(r.note, 200), at: r.at || '' });
     return s;
@@ -137,7 +178,10 @@
   }
 
   function saveSetup(s, d, now = Date.now()) {
-    const heroes = [...new Set((d.heroes || []).filter(Boolean))].slice(0, 5);
+    const all = [...new Set((d.heroes || []).filter(Boolean))];
+    const old = d.id ? s.setups.find((x) => x.id === d.id) : null;
+    const teams = cleanTeams(d.teams, all.length);
+    const heroes = all.slice(0, teams ? MAX_TEAMED : 5);
     if (!heroes.length || !s.contents.some((c) => c.id === d.contentId)) return null;
     const targets = {};
     for (const c of heroes) {
@@ -147,10 +191,54 @@
     const stage = clean(d.stage);
     if (stage) addStage(s, d.contentId, stage);
     const rec = { id: d.id || uid('su', now), contentId: d.contentId, stage, name: clean(d.name) || 'Setup', heroes, targets, note: clean(d.note, 400), at: new Date(now).toISOString() };
+    // edited on the page: a setup read from the game stays one (its key and how often it was seen)
+    Object.assign(rec, extra({ ...(old && old.from === 'game' ? { from: 'game', key: old.key, seen: old.seen } : {}), ...(d.from === 'game' ? { from: 'game', key: d.key, seen: d.seen } : {}) }, teams));
     const i = s.setups.findIndex((x) => x.id === rec.id);
     if (i >= 0) s.setups[i] = rec;
     else s.setups.push(rec);
     return rec.id;
+  }
+  function fromGame(s, d, now = Date.now()) {
+    const content = clean(d && d.content);
+    const groups = ((d && d.teams) || []).map((t) => (t || []).filter(Boolean)).filter((t) => t.length);
+    const flat = groups.flat();
+    if (!content || !flat.length || new Set(flat).size !== flat.length || flat.length > MAX_TEAMED) return null;
+    let c = s.contents.find((x) => x.name.toLowerCase() === content.toLowerCase());
+    if (!c) {
+      const id = addContent(s, content);
+      c = s.contents.find((x) => x.id === id);
+    }
+    const boss = clean(d.boss);
+    const level = clean(d.level, 30);
+    const key = [c.id, boss.toLowerCase(), level.toLowerCase()].join('|');
+    const at = new Date(now).toISOString();
+    const same = s.setups.filter((x) => x.from === 'game' && x.key === key);
+    const cur = same.find((x) => x.contentId === c.id) || null;
+    const stage = (same[same.length - 1] || {}).stage || [boss, level].filter(Boolean).join(' · ');
+    const sig = (u) => teamsOf(u).map((t) => t.join(',')).join('/');
+    const next = { heroes: flat, teams: groups.length > 1 ? groups.map((t) => t.length) : null };
+    const unchanged = cur && sig(cur) === sig(next);
+    if (unchanged) {
+      cur.seen = { ...cur.seen, n: (cur.seen.n || 1) + 1, last: at };
+      return { id: cur.id, created: false, changed: false };
+    }
+    const runs = cur ? s.runs.some((r) => r.setupId === cur.id) : false;
+    if (cur && !runs) {
+      // the team changed and nothing was logged for the old one: the setup follows the team
+      cur.heroes = flat;
+      if (next.teams) cur.teams = next.teams;
+      else delete cur.teams;
+      for (const k of Object.keys(cur.targets)) if (!flat.includes(k)) delete cur.targets[k];
+      cur.seen = { n: 1, first: at, last: at };
+      cur.at = at;
+      return { id: cur.id, created: false, changed: true };
+    }
+    // a new team (or the old one has runs: it stays as it was, under its own key)
+    if (cur) cur.key = `${key}|${cur.id}`;
+    if (stage) addStage(s, c.id, stage);
+    const rec = { id: uid('su', now), contentId: c.id, stage, name: 'Team from the game', heroes: flat, targets: {}, note: '', at, ...(next.teams ? { teams: next.teams } : {}), from: 'game', key, seen: { n: 1, first: at, last: at } };
+    s.setups.push(rec);
+    return { id: rec.id, created: true, changed: !!cur };
   }
   function removeSetup(s, id) {
     if (!s.setups.some((x) => x.id === id)) return false;
@@ -271,7 +359,7 @@
   }
   const summary = (s) => ({ contents: s.contents.length, setups: s.setups.length, runs: s.runs.length, clears: s.runs.filter((r) => r.result === 'clear').length });
 
-  const api = { KEY: 'e7-pve', STATS, empty, normalize, addContent, renameContent, removeContent, addStage, removeStage, saveSetup, removeSetup, logRun, removeRun, record, ready, mine, myHeroes, gearMin, gearLink, readGearLink, list, summary };
+  const api = { KEY: 'e7-pve', STATS, empty, normalize, addContent, renameContent, removeContent, addStage, removeStage, saveSetup, fromGame, teamsOf, MAX_TEAMED, removeSetup, logRun, removeRun, record, ready, mine, myHeroes, gearMin, gearLink, readGearLink, list, summary };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.E7PvE = api;
 })(typeof self !== 'undefined' ? self : this);

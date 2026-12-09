@@ -840,3 +840,9 @@ details.more-tools > .card, details.more-tools > .cards { margin-top: 10px; }
 .pip-plan .hint { white-space: pre-wrap; }
 .gw-lookup { align-items: center; margin: 6px 0; }
 .gw-record .link[data-record-more] { margin-left: 4px; }
+
+/* pve: teams read from the game (#130) */
+.src.game { color: #6cb6ff; }
+.pve-heroes .pve-teamhead { font-weight: 600; margin-top: 6px; color: var(--muted, #9a9db0); }
+.pve-heroes .pve-teamhead:first-child { margin-top: 0; }
+.pve-tm { width: auto; margin-right: 4px; }

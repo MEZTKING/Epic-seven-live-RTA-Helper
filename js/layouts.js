@@ -202,6 +202,32 @@
         gwEnemyGuild: A(g(32, 505, 181, 24), 'l'),
         // Guild War overview, top left: "War Ends  in 17h" (owner's 2000×1070 overview of a running war, DEVLOG #55)
         gwWarEnds: A(g(30, 84, 170, 40), 'l'),
+        // PvE team screen with three teams (Advent; owner's 2000×1070 screenshot, DEVLOG #130): the screen's title top
+        // left, the white "Team 1/2/3" labels, four places per team (0 left, 1 top, 2 right, 3 bottom; gold ring 132 px)
+        // and the cost on the Start button. Pinned left by eye (one window shape seen so far): 'c' is tried as well.
+        pveTitle: A(lft(92, 18, 215, 66), 'l'),
+        ...(() => {
+          const o = {};
+          const base = [[170, 481], [300, 406], [413, 473], [307, 592]];
+          for (let t = 0; t < 3; t++) {
+            o['pvePill' + t] = A(lft(78 + 489 * t, 336, 110, 42), 'l', ['c']);
+            base.forEach(([cx, cy], i) => (o[`pveHero${t}${i}`] = A(lft(cx + 490 * t - 66, cy - 66, 132, 132), 'l', ['c'])));
+          }
+          return o;
+        })(),
+        pveCost: A(lft(1226, 953, 140, 58), 'l', ['c']),
+        // PvE difficulty screen (Advent): the boss name and "Choose a difficulty level." over three rows (name, cost);
+        // the right panel is pinned right by eye ('c' tried as well)
+        pveBoss: A(rgt(1212, 116, 440, 70), 'r', ['c']),
+        pveChoose: A(rgt(1216, 180, 424, 42), 'r', ['c']),
+        ...(() => {
+          const o = {};
+          for (let k = 0; k < 3; k++) {
+            o['pveLevel' + k] = A(rgt(1238, 303 + 198 * k, 270, 70), 'r', ['c']);
+            o['pveLevelCost' + k] = A(rgt(1880, 410 + 198 * k, 70, 50), 'r', ['c']);
+          }
+          return o;
+        })(),
       },
     },
   ];

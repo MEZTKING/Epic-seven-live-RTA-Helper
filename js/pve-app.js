@@ -16,6 +16,7 @@
   const $ = (q) => document.querySelector(q);
   const esc = (s) => String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const nameOf = (c) => NAME.get(c) || c;
+  const when = (iso) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? '?' : d.toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); };
   const codeOf = (text) => {
     const q = R.normName(text);
     if (!q) return null;
@@ -92,8 +93,9 @@
                   : '';
             const rec = r.runs ? `<b>${r.clears}</b> cleared · ${r.fails} failed <span class="hint">(${Math.round(r.rate * 100)}%)</span> <span class="src learned">learned</span>` : '<span class="hint">No runs logged yet</span>';
             return `<div class="card wide pve-setup" data-setup="${esc(u.id)}">
-              <h3>${esc(u.name)} ${u.stage ? `<span class="hint">${esc(u.stage)}</span>` : ''} <span class="src notes">my notes</span></h3>
-              <ul class="plain-list pve-heroes">${u.heroes.map((x) => `<li>${hero(x)} ${tgt(x)} ${gearA(x)}</li>`).join('')}</ul>
+              <h3>${esc(u.name)} ${u.stage ? `<span class="hint">${esc(u.stage)}</span>` : ''} ${u.from === 'game' ? '<span class="src game" title="Read by the game watcher on the game\'s team screen (DEVLOG #130)">read from the game</span>' : '<span class="src notes">my notes</span>'}</h3>
+              ${u.from === 'game' ? `<p class="hint pve-seen">Seen on the team screen ${u.seen.n} time${u.seen.n === 1 ? '' : 's'}, last ${esc(when(u.seen.last))}. Rename the stage with Edit: the next team for this boss and difficulty keeps your name.</p>` : ''}
+              <ul class="plain-list pve-heroes">${P.teamsOf(u).map((tm, k, all) => `${all.length > 1 ? `<li class="pve-teamhead">Team ${k + 1}</li>` : ''}${tm.map((x) => `<li>${hero(x)} ${tgt(x)} ${gearA(x)}</li>`).join('')}`).join('')}</ul>
               ${u.note ? `<p class="hint">${esc(u.note)}</p>` : ''}
               <div>${state}</div>
               <div class="btn-row"><span>${rec}</span><span class="spacer"></span><a class="btn" data-gear-team href="${esc(P.gearLink(u, u.heroes[0]))}" title="Opens Auto-gear on the Gear page for ${esc(nameOf(u.heroes[0]))} with this setup's targets as minimums; from there you step through the other heroes">Gear this team</a><button class="btn" data-run="clear">Cleared</button><button class="btn" data-run="fail">Failed</button><button class="btn" data-undo${r.runs ? '' : ' disabled'} title="Take back the last run logged for this setup">Undo last</button><button class="btn" data-edit>Edit</button><button class="btn danger" data-del>Delete</button></div>
@@ -111,12 +113,19 @@
     $('#pve-stage').value = u ? u.stage : stage;
     $('#pve-name').value = u ? u.name : '';
     $('#pve-note').value = u ? u.note : '';
-    $('#pve-team').innerHTML = [0, 1, 2, 3, 4]
+    // a setup with several teams (#130): one row per hero with its team, plus one free row per team
+    const teamOf = [];
+    if (u && u.teams) P.teamsOf(u).forEach((tm, k) => tm.forEach(() => teamOf.push(k)));
+    const nTeams = u && u.teams ? u.teams.length : 0;
+    const rowsN = nTeams ? Math.min(P.MAX_TEAMED, u.heroes.length + nTeams) : 5;
+    if (nTeams) for (let i = teamOf.length; i < rowsN; i++) teamOf.push((i - u.heroes.length) % nTeams);
+    $('#pve-team').innerHTML = Array.from({ length: rowsN }, (_, i) => i)
       .map((i) => {
         const code = u && u.heroes[i];
         const t = (code && u.targets[code]) || {};
         const more = MORE.some((st) => t[st.key]);
-        return `<tr><td><input class="pve-h" list="pve-heroes" placeholder="${i < 4 ? `Hero ${i + 1}` : 'Hero 5 (when the content has five)'}" autocomplete="off" value="${esc(code ? nameOf(code) : '')}" /></td><td><input class="pve-s" type="number" min="0" placeholder="–" value="${t.speed || ''}" /></td><td><input class="pve-n" placeholder="" autocomplete="off" value="${esc(t.note || '')}" />
+        const tsel = nTeams ? `<select class="pve-tm" title="Which team">${Array.from({ length: nTeams }, (_, k) => `<option value="${k}"${teamOf[i] === k ? ' selected' : ''}>Team ${k + 1}</option>`).join('')}</select> ` : '';
+        return `<tr><td>${tsel}<input class="pve-h" list="pve-heroes" placeholder="${nTeams || i < 4 ? `Hero ${i + 1}` : 'Hero 5 (when the content has five)'}" autocomplete="off" value="${esc(code ? nameOf(code) : '')}" /></td><td><input class="pve-s" type="number" min="0" placeholder="–" value="${t.speed || ''}" /></td><td><input class="pve-n" placeholder="" autocomplete="off" value="${esc(t.note || '')}" />
           <details class="pve-more"${more ? ' open' : ''}><summary>More targets${more ? '' : ' (crit, effectiveness, resistance, health)'}</summary><div class="pve-more-in">${MORE.map((st) => `<label>${esc(st.name[0].toUpperCase() + st.name.slice(1))}${st.unit ? ` (${st.unit})` : ''} at least <input class="pve-x" data-stat="${st.key}" type="number" min="0" placeholder="–" value="${t[st.key] || ''}" /></label>`).join('')}</div></details></td></tr>`;
       })
       .join('');
@@ -171,7 +180,8 @@
   });
   $('#pve-save').addEventListener('click', () => {
     const rows = [...document.querySelectorAll('#pve-team tr')];
-    const heroes = [];
+    let heroes = [];
+    const team = new Map();
     const targets = {};
     const bad = [];
     for (const tr of rows) {
@@ -183,12 +193,21 @@
         continue;
       }
       heroes.push(code);
+      const tm = tr.querySelector('.pve-tm');
+      if (tm) team.set(code, Number(tm.value) || 0);
       targets[code] = { speed: tr.querySelector('.pve-s').value, note: tr.querySelector('.pve-n').value };
       for (const x of tr.querySelectorAll('.pve-x')) targets[code][x.dataset.stat] = x.value;
     }
     if (bad.length) return void ($('#pve-msg').textContent = `Not a hero name: ${bad.join(', ')}`);
     if (!heroes.length) return void ($('#pve-msg').textContent = 'Name at least one hero.');
-    const id = P.saveSetup(store, { id: editing || undefined, contentId: cur, stage: $('#pve-stage').value, name: $('#pve-name').value, heroes, targets, note: $('#pve-note').value });
+    let teams;
+    if (team.size) {
+      // heroes team by team (in the order of the rows), teams that are left empty drop out
+      heroes = [...heroes].sort((a, b) => team.get(a) - team.get(b));
+      const sizes = [...new Set([...team.values()])].sort((a, b) => a - b).map((k) => [...team.values()].filter((v) => v === k).length);
+      if (sizes.length > 1) teams = sizes;
+    }
+    const id = P.saveSetup(store, { id: editing || undefined, contentId: cur, stage: $('#pve-stage').value, name: $('#pve-name').value, heroes, teams, targets, note: $('#pve-note').value });
     if (!id) return;
     $('#pve-msg').textContent = 'Saved.';
     editing = null;

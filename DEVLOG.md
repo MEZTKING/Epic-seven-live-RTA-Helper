@@ -7,7 +7,76 @@ bugs found and fixed, how it was tested, and what is still open. Newest entries 
 
 ---
 
-## 2026-12-09 · #129 · Top players: what they pick at a draft position; element / class filters · this commit (previous: `664ece7`)
+## 2026-12-09 · #130 · PvE: the Advent team screen is read and the team saved by itself · this commit (previous: `c67437d`)
+
+**Asked for:** the owner sent two screenshots, the Advent team screen (three teams) and the difficulty screen of
+"Enraged Blazing Emissary" (Hard / Hell / Epic Hell): "this is my final working advent team for epic hell … it should
+take it automatically".
+
+**Research**
+- The team screen's hero icons are the same round icons as on the Guild War enemy screen (gold ring, class symbol top
+  left, level "60" top right, stars, four places per team of which three are used). The Guild War face reader
+  (`E7GWFaces.readIcon`, the game's own icons) read all nine on the owner's 2000×1070 screenshot for sure (0.93-0.99):
+  Afternoon Soak Flan, Setsuka, Tenebria · Haru, Diene, Ken · Sigret, Furious, Karin; the empty fourth places 0.35-0.55.
+- The text reader reads the screen title ("Advent (2": the "?" button follows), the Start button ("40/76": the stage's
+  cost first), the boss name on the difficulty screen ("Dazzled Magnar"), the difficulties ("Hard v": the tick reads as
+  "v") and their costs (25 / 40 / 50) cleanly. The event's title art ("Enraged Blazing Emissary") does not read
+  reliably with any filter tried ("Enraced", "(Blazirio.", "Emissary"), so the boss name stands for the stage.
+- The difficulty is not shown on the team screen, but the Start button's cost is: matched to the costs on the
+  difficulty screen. **On the screenshot the Start button shows 40, Hell's cost (Epic Hell is 50)**, so this team is
+  saved as "Dazzled Magnar · Hell". Either the picture was taken on Hell, or the button shows something else on Epic
+  Hell: open question for the owner.
+- The three white "Team 1 / 2 / 3" labels tell the screen apart cheaply (78% white, no colour, dark above; the
+  difficulty screen: 0-13% white).
+
+**Changed**
+- `js/layouts.js`: `pveTitle`, `pvePill0-2`, `pveHero{team}{place}` (3 × 4, ring 132 px at 1070 high), `pveCost`
+  (pinned left by eye, 'c' tried too); `pveBoss`, `pveChoose`, `pveLevel0-2`, `pveLevelCost0-2` (right panel, pinned
+  right by eye, 'c' tried too). Measured on the owner's 2000×1070 screenshots.
+- New pure module `js/pvescreen.js` (`E7PvEScreen`): `contentName`, `levelName`, `number`, `levels`, `levelFor`,
+  `bossName`, `teams` (sure heroes taken; a place under 0.6 is empty; an unsure hero above it stops the team from being
+  taken), `stageInfo` (boss and difficulty from the last difficulty screen of the same content within 12 h).
+- New readers `js/vision/readers/pve-team.js`: `pve-team` → `pve:team { content, cost, places }` once the screen stands
+  still (again when the team changes); `pve-stage` → `pve:stage { content, boss, levels }` (one text read per screen that
+  stands still, at most every 4 s; the words "Choose a difficulty level." decide). Neither runs during an RTA draft.
+- New `js/pve-log.js` next to the watcher (vision.html, live.html; both now also load `js/pve.js`, `js/pvescreen.js`):
+  keeps the last difficulty screen in `localStorage['e7-pve-screen']`, and puts a team into `e7-pve` only when every
+  hero on the screen was recognised for sure; publishes `pve:saved`.
+- `js/pve.js`: setups may have `teams` (team sizes, up to 4 teams / 16 heroes) and, when read from the game,
+  `from: 'game'`, `key` (content | boss | difficulty), `seen { n, first, last }`. `fromGame` (one setup per content + boss
+  + difficulty: the same team again is counted; another team replaces it unless runs were logged for it, then a new one
+  is started; a stage name you gave is kept; an unknown content from the title is added), `teamsOf`. Editing such a
+  setup keeps it "read from the game".
+- `js/pve-app.js`: the card shows Team 1 / 2 / 3, the label **read from the game** (new colour `.src.game`) and "Seen on
+  the team screen N times, last …"; the edit form has a team choice per hero for a setup with teams.
+- Fixtures: `tests/fixtures/screens/pve-advent-team-wide.jpg`, `pve-advent-stage-wide.jpg` (the owner's screenshots;
+  no player names on them).
+
+**Bugs found and fixed (before shipping)**
+- The form crashed for a new setup (no setup to take the teams from) → guarded.
+- `fromGame` called `addContent` once per existing content while looking for the new one → called once.
+
+**Tested**
+- `npm test`: 294 pass (new `tests/pvescreen.test.js` 4 tests, `tests/pve.test.js` +1).
+- New `tests/e2e/pve-read.e2e.js` on the two real screenshots: difficulty screen read (Advent · Dazzled Magnar · Hard 25,
+  Hell 40, Epic Hell 50); team screen read (the nine heroes above, cost 40) and saved as "Dazzled Magnar · Hell" with
+  teams [3, 3, 3]; seen again → same setup, seen 2; arena set-up, Guild War enemy and gear screens → no PvE event; the
+  PvE page shows the teams; the edit form keeps them; a renamed stage stays for the next team of that boss; a team with
+  an unsure hero is not taken; no sideways scroll on a phone width; `errors: []`.
+- Full check (`tests/check-all.sh`): 294 unit, 61 browser, desktop build + 7 checks clean. One other line changed in
+  `tests/e2e/expected.log`: records "lookups made in total" 21 → 20; the previous commit (`c67437d`) gives 20 too today, so
+  it depends on the date, not on this change.
+- **Not tested:** Windows and the live game (the screens were read from still pictures); other window shapes (only
+  2000×1070 measured; 16:9 and other anchors are guesses with a wide search); other contents with a different team
+  screen (Hunt, Abyss, … : not read yet); whether the Start cost differs on Epic Hell.
+
+**Open / unverified**
+- Epic Hell vs Hell (see Research). A run is not logged by itself yet: that needs a picture of the Advent result screen.
+- Only screens with three teams are read; a one-team screen (Hunt etc.) needs its own screenshot.
+
+---
+
+## 2026-12-09 · #129 · Top players: what they pick at a draft position; element / class filters · `c67437d` (previous: `664ece7`)
 
 *Built in parallel by helper sessions in separate worktrees (#125-#129, the owner asked "go ahead with all, run subagents"), merged here; the conflicts were only in css/styles.css (each kept its own block). Each entry's "Tested" is what the helper ran on its own branch; the combined check is in #129.*
 
@@ -82,7 +151,7 @@ optionally "after they opened with X"), and element / class filters for the hero
 
 ---
 
-## 2026-12-09 · #128 · PvE: more stat targets per hero, "Gear this team" opens Auto-gear · this commit (previous: `664ece7`)
+## 2026-12-09 · #128 · PvE: more stat targets per hero, "Gear this team" opens Auto-gear · `c67437d` (previous: `664ece7`)
 
 **Asked for:** in a PvE setup, minimums per hero for crit chance, crit damage, effectiveness, effect resistance and
 health as well as speed, checked against my heroes' stats; and a "Gear this team" button that opens Auto-gear on the
@@ -130,7 +199,7 @@ target" on the Gear page also offer to copy back into the PvE setup? (Not done: 
 
 ---
 
-## 2026-12-09 · #127 · RTA: ban forecast (which of my heroes they ban), the opponent's numbers per hero · this commit (previous: `664ece7`)
+## 2026-12-09 · #127 · RTA: ban forecast (which of my heroes they ban), the opponent's numbers per hero · `c67437d` (previous: `664ece7`)
 
 **Asked for:** (1) before / during the final ban, the chance the opponent bans each of my five picks, from three
 separate, labelled sources (top-player model, this opponent's official record, my own matches), and what it means for me
@@ -195,7 +264,7 @@ with: …").
 
 ---
 
-## 2026-12-09 · #126 · Guild War: the war plan on the game; look up all enemies on the record site in one go · this commit (previous: `664ece7`)
+## 2026-12-09 · #126 · Guild War: the war plan on the game; look up all enemies on the record site in one go · `c67437d` (previous: `664ece7`)
 
 **Asked for:** (1) the war plan's "my next attacks" (DEVLOG #114) on the in-game overlay while a Guild War screen is on
 the game, hidden elsewhere, small and click-through, sources named; the pop-out may show it too. (2) One button on the
@@ -277,7 +346,7 @@ progress, a Stop, and a short line on every enemy card afterwards.
 
 ---
 
-## 2026-12-09 · #125 · Home: daily automatic backup in the desktop app; "This week" line · this commit (previous: `664ece7`)
+## 2026-12-09 · #125 · Home: daily automatic backup in the desktop app; "This week" line · `c67437d` (previous: `664ece7`)
 
 **Asked for:** (1) the desktop app saves a backup by itself once a day to a folder on the PC and keeps the newest 10;
 the home page shows it (last one, how many, open the folder, on/off). (2) One compact line near the top of the home page:

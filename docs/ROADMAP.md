@@ -86,7 +86,9 @@ Can be done without the owner:
 **Done (#124):** `pve.html`: the owner's own setups per content and stage (`my notes`), runs logged per setup
 (`learned`), "can I field it" from owned heroes and speeds. **Done (#128):** targets for crit chance, crit damage,
 effectiveness, effect resistance and health next to speed, checked against my gear; "Gear this team" opens Auto-gear on
-the Gear page for each hero. **Still open:** everything else below (guild sharing, the content screens and the overlay, imported guide datasets).
+the Gear page for each hero. **Done (#130):** the Advent team screen (three teams) and its difficulty screen are read
+by the game watcher and the team saved by itself ("read from the game"). **Still open:** one-team screens (Hunt, …),
+the result screen (log a run by itself), guild sharing, the overlay, imported guide datasets.
 
 A module for everything outside PvP: which heroes and which gear setups to use, per content and per stage/boss.
 
