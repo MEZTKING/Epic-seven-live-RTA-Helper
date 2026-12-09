@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Orbis Lens · PvE</title>
+  <meta name="description" content="Epic Seven PvE and events: your own team setups per content and stage, the runs you log for them, and whether you can field them." />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <meta name="theme-color" content="#12131a" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="appbar">
+      <a class="brand" href="index.html" title="Orbis Lens home">Orbis Lens</a>
+      <nav class="modules" aria-label="Modules"><a class="mod" href="rta.html">RTA</a><a class="mod" href="arena.html">Arena</a><a class="mod" href="gear.html">Gear</a><a class="mod" href="guild.html">Guild War</a><a class="mod active" href="pve.html" aria-current="page">PvE</a><a class="mod" href="live.html">Live</a></nav>
+    </div>
+  </header>
+
+  <main>
+    <p class="hint">Your own notebook for everything outside PvP: per content and stage, the teams you use, the speed each hero needs and a note. Log a run as cleared or failed and the page shows which setup works best. Kept on this PC. No guide data is shipped: what clears depends on your gear.</p>
+    <div class="card wide">
+      <div class="pve-contents" id="pve-contents"></div>
+      <div class="btn-row">
+        <input id="pve-new-content" placeholder="Add content (e.g. an event's name)" autocomplete="off" />
+        <button id="pve-add-content" class="btn">Add</button>
+        <span class="spacer"></span>
+        <button id="pve-rename" class="btn">Rename</button>
+        <button id="pve-remove" class="btn danger">Remove</button>
+      </div>
+      <div class="btn-row" id="pve-stages"></div>
+    </div>
+    <div id="pve-summary" class="hint"></div>
+    <div id="pve-setups"></div>
+    <div class="card wide" id="pve-form-card">
+      <h3 id="pve-form-title">New setup <span class="src notes">my notes</span></h3>
+      <div class="pve-form">
+        <label>Stage or boss <input id="pve-stage" list="pve-stage-list" placeholder="e.g. Wyvern 13" autocomplete="off" /></label>
+        <label>Name of the setup <input id="pve-name" placeholder="e.g. One shot" autocomplete="off" /></label>
+      </div>
+      <datalist id="pve-stage-list"></datalist>
+      <datalist id="pve-heroes"></datalist>
+      <table class="mini pve-team"><thead><tr><th>Hero</th><th>Speed at least</th><th>What it needs (sets, artifact, role)</th></tr></thead><tbody id="pve-team"></tbody></table>
+      <label>Note <input id="pve-note" class="full" placeholder="Skill order, what to watch for, auto or manual" autocomplete="off" /></label>
+      <div class="btn-row"><button id="pve-save" class="btn primary">Save setup</button><button id="pve-cancel" class="btn hidden">Cancel</button><span id="pve-msg" class="hint"></span></div>
+    </div>
+  </main>
+  <footer class="foot">Orbis Lens is a fan-made tool. Not affiliated with Smilegate or Epic Seven.</footer>
+
+  <script src="js/diag.js"></script>
+  <script src="js/ask.js"></script>
+  <script src="js/sources/official-heroes.js"></script>
+  <script src="js/sources/fribbels-data.js"></script>
+  <script src="js/roster.js"></script>
+  <script src="js/sources/all-heroes.js"></script>
+  <script src="js/gear.js"></script>
+  <script src="js/pve.js"></script>
+  <script src="js/pve-app.js"></script>
+</body>
+</html>

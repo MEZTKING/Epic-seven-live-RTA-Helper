@@ -79,7 +79,11 @@ Can be done without the owner:
 4. Move the old RTA reader (`js/auto.js`) into `js/vision/readers/` (architecture plan, step 1b part 2).
 5. Guild War: look up all enemies of a war on the record site in one go; count attacks left from the game.
 
-## New module: PvE & events (planned)
+## New module: PvE & events (first part done, DEVLOG #124)
+
+**Done (#124):** `pve.html`: the owner's own setups per content and stage (`my notes`), runs logged per setup
+(`learned`), "can I field it" from owned heroes and speeds. **Still open:** everything else below (guild sharing, other
+stat targets than speed, the content screens and the overlay, imported guide datasets).
 
 A module for everything outside PvP: which heroes and which gear setups to use, per content and per stage/boss.
 

@@ -1,0 +1,230 @@
+/*
+ * The PvE page (DEVLOG #124): your own setups per content and stage (js/pve.js; localStorage['e7-pve']).
+ * Owned heroes and speeds are only READ from the RTA Helper's store on this PC (gear.txt import, owned ticks, speeds
+ * you typed): source labels 'Fribbels' / 'my speeds'. Nothing of it is copied into the PvE store.
+ */
+(function () {
+  'use strict';
+  const P = window.E7PvE;
+  const R = window.RTARoster;
+  const G = window.RTAGear;
+  const S = window.RTASources || {};
+  const HEROES = S.allHeroes || (S.officialSnapshot && S.officialSnapshot.heroes) || [];
+  const NAME = new Map(HEROES.map((h) => [h.code, h.name]));
+  const $ = (q) => document.querySelector(q);
+  const esc = (s) => String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const nameOf = (c) => NAME.get(c) || c;
+  const codeOf = (text) => {
+    const q = R.normName(text);
+    if (!q) return null;
+    const h = HEROES.find((x) => R.normName(x.name) === q) || HEROES.find((x) => R.normName(x.name).startsWith(q)) || HEROES.find((x) => R.normName(x.name).includes(q));
+    return h ? h.code : null;
+  };
+  const hero = (c) => `<span class="hchip"><img class="pt sm" loading="lazy" alt="" src="${esc(R.PORTRAIT_URL(c))}" onerror="this.classList.add('broken')" />${esc(nameOf(c))}</span>`;
+
+  let store = load();
+  let cur = store.contents[0] ? store.contents[0].id : null;
+  let stage = '';
+  let editing = null;
+  function load() {
+    try {
+      return P.normalize(JSON.parse(localStorage.getItem(P.KEY) || 'null'));
+    } catch (_) {
+      return P.empty();
+    }
+  }
+  function save() {
+    try {
+      localStorage.setItem(P.KEY, JSON.stringify(store));
+    } catch (e) {
+      alert('Could not save (storage full?): ' + e.message);
+    }
+  }
+  /** What I own and how fast my heroes are, read from the RTA Helper's store (never written). */
+  function roster() {
+    let s = null;
+    try {
+      s = JSON.parse(localStorage.getItem('rta-helper-v2') || 'null');
+    } catch (_) { /* none */ }
+    const owned = new Set([...(((s && s.fribbels && s.fribbels.heroes) || []).map((h) => h.code)), ...((s && s.manualOwned) || [])]);
+    const speeds = new Map();
+    const fdata = (s && s.fribbelsData) || S.fribbelsSnapshot || {};
+    if (s && s.fribbels && s.fribbels.builds && G) {
+      for (const [code, b] of Object.entries(s.fribbels.builds)) {
+        const r = G.computeBuild(code, b, fdata.stats);
+        if (r.speed) speeds.set(code, r.speed);
+      }
+    }
+    for (const [code, v] of Object.entries((s && s.mySpeeds) || {})) if (Number(v) > 0) speeds.set(code, Number(v));
+    return { owned: owned.size ? owned : null, speeds };
+  }
+
+  function render() {
+    const c = store.contents.find((x) => x.id === cur) || store.contents[0] || null;
+    cur = c ? c.id : null;
+    $('#pve-contents').innerHTML = store.contents.map((x) => `<button class="tab${x.id === cur ? ' active' : ''}" data-content="${esc(x.id)}">${esc(x.name)} <span class="hint">${store.setups.filter((u) => u.contentId === x.id).length || ''}</span></button>`).join('') || '<span class="hint">No content yet: add one below.</span>';
+    const stages = c ? [...new Set([...c.stages, ...store.setups.filter((u) => u.contentId === c.id).map((u) => u.stage).filter(Boolean)])] : [];
+    if (stage && !stages.includes(stage)) stage = '';
+    $('#pve-stages').innerHTML = c && stages.length ? `<span class="hint">Stage:</span><button class="btn${stage ? '' : ' primary'}" data-stage="">All</button>${stages.map((x) => `<button class="btn${x === stage ? ' primary' : ''}" data-stage="${esc(x)}">${esc(x)}</button>`).join('')}` : '';
+    $('#pve-stage-list').innerHTML = stages.map((x) => `<option value="${esc(x)}"></option>`).join('');
+    const sm = P.summary(store);
+    const ctx = roster();
+    $('#pve-summary').textContent = `${sm.setups} setup${sm.setups === 1 ? '' : 's'} · ${sm.runs} runs logged (${sm.clears} cleared)${ctx.owned ? '' : ' · import gear.txt (Gear page) to see whether you own the heroes and how fast they are'}`;
+    const rows = c ? P.list(store, c.id, stage, ctx) : [];
+    $('#pve-setups').innerHTML = rows.length
+      ? rows
+          .map(({ setup: u, record: r, ready: rd }) => {
+            const tgt = (code) => {
+              const t = u.targets[code];
+              if (!t) return '';
+              const have = ctx.speeds.get(code);
+              const short = t.speed && have && have < t.speed;
+              return `<span class="meta">${t.speed ? `speed ${t.speed}+${have ? ` <span class="rv ${short ? 'bad' : 'ok'}">yours ${have}</span>` : ''}` : ''}${t.note ? `${t.speed ? ' · ' : ''}${esc(t.note)}` : ''}</span>`;
+            };
+            const state = rd.missing.length
+              ? `<span class="rv bad">You do not own: ${rd.missing.map((x) => esc(nameOf(x))).join(', ')}</span>`
+              : rd.short.length
+                ? `<span class="rv bad">Too slow: ${rd.short.map((x) => `${esc(nameOf(x.code))} ${x.have} of ${x.need}`).join(', ')}</span>`
+                : ctx.owned
+                  ? `<span class="rv ok">You can field it</span>${rd.unknown.length ? ` <span class="hint">(speed not known: ${rd.unknown.map((x) => esc(nameOf(x))).join(', ')})</span>` : ''}`
+                  : '';
+            const rec = r.runs ? `<b>${r.clears}</b> cleared · ${r.fails} failed <span class="hint">(${Math.round(r.rate * 100)}%)</span> <span class="src learned">learned</span>` : '<span class="hint">No runs logged yet</span>';
+            return `<div class="card wide pve-setup" data-setup="${esc(u.id)}">
+              <h3>${esc(u.name)} ${u.stage ? `<span class="hint">${esc(u.stage)}</span>` : ''} <span class="src notes">my notes</span></h3>
+              <ul class="plain-list pve-heroes">${u.heroes.map((x) => `<li>${hero(x)} ${tgt(x)}</li>`).join('')}</ul>
+              ${u.note ? `<p class="hint">${esc(u.note)}</p>` : ''}
+              <div>${state}</div>
+              <div class="btn-row"><span>${rec}</span><span class="spacer"></span><button class="btn" data-run="clear">Cleared</button><button class="btn" data-run="fail">Failed</button><button class="btn" data-undo${r.runs ? '' : ' disabled'} title="Take back the last run logged for this setup">Undo last</button><button class="btn" data-edit>Edit</button><button class="btn danger" data-del>Delete</button></div>
+            </div>`;
+          })
+          .join('')
+      : c
+        ? `<p class="hint">No setup for ${esc(c.name)}${stage ? ` · ${esc(stage)}` : ''} yet. Write one below.</p>`
+        : '';
+    $('#pve-form-card').classList.toggle('hidden', !c);
+    $('#pve-form-title').innerHTML = `${editing ? 'Edit setup' : `New setup for ${esc(c ? c.name : '')}`} <span class="src notes">my notes</span>`;
+    $('#pve-cancel').classList.toggle('hidden', !editing);
+  }
+  function fillForm(u) {
+    $('#pve-stage').value = u ? u.stage : stage;
+    $('#pve-name').value = u ? u.name : '';
+    $('#pve-note').value = u ? u.note : '';
+    $('#pve-team').innerHTML = [0, 1, 2, 3, 4]
+      .map((i) => {
+        const code = u && u.heroes[i];
+        const t = (code && u.targets[code]) || {};
+        return `<tr><td><input class="pve-h" list="pve-heroes" placeholder="${i < 4 ? `Hero ${i + 1}` : 'Hero 5 (when the content has five)'}" autocomplete="off" value="${esc(code ? nameOf(code) : '')}" /></td><td><input class="pve-s" type="number" min="0" placeholder="–" value="${t.speed || ''}" /></td><td><input class="pve-n" placeholder="" autocomplete="off" value="${esc(t.note || '')}" /></td></tr>`;
+      })
+      .join('');
+  }
+
+  $('#pve-heroes').innerHTML = HEROES.map((h) => `<option value="${esc(h.name)}"></option>`).join('');
+  $('#pve-contents').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-content]');
+    if (!b) return;
+    cur = b.dataset.content;
+    stage = '';
+    editing = null;
+    fillForm(null);
+    render();
+  });
+  $('#pve-stages').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-stage]');
+    if (!b) return;
+    stage = b.dataset.stage;
+    if (!editing) $('#pve-stage').value = stage;
+    render();
+  });
+  $('#pve-add-content').addEventListener('click', () => {
+    const id = P.addContent(store, $('#pve-new-content').value);
+    if (!id) return;
+    $('#pve-new-content').value = '';
+    cur = id;
+    stage = '';
+    save();
+    fillForm(null);
+    render();
+  });
+  $('#pve-new-content').addEventListener('keydown', (e) => e.key === 'Enter' && $('#pve-add-content').click());
+  $('#pve-rename').addEventListener('click', async () => {
+    const c = store.contents.find((x) => x.id === cur);
+    if (!c) return;
+    const name = await window.E7Ask('New name', c.name); // (js/ask.js: the desktop app has no window.prompt)
+    if (name && P.renameContent(store, c.id, name)) {
+      save();
+      render();
+    }
+  });
+  $('#pve-remove').addEventListener('click', () => {
+    const c = store.contents.find((x) => x.id === cur);
+    if (!c) return;
+    const n = store.setups.filter((u) => u.contentId === c.id).length;
+    if (!confirm(`Remove "${c.name}"${n ? ` with its ${n} setup${n === 1 ? '' : 's'} and their runs` : ''}?`)) return;
+    P.removeContent(store, c.id);
+    cur = null;
+    save();
+    render();
+  });
+  $('#pve-save').addEventListener('click', () => {
+    const rows = [...document.querySelectorAll('#pve-team tr')];
+    const heroes = [];
+    const targets = {};
+    const bad = [];
+    for (const tr of rows) {
+      const text = tr.querySelector('.pve-h').value.trim();
+      if (!text) continue;
+      const code = codeOf(text);
+      if (!code) {
+        bad.push(text);
+        continue;
+      }
+      heroes.push(code);
+      targets[code] = { speed: tr.querySelector('.pve-s').value, note: tr.querySelector('.pve-n').value };
+    }
+    if (bad.length) return void ($('#pve-msg').textContent = `Not a hero name: ${bad.join(', ')}`);
+    if (!heroes.length) return void ($('#pve-msg').textContent = 'Name at least one hero.');
+    const id = P.saveSetup(store, { id: editing || undefined, contentId: cur, stage: $('#pve-stage').value, name: $('#pve-name').value, heroes, targets, note: $('#pve-note').value });
+    if (!id) return;
+    $('#pve-msg').textContent = 'Saved.';
+    editing = null;
+    save();
+    fillForm(null);
+    render();
+  });
+  $('#pve-cancel').addEventListener('click', () => {
+    editing = null;
+    fillForm(null);
+    render();
+  });
+  $('#pve-setups').addEventListener('click', (e) => {
+    const card = e.target.closest('[data-setup]');
+    if (!card) return;
+    const id = card.dataset.setup;
+    const run = e.target.closest('[data-run]');
+    if (run) {
+      P.logRun(store, id, run.dataset.run);
+    } else if (e.target.closest('[data-undo]')) {
+      const last = store.runs.filter((r) => r.setupId === id).slice(-1)[0];
+      if (last) P.removeRun(store, last.id);
+    } else if (e.target.closest('[data-edit]')) {
+      editing = id;
+      fillForm(store.setups.find((u) => u.id === id));
+      render();
+      $('#pve-form-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      return;
+    } else if (e.target.closest('[data-del]')) {
+      if (!confirm('Delete this setup and its logged runs?')) return;
+      P.removeSetup(store, id);
+    } else return;
+    save();
+    render();
+  });
+  addEventListener('storage', (e) => {
+    if (e.key !== P.KEY && e.key !== 'rta-helper-v2') return;
+    if (e.key === P.KEY) store = load();
+    render();
+  });
+  fillForm(null);
+  render();
+  window.E7PvEApp = { render, get store() { return store; } };
+})();

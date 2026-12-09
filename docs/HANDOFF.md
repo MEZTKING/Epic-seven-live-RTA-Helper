@@ -88,6 +88,7 @@ pages) and puts an overlay on top of the game. The web (GitHub Pages) only hosts
 |---|---|---|
 | `index.html` | Home (module picker + status per module) | `js/home.js` |
 | `rta.html` | RTA helper (tabs: Draft, Auto, Speed, Heroes, Teams, Players, History, **Top players**, Data) | `js/app.js` (UI + storage), `js/auto.js` (old screen reader, follows the watcher), `js/records-app.js` (official record site), `js/topstats-ui.js` (statistics tab), `js/pip.js` (mini window) |
+| `pve.html` | PvE (#124): own setups per content / stage, runs logged, "can I field it" from the RTA store's roster and speeds (read only) | `js/pve.js` (pure), `js/pve-app.js` |
 | `gear.html` | Gear Sorter + screen gear reader; four tabs since #117 (`.gtab[data-gtab]`: items / heroes / upgrades / setup, `GearApp.showTab`, remembered in `localStorage['e7-gear-tab']`) | `js/gear-app.js`, `js/gear-scan.js` |
 | `guild.html` | Guild War (tabs: War, Counters, Members, Enemies, Setup), shared via Firebase | `js/guild-app.js`, `js/guild-pip.js`, `js/guild-watch.js`, `js/sync.js` |
 | `live.html` | Live: screen detector, overlay preview, teach heroes, desktop app info | `js/live.js` |
@@ -240,6 +241,7 @@ repository. The RTA store (`localStorage['rta-helper-v2']`) also holds `walkover
 | `localStorage['e7-gear-setbadges-hero']` | `js/vision/readers/hero-gear.js` | Set badges learned on the hero equipment screen from gear.txt (#88), `[{ set, fp }]`; kept apart from the inventory's |
 | `localStorage['e7-gearscan-boxes']` | `js/gear-scan.js` | Own item-panel boxes (fractions of the game area); optional since #74 (built-in positions otherwise) |
 | `localStorage['e7-vision-log']` | `js/vision/core.js` | Last 200 game-watcher facts (`gear:*`, `guild:*`, `screen:changed`, `vision:started/stopped/warning`), shown on the Live / Gear pages |
+| `localStorage['e7-pve']` | `js/pve-app.js` (`E7PvE.normalize`) → `js/home.js` | PvE: `contents [{ id, name, stages }]`, `setups [{ id, contentId, stage, name, heroes, targets { code: { speed, note } }, note }]` (source `my notes`), `runs [{ id, setupId, result: clear / fail, at }]` (source `learned`) |
 | `localStorage['e7-arena']` | `js/arena-log.js` (next to the watcher) → `js/arena-app.js`, `js/home.js` | Arena: `now {at, list}`, `defs` (defenses by name, newest 300), `pending` (the fight being set up), `fights` (newest 2000: `{at, opponent, theirPts, defense, mine, result, points, delta}`) |
 | `localStorage['e7-rta-arts']` + IndexedDB `e7-rta-arts` (store `pics`) | `js/vision/readers/rta-art.js`, `js/artstore.js` → RTA History gallery | Opponents' profile art: `[{ id, fp, names: [{ name, n, server, last }], first, last }]` (newest 400) and each art's picture `{ id, jpg, w, h, at }` |
 | IndexedDB `e7-templates` (store `t`, keys `wide`, `icons`; `round` is no longer written since #63) | `js/vision/readers/rta-draft.js` (wide), `js/vision/icons.js` (round icons + skins) | Computed hero-picture templates kept between app starts: `{ sig, items }` (valid for the same picture list and month); only a cache |

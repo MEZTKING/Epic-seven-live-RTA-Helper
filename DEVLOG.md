@@ -7,7 +7,46 @@ bugs found and fixed, how it was tested, and what is still open. Newest entries 
 
 ---
 
-## 2026-12-09 · #123 · RTA: draft practice · this commit (previous: `679ccc2`)
+## 2026-12-09 · #124 · New module: PvE (your own setups, runs, "can I field it") · this commit (previous: `fd5f855`)
+
+**Asked for:** idea 7 of the list after #117 ("actually build all"): the PvE & events module of docs/ROADMAP.md.
+
+**Findings**
+- The roadmap asks for recommended teams, gear and stat targets per content. No such data exists in the project and
+  none was taken from a guide: what clears depends on the owner's gear, and inventing recommendations would be wrong.
+  So this first part is the part that needs no outside data: the owner's own notebook (`my notes`) and the runs logged
+  for each setup (`learned`), kept apart.
+- The content names in the roadmap are "as the owner listed them; check the exact current in-game names". They are a
+  starting list only: every name can be renamed, removed or added on the page.
+- Owned heroes and speeds are already on this PC in the RTA store (gear.txt import, owned ticks, typed speeds). The
+  PvE page only reads them.
+
+**Changed**
+- `js/pve.js` (new, pure): the store (`contents` with stages, `setups`, `runs`), add / rename / remove content and
+  stages, `saveSetup` (1-5 heroes, a speed target and a short "what it needs" per hero, a note), `logRun` (cleared /
+  failed), `record`, `ready` (heroes not owned, heroes below their speed target, speeds not known), `list` (what I can
+  field first, then what clears most), `normalize` (repairs a damaged store).
+- `pve.html`, `js/pve-app.js`, `css/styles.css`: the page: content tabs, stage filter, a card per setup with the
+  heroes, targets against my own speeds, "You can field it" / "You do not own" / "Too slow", the record, Cleared /
+  Failed / Undo last / Edit / Delete, and the form.
+- Storage: `localStorage['e7-pve']` (in the backup of #121 by itself).
+- App bar link "PvE" on every page (hidden on the guildmates' web page), home card with a status line,
+  `desktop/package.json` ships `pve.html`.
+- `tests/check-all.sh`: nothing. Full check for #121-#124 together.
+
+**Tested**
+- `tests/pve.test.js` (5 tests), `tests/e2e/pve.e2e.js` (new), looked at on a screenshot.
+- `bash tests/check-all.sh --accept`: 259 unit tests, 58 browser tests, desktop build + 6 checks, all clean. `tests/no-prompt.test.js` caught a `prompt()` in the new page ("Rename"): it now uses `E7Ask` (the desktop app has no `window.prompt`).
+
+**Not done (stays on the roadmap)**
+- Sharing setups with the guild, other stat targets than speed (effectiveness, crit, health), recognising the content
+  screen and showing the setup on the overlay, any imported guide data.
+- Needs from the owner: which content matters most, the right in-game names, and whether speed is the target that
+  matters or which other numbers to check.
+
+---
+
+## 2026-12-09 · #123 · RTA: draft practice · `fd5f855` (previous: `679ccc2`)
 
 **Asked for:** idea 6 of the list after #117: replay a recorded draft pick by pick and guess the next pick before
 the model shows its answer.

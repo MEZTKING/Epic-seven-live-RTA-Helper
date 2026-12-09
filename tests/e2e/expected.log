@@ -499,7 +499,7 @@ gear page card:  Arbiter VildredDark · Thief Close aoe ✓nuker ✓attack buffc
 RTA still has my tags: ["nuker","aoe","extra turn"]
 errors: []
 == tests/e2e/home-modules.e2e.js
-home status: 3 matches logged · 67% wins | Fights are logged by themselves from the game | Import gear.txt or read gear from the game | Moonlight · this device only · you are Ann | Teach your game screens to switch on automation
+home status: 3 matches logged · 67% wins | Fights are logged by themselves from the game | Import gear.txt or read gear from the game | Moonlight · this device only · you are Ann | Write down the teams you use | Reads the game in the desktop app
 rta.html | url ok: true | active: RTA | subtabs: Draft,Auto,Speed,Heroes,Teams,Players,History,Top players,Data
   rta tab switch works: true
   brand -> home: true
@@ -511,6 +511,13 @@ mobile index.html hscroll: false
 mobile rta.html hscroll: false
 mobile gear.html hscroll: false
 mobile guild.html hscroll: false
+set-up list: {"count":"3 steps left","items":["todo: Pick the game window","todo: Import your gear.txt","todo: Get the top players' games","opt: Find your own account in the official records","done: Create or join your guild","opt: Switch on sharing with your guild","done: Set your name in the guild"]}
+  after the top players' games: done: Get the top players' games · done: Create or join your guild · done: Set your name in the guild · 2 steps left
+  its link opens the tab: Top players
+backup saved: orbis-lens-backup-<date>.json · keys: e7-arena e7-gear-tab e7-guild-conn e7-records rta-helper-v2 · Saved: 5 settings and data sets in all.
+restore asks first: true · RTA: 3 matches, notes on 0 heroes, 0 team presets | Arena: 1 fights | Guild War: your guild's sharing settings (you are Ann) | 5 settings and data sets in all · 4 of these replace what is on this PC now, 1 are new here. What is replaced cannot be brou
+after the restore: 3 matches logged · 67% wins | 1 fights logged · 1 won
+an RTA-only export is refused: This is an RTA-only export: import it on RTA → Data → Import backup. · dialog open: false
 errors: []
 == tests/e2e/knowledge.e2e.js
 status: Your pick (2 left)
@@ -534,7 +541,7 @@ scanned items: [["Boots","SpeedSet",15,"Speed",45,"CriticalHitChancePercent 14, 
 in sorter table: 1 rows with screen badge
 overlay after the other screen (card taken off): 
 live screens: RTA menu (World Arena, Find Opponent)RTAnot taughtRTA match found (Here comes a new challenger!)RTAnot taughtRTA match start (versus / profile art)RTAnot taughtRTA pre-ban picker (Select Pre-Ban Hero)RTAnot taughtRTA draft (picks and bans)RTAnot taughtRTA battle start (CR bar visible)RTAnot taughtRTA expanded CR barRTAnot taughtRTA Victory / DefeatRTAnot taughtGuild War overview (fortresses)Guild Warnot taughtGuild War fortress map (enemy names)Guild Warnot taughtGuild War enemy's defense / profileGuild Warnot taughtGuild War battle result (defense log)Guild Warnot taughtItem details (inventory)Gear✓ 2Forget
-home live card: 1 of 6 screens taught
+home live card: Reads the game in the desktop app
 mobile live.html hscroll false
 mobile gear.html hscroll false
 errors: []
@@ -556,6 +563,26 @@ errors: []
 == tests/e2e/overlay-test.e2e.js
 test card shown: {"card":" ✓ The overlay is workingSuggestions, enemy speeds, gear verdicts andGuild War dots appear on the game like this.This card goes away in 5 seconds.","badge":"✓ Orbis Lens overlay is working"}
 after <n> s, card gone: true
+errors: []
+== tests/e2e/pve.e2e.js
+content to start with: Hunt | Limited event | Advent | Dimensional Exploration | Otherworldly Breach | Trial of Constellation | Strategic Archive | Abyss · active in the app bar: PvE
+stages of Hunt: All Wyvern Golem Banshee Azimanak Caides
+a wrong hero name: Not a hero name: Nobody Real
+setups: [
+ "Two heroes Wyvern 13 my notes Ras speed 140+ yours 150Mercedes You can field it No runs logged yetClearedFailedUndo lastEditDelete",
+ "Slow and safe Wyvern 13 my notes Ras speed 160+ yours 150 · tank, counter setMercedes Vildred manual on wave 2 You do not own: Vildred No runs logged yetClearedFailedUndo lastEditDelete"
+]
+after three runs: red · 1 failed (67%) learnedClearedFailedUndo lastEditDelete · 2 setups · 3 runs logged (2 cleared)
+after "Undo last": 100%) learnedClearedFailedUndo lastEditDelete
+edit fills the form: Slow and safe · 160 · Edit setup my notes
+after the edit: Slow and safe Wyvern 13 my notes Ras speed 150+ yours 150 · tank, counter setMercedes manual on wave 2 You can field it No runs logged yetClearedFaile
+stage Golem: No setup for Hunt · Golem yet. Write one below.
+added and renamed: Hunts · form for it: New setup for Hunts my notes
+removed again: 8 contents
+kept after a reload: 2 setups · 2 setups · 2 runs logged (2 cleared)
+home card: 2 setups · 2 runs logged · link in the app bar: 1
+in a backup: true
+mobile hscroll: false
 errors: []
 == tests/e2e/records.e2e.js
 import: Read 10 games: 10 new, 0 already recorded by the app.
@@ -762,11 +789,6 @@ switched off: icon #1: {"code":"c2185","sure":true}
 after ×: Nothing yet. | stored: 0
 errors: []
 == tests/e2e/topmodel.e2e.js
-trend column filled: 20 rows
-season line: Season newest (as the suggestions use it) Fall 2026 only · 4,500 gamesSummer 2026 only · 1,500 games Season Fall 2026 (its pre-season included), with 1,500 games of the season before mixed in at 55% weight: a new season starts with few Legend / Emperor games, the older ones fade out as it reaches 10,000. This is what the suggest
-Summer 2026 only: Games in use: 1,500 · Only games of Summer 2026 (its pre-season included).
-back to the newest: Games in use: 6,000
-after a restart: model ready, workers started: 0
 source switched off -> model reasons: {"rank":83,"reasons":[]} · line hidden: true
 review right after the match: ["After the draft and bans the model gave you 27% (20% before the bans).","The draft was behind before the first turn.","The costliest choice was pick 5: about 29.1 points of win chance."]
 review window: Match review · <date> · ResultLOSSyou picked first · Win chance after draft and bans27%20% before the bans · You move first21%expected · Costliest choicepick 5Adlay · −29.1 points
@@ -786,6 +808,11 @@ drafts added up shown: true ["3 matches reviewed: the model gave you 27% on aver
    Answers to your picksAlencia 3× picked after yours · -3.6 · 3 lostAlexa 3× picked after yours · -1.6 · 3 lost
    BansThe model's ban in 0 of 3 · average cost 4.8Aki 3× the ban the model wanted
   all matches: 9 matches reviewed: the model gave you 48% on average after the draft and bans.
+practice opens: Draft practice · a top player's draft · <seat> pick
+  an empty guess: Type a hero name first (or "Show me").
+  after a right guess: true · model's three shown: 3
+  the end: score counted true · result told: true · another draft offered: 1
+  one of my own drafts: true
 errors: []
 == tests/e2e/typed-speed.e2e.js
 heroes row: Arbiter Vildred Thief — 282 spd typed — Edit ⓘ

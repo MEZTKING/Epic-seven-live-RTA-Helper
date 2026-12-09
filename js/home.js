@@ -29,6 +29,8 @@
   } catch (_) { /* nothing yet */ }
   set('st-gear', nItems ? `${nItems} items (gear.txt + read from screen)` : 'Import gear.txt or read gear from the game');
 
+  const pve = read('e7-pve');
+  set('st-pve', pve && Array.isArray(pve.setups) && pve.setups.length ? `${pve.setups.length} setups · ${(pve.runs || []).length} runs logged` : 'Write down the teams you use');
   const g = read('e7-guild-conn');
   set('st-guild', g && g.guildCode ? `${g.guildName || 'Guild'} · ${g.config ? 'shared live' : 'this device only'}${g.myName ? ` · you are ${g.myName}` : ''}` : 'Create or join your guild');
   const D = window.E7Desktop;
