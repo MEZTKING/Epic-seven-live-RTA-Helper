@@ -881,6 +881,56 @@
       : `<p class="hint">${reviewEngine() ? 'This match has too few heroes recorded to review (it needs at least four on each side).' : 'No review yet: it needs the top players\' games. Get them once in <b>Records</b> (Update top players\' games); the review then works for every match, also old ones.'}</p>`;
     if (!$('#review-dialog').open) $('#review-dialog').showModal();
   }
+  // ---- the reviews added up (DEVLOG #118; js/rtasummary.js): what keeps happening, on History -----------------------
+  let reviewSpan = '7';
+  function renderReviewSummary() {
+    const el = $('#hist-review');
+    const SM = window.E7RtaSummary;
+    if (!el || !SM) return;
+    const eng = reviewEngine();
+    if (!eng || !eng.ready) {
+      el.classList.add('hidden');
+      return;
+    }
+    const memo = new Map();
+    const rv = (m) => (memo.has(m) ? memo.get(m) : (memo.set(m, reviewOf(m)), memo.get(m)));
+    const ms = cache.enabledMatches;
+    const now = Date.now();
+    const span = reviewSpan === 'all' ? {} : { from: now - Number(reviewSpan) * SM.DAY, to: now + SM.DAY };
+    const s = SM.summary(ms, rv, span);
+    const prev = reviewSpan === 'all' ? null : SM.summary(ms, rv, { from: now - 2 * Number(reviewSpan) * SM.DAY, to: now - Number(reviewSpan) * SM.DAY });
+    el.classList.remove('hidden');
+    const pc = (x) => `${Math.round(x * 100)}%`;
+    const sel = `<select id="hist-review-span">${[['7', 'Last 7 days'], ['30', 'Last 30 days'], ['all', 'All matches']].map(([v, t]) => `<option value="${v}"${v === reviewSpan ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
+    const head = `<h3>Your drafts, added up ${REVIEW_SRC} ${sel}</h3>`;
+    if (!s.reviewed) {
+      el.innerHTML = `${head}<p class="hint">No reviewed matches in this period (a match needs at least four heroes recorded on each side).</p>`;
+      return;
+    }
+    const list = (title, rows, hint) => `<div class="card"><h4>${title}</h4>${rows.length ? `<ul class="plain-list small">${rows.join('')}</ul>` : `<p class="hint">${hint}</p>`}</div>`;
+    const lost = (n) => (n ? ` · ${n} lost` : '');
+    const before = prev && prev.reviewed ? `<li class="hint">The ${reviewSpan} days before: ${prev.reviewed} reviewed, ${pc(prev.avgPlayed)} after the draft, ${prev.wins} won of ${prev.games}.</li>` : '';
+    el.innerHTML = `${head}
+      <ul class="plain-list">${s.lines.map((l) => `<li>${esc(l)}</li>`).join('')}${before}</ul>
+      <div class="cards rs-cards">
+        <div class="card"><h4>How the drafts ended</h4><table class="mini"><tbody>
+          <tr><td>Ahead after the draft</td><td>${s.draft.ahead.n}</td><td class="meta">${s.draft.ahead.wins} won</td></tr>
+          <tr><td>Even</td><td>${s.draft.even.n}</td><td class="meta">${s.draft.even.wins} won</td></tr>
+          <tr><td>Behind</td><td>${s.draft.behind.n}</td><td class="meta">${s.draft.behind.wins} won</td></tr></tbody></table>
+          ${s.slots.length ? `<p class="hint">Average cost per pick: ${s.slots.map((x) => `#${x.slot} ${x.avgCost}`).join(' · ')}</p>` : ''}</div>
+        ${list('Costly picks again and again', s.costly.map((h) => `<li>${heroChip(h.code)} <span class="meta">costly in ${h.costly} of ${h.picks} picks · about −${h.avgCost} each${lost(h.losses)}</span></li>`), 'No hero was a costly pick twice.')}
+        ${list('The model keeps preferring', s.wanted.map((h) => `<li>${heroChip(h.code)} <span class="meta">${h.n}× better than your pick · about +${h.avgPp}</span></li>`), 'No hero was the better pick twice.')}
+        ${list('You pick into', s.into.map((h) => `<li>${heroChip(h.code)} <span class="meta">${h.n}× already on the board · ${h.avgPp} for your pick${lost(h.losses)}</span></li>`), 'No enemy hero twice.')}
+        ${list('Answers to your picks', s.answered.map((h) => `<li>${heroChip(h.code)} <span class="meta">${h.n}× picked after yours · ${h.avgPp}${lost(h.losses)}</span></li>`), 'No enemy hero twice.')}
+        ${list('Bans', [`<li>The model's ban in <b>${s.bans.best}</b> of ${s.bans.n} · average cost ${s.bans.avgCost}</li>`, ...s.bans.wanted.map((h) => `<li>${heroChip(h.code)} <span class="meta">${h.n}× the ban the model wanted</span></li>`)], '')}
+      </div>
+      <p class="hint small">Counted from your recorded matches (not the ones played for fun) with the model fitted on top players' games. It judges the draft only, not gear or play; a list needs the same hero at least twice.</p>`;
+  }
+  document.addEventListener('change', (e) => {
+    if (e.target.id !== 'hist-review-span') return;
+    reviewSpan = e.target.value;
+    renderReviewSummary();
+  });
   /** Right after a match is recorded: the short story under the suggestions, with a way to the whole review. */
   function showLastReview(m) {
     const el = $('#last-review');
@@ -1382,6 +1432,11 @@
   function renderHistory() {
     renderSeasons();
     renderArtGallery();
+    try {
+      renderReviewSummary();
+    } catch (e) {
+      console.warn('review summary', e);
+    }
     const ms = cache.enabledMatches;
     const wins = ms.filter((m) => m.result === 'win').length;
     const fp = ms.filter((m) => m.firstPick === 'me');

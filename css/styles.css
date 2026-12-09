@@ -754,3 +754,12 @@ details.more-tools > .card, details.more-tools > .cards { margin-top: 10px; }
 .gtab { display: none; }
 .gtab.active { display: block; }
 .src-grid.one { grid-template-columns: 1fr; }
+/* reviews added up (DEVLOG #118) */
+#hist-review h3 select { width: auto; margin-left: 8px; font-size: 13px; }
+#hist-review h4 { margin: 0 0 6px; }
+.rs-cards { margin: 10px 0 6px; }
+.rs-cards .card { background: var(--panel-2); }
+/* arena: which team to bring (DEVLOG #119) */
+.ar-bring { margin-top: 4px; }
+.ar-sg { display: flex; align-items: center; gap: 8px; margin-top: 3px; flex-wrap: wrap; }
+.ar-sg .ar-hero { width: 26px; height: 26px; }

@@ -66,6 +66,17 @@ const dataUrl = (f) => `data:image/${f.endsWith('.png') ? 'png' : 'jpeg'};base64
   await show('arena-opponents1-wide.jpg');
   await ap.waitForTimeout(500);
   console.log('6) the first list again:', JSON.stringify((await page()).now));
+  // 7) which of my teams to bring (DEVLOG #119): a logged win with a whole team against that defense, and a loss
+  await ap.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem('e7-arena'));
+    const d = s.now.list[0].heroes;
+    s.fights.unshift({ opponent: 'Someone', defense: d, mine: ['c1001', 'c1002', 'c1003', 'c1004'], result: 'win', points: 5000, at: Date.now() - 5000 });
+    s.fights.unshift({ opponent: 'Someone', defense: d, mine: ['c1005', 'c1006', 'c1007', 'c1009'], result: 'loss', points: 4990, at: Date.now() - 4000 });
+    s.fights.unshift({ opponent: 'Else', defense: [d[0], d[1], 'c1010', 'c1011'], mine: ['c1012', 'c1013', 'c1014', 'c1015'], result: 'win', points: 5010, at: Date.now() - 3000 });
+    localStorage.setItem('e7-arena', JSON.stringify(s));
+    window.E7ArenaApp.render();
+  });
+  console.log('7) teams to bring:', JSON.stringify(await ap.$eval('.ar-opp', (o) => ({ bring: [...o.querySelectorAll('.ar-sg')].map((e) => e.title + ' → ' + e.textContent.replace(/\s+/g, ' ').trim()), avoid: [...o.querySelectorAll('.ar-adv > .hint')].map((e) => e.textContent).filter((x) => /^Lost/.test(x)) }))));
   console.log('errors:', errs);
   await b.close();
 })();

@@ -40,8 +40,14 @@
         `<p class="hint">Read from the game ${esc(when(s.now.at))}.</p>` +
         rows
           .map(({ o, a }) => {
-            const teams = a.exact.teams.filter((t) => t.wins > 0).slice(0, 2);
-            return `<div class="ar-opp${best && best.o === o ? ' best' : ''}"><div class="ar-who"><b>${esc(o.name)}</b> <span class="hint">${o.pts ? esc(o.pts.toLocaleString()) + ' pts' : ''}</span>${best && best.o === o ? ' <span class="src learned">best chance</span>' : ''}</div>${team(o.heroes)}<div class="ar-adv">${esc(a.text)}${teams.length ? `<div class="hint">Won with: ${teams.map((t) => `${t.team.map((c) => esc(NAME.get(c) || '?')).join(', ')} (${t.wins}–${t.losses})`).join(' · ')}</div>` : ''}</div></div>`;
+            // which of my teams to bring (DEVLOG #119): from my own arena log only
+            const sg = A.suggest(o.heroes, fights);
+            const BASIS = { exact: 'beat it', similar: 'similar defense', usual: 'your usual' };
+            const bring = sg.teams.length
+              ? `<div class="ar-bring"><span class="hint">Bring <span class="src learned">arena log</span></span>${sg.teams.map((t) => `<div class="ar-sg" title="${esc(t.team.map((c) => NAME.get(c) || '?').join(', '))}">${team(t.team)} <span class="hint"><b>${BASIS[t.basis]}</b>: ${esc(t.text)}</span></div>`).join('')}</div>`
+              : '';
+            const avoid = sg.avoid.length ? `<div class="hint">Lost to it with: ${sg.avoid.map((t) => `${t.team.map((c) => esc(NAME.get(c) || '?')).join(', ')} (0–${t.losses})`).join(' · ')}</div>` : '';
+            return `<div class="ar-opp${best && best.o === o ? ' best' : ''}"><div class="ar-who"><b>${esc(o.name)}</b> <span class="hint">${o.pts ? esc(o.pts.toLocaleString()) + ' pts' : ''}</span>${best && best.o === o ? ' <span class="src learned">best chance</span>' : ''}</div>${team(o.heroes)}<div class="ar-adv">${esc(a.text)}${bring}${avoid}</div></div>`;
           })
           .join('');
     }

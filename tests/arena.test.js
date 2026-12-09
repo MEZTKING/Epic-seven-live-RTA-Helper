@@ -35,3 +35,24 @@ test('arena: fights logged once; record against a defense, by your team; advice'
   assert.equal(A.advise({ heroes: ['n1', 'n2', 'n3', 'n4'] }, f).score, null);
   assert.equal(A.heroRecord(f).get('k').wins, 2);
 });
+
+test('which of my teams to bring: exact wins, then similar defenses, then my usual team; never a team that only lost to it', () => {
+  let f = [];
+  const add = (defense, mine, result, at) => { f = A.addFight(f, { opponent: 'o' + at, defense, mine, result, points: at }, at * 1e6); };
+  add(['m', 'l', 'k', 'r'], ['a', 'b', 'c', 'd'], 'win', 1);
+  add(['m', 'l', 'k', 'r'], ['a', 'b', 'x', 'y'], 'loss', 2);
+  add(['m', 'l', 'p', 'q'], ['e', 'f', 'g', 'h'], 'win', 3);
+  add(['m', 'l', 'p', 'q'], ['e', 'f', 'g', 'h'], 'win', 4);
+  add(['m', 'z', 'p', 'q'], ['a', 'b', 'x', 'y'], 'win', 5); // shares one hero with m l k r: not similar
+  const s = A.suggest(['r', 'k', 'l', 'm'], f);
+  assert.deepEqual(s.teams.map((t) => [t.team.join(''), t.basis, t.shared]), [['abcd', 'exact', 4], ['efgh', 'similar', 2]]);
+  assert.deepEqual(s.avoid.map((t) => [t.team.join(''), t.losses]), [['abxy', 1]]);
+  assert.match(s.teams[1].text, /2–0 against defenses with 2 of these heroes/);
+  // an unknown defense: the usual team, only with 3+ fights and more wins than losses
+  add(['u1', 'u2', 'u3', 'u4'], ['e', 'f', 'g', 'h'], 'win', 6);
+  const u = A.suggest(['n1', 'n2', 'n3', 'n4'], f);
+  assert.deepEqual(u.teams.map((t) => [t.team.join(''), t.basis]), [['efgh', 'usual']]);
+  assert.deepEqual(A.suggest(['n1'], f).teams, []);
+  // fights for fun do not count
+  assert.deepEqual(A.suggest(['n1', 'n2', 'n3', 'n4'], f.map((x) => ({ ...x, fun: true }))).teams, []);
+});

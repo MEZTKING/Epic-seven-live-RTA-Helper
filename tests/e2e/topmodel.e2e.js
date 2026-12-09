@@ -262,6 +262,25 @@ const { autoAsk } = require('./_ask.js');
     await p.click('#hist-list [data-review]');
     console.log('History → Review opens it:', await p.evaluate(() => document.querySelector('#review-dialog').open && document.querySelectorAll('#review-body .rv-table tbody tr').length));
     await p.click('#review-close');
+    // 8) the reviews added up (DEVLOG #118): the same draft recorded twice more -> what keeps happening is listed
+    await p.evaluate(() => {
+      const A = window.RTAApp;
+      const last = A.store.matches.slice().sort((x, y) => Date.parse(y.date) - Date.parse(x.date))[0]; // the match of step 7
+      for (let i = 0; i < 2; i++) A.store.matches.push({ ...last, id: last.id + '-again' + i });
+      A.save();
+      A.rederive();
+    });
+    await p.click('.tab[data-tab=draft]');
+    await p.click('.tab[data-tab=history]');
+    const sum = await p.evaluate(() => ({
+      shown: !document.querySelector('#hist-review').classList.contains('hidden'),
+      lines: [...document.querySelectorAll('#hist-review > ul li')].map((l) => l.textContent),
+      cards: [...document.querySelectorAll('#hist-review .rs-cards .card')].map((c) => c.textContent.replace(/\s+/g, ' ').trim().slice(0, 150)),
+    }));
+    console.log('drafts added up shown:', sum.shown, JSON.stringify(sum.lines));
+    for (const c of sum.cards) console.log('  ', c);
+    await p.selectOption('#hist-review-span', 'all');
+    console.log('  all matches:', await p.$eval('#hist-review > ul li', (l) => l.textContent));
   }
   console.log('errors:', errs);
   await b.close();

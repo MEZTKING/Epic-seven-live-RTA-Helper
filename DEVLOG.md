@@ -7,6 +7,53 @@ bugs found and fixed, how it was tested, and what is still open. Newest entries 
 
 ---
 
+## 2026-12-09 · #119 · Arena: which of your teams to bring · this commit (previous: `cafa190`; committed with #118)
+
+**Asked for:** "build 1 and 3", then "actually build all" (the list of seven ideas after #117). This is idea 3.
+
+**Findings**
+- The Arena page already showed the record against a defense and the teams that beat the very same four heroes.
+  Nothing for a defense not fought before, although the log often has wins against defenses sharing heroes with it.
+- Guild War's suggester builds teams of three for 3 v 3; the arena is four heroes. Not reused: the arena advice
+  stays on the arena's own log (source `arena log`), nothing merged from elsewhere.
+
+**Changed**
+- `js/arena.js` `suggest(defense, fights)`: teams of yours that beat this very defense, then teams that beat
+  defenses sharing two or more of its heroes (more shared first), and when nothing is known your most winning team
+  (3+ fights, more wins than losses). A team that only lost to this defense is listed as "Lost to it with" and never
+  suggested for it. Fights for fun and fights where fewer than three of your heroes were recognised do not count.
+- `js/arena-app.js`, `css/styles.css`: "Bring" lines with the portraits under each opponent of "Opponents now".
+
+**Tested**
+- `tests/arena.test.js` (new test), `tests/e2e/arena.e2e.js` step 7. Full check: see #120's commit.
+
+**Not tested / open**
+- The real game: on the test picture only two of my four heroes on the result screen were recognised, and such a
+  fight is not used for suggestions. If "Bring" stays empty after real fights, a screenshot of the result screen helps.
+
+---
+
+## 2026-12-09 · #118 · RTA: your drafts added up (weekly summary) · this commit (previous: `cafa190`)
+
+**Asked for:** idea 1 of the list after #117: the after-match reviews added up over a week.
+
+**Changed**
+- `js/rtasummary.js` (new, pure): over a period, how the drafts ended (ahead / even / behind and how many of each
+  were won), losses that were behind after the draft against losses that were ahead (lost in the battle), the average
+  cost of each of the five picks, heroes that were costly picks at least twice, heroes the model preferred at least
+  twice, enemy heroes you picked into or were answered by at least twice, how often your ban was the model's.
+  Matches played for fun are left out. Source of every number: `top players` (the model) applied to your own matches.
+- `js/app.js`, `rta.html`, `css/styles.css`: card "Your drafts, added up" on RTA → History (last 7 days / 30 days /
+  all matches, with one line about the period before). Hidden until the top players' games are loaded.
+
+**Tested**
+- `tests/rtasummary.test.js` (3 tests), `tests/e2e/topmodel.e2e.js` step 8. Full check: see #120's commit.
+
+**Not tested / open**
+- Real matches. The made-up test world gives extreme numbers (20+ points per pick); real ones should be single digits.
+
+---
+
 ## 2026-12-08 · #117 · UI tidy-up: Gear tabs, RTA Auto / Data reordered, Live and home trimmed · this commit (previous: `3382db8`)
 
 **Asked for:** "fix all the application ui so everything that is important and needed is there and everything

@@ -11,6 +11,9 @@
  *   record(fights, defense)           -> { wins, losses, teams: [{ team, wins, losses }] } vs these four heroes
  *   heroRecord(fights)                -> Map(code -> { wins, losses }) against defenses with that hero
  *   advise(opponent, fights)          -> { exact, known, score, text } how you did against this defense / its heroes
+ *   suggest(defense, fights, { limit }) -> { teams: [{ team, basis: 'exact' | 'similar' | 'usual', shared, wins, losses,
+ *                                        overall: { wins, losses }, text }], avoid: [{ team, losses }] }  (DEVLOG #119)
+ *                                        which of YOUR teams to bring: from your own arena log only (source 'arena log')
  */
 (function (root) {
   'use strict';
@@ -93,7 +96,69 @@
     return { exact, known: rates.length, score, text: `${Math.round(score * 100)}% against defenses with ${rates.length} of these heroes` };
   }
 
-  const api = { points, delta, resultWord, defenseKey, addFight, record, heroRecord, advise };
+  /**
+   * Which of your own teams to bring against this defense (DEVLOG #119), from your arena log only:
+   *  'exact'   teams that beat these very four heroes;
+   *  'similar' teams that beat defenses sharing at least two of its heroes (more shared heroes first);
+   *  'usual'   when nothing closer is known: the team you win most with overall (3+ fights).
+   * A team that only lost to this very defense is listed under `avoid` and never suggested for it.
+   */
+  function suggest(defense, fights, { limit = 3 } = {}) {
+    const def = (defense || []).filter(Boolean);
+    const out = { teams: [], avoid: [] };
+    if (def.length < 2) return out;
+    const key = defenseKey(def);
+    const counted = (fights || []).filter((f) => !f.fun && (f.mine || []).filter(Boolean).length >= 3);
+    const overall = new Map();
+    for (const f of counted) {
+      const tk = defenseKey(f.mine);
+      const o = overall.get(tk) || { team: f.mine.filter(Boolean), wins: 0, losses: 0 };
+      if (f.result === 'win') o.wins++;
+      else o.losses++;
+      overall.set(tk, o);
+    }
+    const ex = record(counted, def);
+    const bad = new Set();
+    for (const t of ex.teams) {
+      if (t.wins === 0) {
+        bad.add(defenseKey(t.team));
+        out.avoid.push({ team: t.team, losses: t.losses });
+      }
+    }
+    const seen = new Set();
+    const push = (team, basis, shared, wins, losses, text) => {
+      const tk = defenseKey(team);
+      if (seen.has(tk) || bad.has(tk) || out.teams.length >= limit) return;
+      seen.add(tk);
+      const o = overall.get(tk) || { wins, losses };
+      out.teams.push({ team, basis, shared, wins, losses, overall: { wins: o.wins, losses: o.losses }, text });
+    };
+    for (const t of ex.teams) if (t.wins > 0) push(t.team, 'exact', def.length, t.wins, t.losses, `${t.wins}–${t.losses} against this very defense`);
+    // defenses that share heroes with this one
+    const sim = new Map();
+    for (const f of counted) {
+      if (defenseKey(f.defense) === key) continue;
+      const shared = new Set((f.defense || []).filter((c) => c && def.includes(c))).size;
+      if (shared < 2) continue;
+      const tk = defenseKey(f.mine);
+      const e = sim.get(tk) || { team: f.mine.filter(Boolean), wins: 0, losses: 0, shared: 0 };
+      if (f.result === 'win') e.wins++;
+      else e.losses++;
+      e.shared = Math.max(e.shared, shared);
+      sim.set(tk, e);
+    }
+    [...sim.values()]
+      .filter((e) => e.wins > e.losses)
+      .sort((a, b) => b.shared - a.shared || b.wins - b.losses - (a.wins - a.losses) || b.wins - a.wins)
+      .forEach((e) => push(e.team, 'similar', e.shared, e.wins, e.losses, `${e.wins}–${e.losses} against defenses with ${e.shared} of these heroes`));
+    if (!out.teams.length) {
+      const best = [...overall.values()].filter((o) => o.wins + o.losses >= 3 && o.wins > o.losses).sort((a, b) => b.wins / (b.wins + b.losses) - a.wins / (a.wins + a.losses) || b.wins - a.wins)[0];
+      if (best) push(best.team, 'usual', 0, best.wins, best.losses, `your most winning team: ${best.wins}–${best.losses} overall (nothing known about this defense)`);
+    }
+    return out;
+  }
+
+  const api = { points, delta, resultWord, defenseKey, addFight, record, heroRecord, advise, suggest };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.E7Arena = api;
 })(typeof self !== 'undefined' ? self : this);
