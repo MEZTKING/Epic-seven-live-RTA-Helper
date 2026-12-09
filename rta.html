@@ -353,6 +353,11 @@
       <div id="hist-summary" class="cards"></div>
       <div id="hist-session" class="cards"></div>
       <div id="hist-review" class="card wide hidden"></div>
+      <div class="card wide" id="practice-card">
+        <h3>Draft practice <span class="src record">top players</span></h3>
+        <p class="hint">A real draft, replayed from one seat: you see the board before each pick, guess the pick, then see what the player took and what the model ranks first. Five picks and the ban. Nothing is recorded.</p>
+        <div class="btn-row"><button id="practice-top" class="btn primary">A top player's draft</button><button id="practice-mine" class="btn">One of my own drafts</button><span id="practice-msg" class="hint"></span></div>
+      </div>
       <div class="cards">
         <div class="card"><h3>My heroes</h3><table class="mini"><thead><tr><th>Hero</th><th>Games</th><th>Win %</th></tr></thead><tbody id="hist-mine"></tbody></table></div>
         <div class="card"><h3>Against enemy heroes</h3><table class="mini"><thead><tr><th>Hero</th><th>Games</th><th>My win %</th></tr></thead><tbody id="hist-vs"></tbody></table></div>
@@ -503,6 +508,13 @@
     <div class="btn-row"><span class="spacer"></span><button id="review-close" class="btn">Close</button></div>
   </dialog>
 
+  <!-- Draft practice (DEVLOG #123) -->
+  <dialog id="practice-dialog" class="wide-dialog">
+    <h3 id="practice-title">Draft practice</h3>
+    <div id="practice-body"></div>
+    <div class="btn-row"><span id="practice-score" class="hint"></span><span class="spacer"></span><button id="practice-close" class="btn">Close</button></div>
+  </dialog>
+
   <!-- Hero editor -->
   <dialog id="hero-dialog">
     <form id="hero-form" method="dialog">
@@ -580,6 +592,7 @@
   <script src="js/teamplan.js"></script>
   <script src="js/rtareview.js"></script>
   <script src="js/rtasummary.js"></script>
+  <script src="js/practice.js"></script>
   <script src="js/records-app.js"></script>
   <script src="js/topstats.js"></script>
   <script src="js/topstats-ui.js"></script>

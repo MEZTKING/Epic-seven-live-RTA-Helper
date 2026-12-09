@@ -597,7 +597,7 @@
   window.E7RecordsApp = {
     available: () => !!API, cfg, saveCfg, findMe, importMine, lookup, cached, profileFor, playerHTML, updateTop, rebuildTop,
     stopTop: () => (top.stop = true), topStats: () => top.stats, topModel: () => top.model, onTop: (fn) => topListeners.push(fn), modelFor, storedSeasons, seasons, seasonName, _autoTop: () => autoTop(), seasonOfRow: (r) => R.seasonOf(r.season),
-    names: { artifact, hero, set: (t) => R.setName(t) }, topState: () => ({ running: top.running, progress: top.progress, modelVia: top.modelVia || '' }), _store: store,
+    names: { artifact, hero, set: (t) => R.setName(t) }, topGames: () => store.battles(), topState: () => ({ running: top.running, progress: top.progress, modelVia: top.modelVia || '' }), _store: store,
   };
   renderCard();
   watchOpponent();

@@ -7,7 +7,32 @@ bugs found and fixed, how it was tested, and what is still open. Newest entries 
 
 ---
 
-## 2026-12-09 · #122 · Home: the set-up checklist · this commit (previous: `aecdf54`; committed with #121)
+## 2026-12-09 · #123 · RTA: draft practice · this commit (previous: `679ccc2`)
+
+**Asked for:** idea 6 of the list after #117: replay a recorded draft pick by pick and guess the next pick before
+the model shows its answer.
+
+**Changed**
+- `js/practice.js` (new, pure): a draft from a top player's stored game (seat A of the record) or from one of my own
+  matches with the pick order known; the board before each of the five picks (what was visible then: 0-2-2-4-4 enemy
+  picks as first pick, 1-1-3-3-5 as second); `judgePick` / `judgeBan`: 2 points for the player's own choice or the
+  model's first choice, 1 for the model's best three (ban: its second), 12 at most.
+- `js/app.js`, `rta.html`, `css/styles.css`: "Draft practice" card on RTA → History with "A top player's draft" and
+  "One of my own drafts"; a window that shows pre-bans and the board, takes a typed guess (or "Show me"), then shows
+  the player's pick, the model's rank of both and its best three; the ban by clicking one of their five; the score
+  and who won. Nothing is stored and nothing is learned from the guesses.
+- `js/records-app.js`: `E7RecordsApp.topGames()` (the stored games).
+
+**Tested**
+- `tests/practice.test.js` (4 tests), `tests/e2e/topmodel.e2e.js` step 9. Full check: see the commit of #124.
+
+**Not tested / open**
+- With the real top players' games (the test uses a made-up world). A top player's draft is drawn at random from all
+  stored games, any season.
+
+---
+
+## 2026-12-09 · #122 · Home: the set-up checklist · `679ccc2` (previous: `aecdf54`; committed with #121)
 
 **Asked for:** idea 4 of the list after #117: a "what is set up, what is missing" list, so it is clear why a
 feature shows nothing.
@@ -28,7 +53,7 @@ feature shows nothing.
 
 ---
 
-## 2026-12-09 · #121 · One backup of everything on this PC · this commit (previous: `aecdf54`)
+## 2026-12-09 · #121 · One backup of everything on this PC · `679ccc2` (previous: `aecdf54`)
 
 **Asked for:** idea 5 of the list after #117: one file to save and restore all data.
 

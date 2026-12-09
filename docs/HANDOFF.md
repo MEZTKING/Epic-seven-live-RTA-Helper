@@ -681,6 +681,9 @@ when fitted on this PC: hero, pairs, hero-vs-hero) and E7DaT knowledge (`notesFo
 'guild records' (`RTAGuildWar.heroAttackRecord`), 'battle records' (#107: every battle window read, any guild:
 `js/gwbattles.js`, `localStorage['e7-gw-battles']`, also "Beaten in other battles by" on each team) and 'my notes' (👍 / 👎 per hero, `localStorage['e7-gw-heroprefs']`).
 
+**RTA draft practice** (DEVLOG #123): `js/practice.js` (`E7Practice.fromRow / fromMatch / board / judgePick / judgeBan`),
+card `#practice-card` and window `#practice-dialog` on RTA → History (`practice*` in `js/app.js`); nothing stored.
+
 **Backup of everything** (DEVLOG #121): `js/backup.js` (`E7Backup.pack / parse / summary / plan`), card on the home page
 (`js/home.js`); every `rta-` / `e7-` localStorage key except the `SKIP` list (logs, caches, queues); IndexedDB is not in it.
 A new storage key holding the owner's data is included by itself; a new cache / queue key must be added to `SKIP`.

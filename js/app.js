@@ -888,6 +888,115 @@
       : `<p class="hint">${reviewEngine() ? 'This match has too few heroes recorded to review (it needs at least four on each side).' : 'No review yet: it needs the top players\' games. Get them once in <b>Records</b> (Update top players\' games); the review then works for every match, also old ones.'}</p>`;
     if (!$('#review-dialog').open) $('#review-dialog').showModal();
   }
+  // ---- draft practice (DEVLOG #123; js/practice.js): a recorded draft replayed from one seat ---------------------------
+  const practice = { d: null, i: 0, score: 0, shown: null, log: [] };
+  function practiceStart(d) {
+    Object.assign(practice, { d, i: 0, score: 0, shown: null, log: [] });
+    $('#practice-title').textContent = `Draft practice · ${d.from === 'top' ? "a top player's draft" : 'one of your own drafts'} · ${d.meFirst ? 'first pick' : 'second pick'}`;
+    practiceRender();
+    if (!$('#practice-dialog').open) $('#practice-dialog').showModal();
+  }
+  function practiceRender() {
+    const PR = window.E7Practice;
+    const { d, i, shown } = practice;
+    const row = (label, codes, n = 5) => `<div class="pr-row"><span class="pr-label">${label}</span>${codes.map((c) => heroChip(c)).join('')}${Array.from({ length: Math.max(0, n - codes.length) }, () => '<span class="hchip empty">?</span>').join('')}</div>`;
+    const WORD = { same: ['ok', "the player's own choice"], model: ['ok', "the model's first choice"], close: ['', "among the model's best three"], off: ['bad', 'not what the player or the model chose'], unknown: ['bad', 'the model has too few games with that hero here'] };
+    $('#practice-score').textContent = `Score ${practice.score} of ${PR.MAX}`;
+    let html = d.taken.length ? row('Pre-banned', d.taken, 0) : '';
+    if (i < 5) {
+      const b = PR.board(d, i);
+      html += row('Their picks', b.seen) + row('Your picks', b.before);
+      if (!shown) {
+        html += `<p><b>Pick ${b.slot} of 5.</b> What would you take?</p>
+          <div class="btn-row"><input id="practice-guess" list="hero-names" placeholder="Hero name" autocomplete="off" /><button id="practice-go" class="btn primary">Guess</button><button id="practice-skip" class="btn">Show me</button></div><p id="practice-err" class="hint"></p>`;
+      } else {
+        const [cls, word] = shown.guess ? WORD[shown.verdict] : ['', 'no guess'];
+        html += `<p>${shown.guess ? `You: ${heroChip(shown.guess)} <span class="rv ${cls}">${word}</span>${shown.guessRank ? ` <span class="meta">the model's #${shown.guessRank} of ${shown.of}</span>` : ''} · ` : ''}The player took ${heroChip(shown.actual)}${shown.actualRank ? ` <span class="meta">the model's #${shown.actualRank}</span>` : ''}</p>
+          ${shown.top.length ? `<p class="hint">The model's best three ${REVIEW_SRC}: ${shown.top.map((t) => heroChip(t.code)).join(' ')}</p>` : ''}
+          <div class="btn-row"><button id="practice-next" class="btn primary">${i === 4 ? 'On to the ban' : 'Next pick'}</button></div>`;
+      }
+    } else if (i === 5) {
+      html += row('Your picks', d.mine);
+      if (!shown) {
+        html += `<p><b>The ban.</b> Which of their five would you ban?</p><div class="pr-row" id="practice-ban">${d.enemy.map((c) => `<button class="btn" data-ban="${esc(c)}">${heroChip(c)}</button>`).join('')}</div>`;
+      } else {
+        const [cls, word] = WORD[shown.verdict] || WORD.off;
+        html += row('Their picks', d.enemy) + `<p>You: ${heroChip(shown.guess)} <span class="rv ${cls}">${word}</span> · ${shown.actual ? `The player banned ${heroChip(shown.actual)}` : 'The ban of this match is not known'}${shown.best ? ` · the model would ban ${heroChip(shown.best)}` : ''}</p>
+          <p><b>Score: ${practice.score} of ${PR.MAX}.</b> ${d.from === 'top' ? 'The player' : 'You'} ${d.won ? 'won' : 'lost'} this match${d.theyBanned ? `; the other side banned ${esc(nameOf(d.theyBanned))}` : ''}.</p>
+          <div class="btn-row"><button id="practice-again" class="btn primary">Another draft</button></div>`;
+      }
+    }
+    $('#practice-body').innerHTML = html;
+    const g = $('#practice-guess');
+    if (g) g.focus();
+  }
+  function practiceGuess(skip) {
+    const PR = window.E7Practice;
+    const { d, i } = practice;
+    let code = null;
+    if (!skip) {
+      const h = bestMatch($('#practice-guess').value, cache.heroes);
+      if (!h) return void ($('#practice-err').textContent = 'Type a hero name first (or "Show me").');
+      if (PR.gone(d, i).has(h.code)) return void ($('#practice-err').textContent = `${h.name} is already picked or pre-banned.`);
+      code = h.code;
+    }
+    practice.shown = PR.judgePick(d, i, code, reviewEngine());
+    if (code) practice.score += practice.shown.points;
+    practice.log.push(practice.shown);
+    practiceRender();
+  }
+  async function practicePick(from) {
+    const PR = window.E7Practice;
+    const msg = $('#practice-msg');
+    msg.textContent = '';
+    let drafts = [];
+    if (from === 'mine') drafts = store.matches.map(PR.fromMatch).filter(Boolean);
+    else {
+      const RA = window.E7RecordsApp;
+      let rows = [];
+      try {
+        rows = RA && RA.topGames ? await RA.topGames() : [];
+      } catch (e) {
+        rows = [];
+      }
+      // a few random tries instead of converting every stored game
+      for (let k = 0; k < 40 && rows.length && drafts.length < 1; k++) {
+        const d = PR.fromRow(rows[Math.floor(Math.random() * rows.length)]);
+        if (d) drafts.push(d);
+      }
+    }
+    if (!drafts.length) return void (msg.textContent = from === 'mine' ? 'No match of yours has all ten picks in pick order yet.' : 'No top players\' games on this PC yet: get them on the Top players tab.');
+    practiceStart(drafts[Math.floor(Math.random() * drafts.length)]);
+  }
+  if ($('#practice-dialog')) {
+    $('#practice-top').addEventListener('click', () => practicePick('top'));
+    $('#practice-mine').addEventListener('click', () => practicePick('mine'));
+    $('#practice-close').addEventListener('click', () => $('#practice-dialog').close());
+    $('#practice-body').addEventListener('click', (e) => {
+      const PR = window.E7Practice;
+      if (e.target.closest('#practice-go')) return practiceGuess(false);
+      if (e.target.closest('#practice-skip')) return practiceGuess(true);
+      if (e.target.closest('#practice-next')) {
+        practice.i++;
+        practice.shown = null;
+        return practiceRender();
+      }
+      if (e.target.closest('#practice-again')) return practicePick(practice.d.from === 'mine' ? 'mine' : 'top');
+      const ban = e.target.closest('[data-ban]');
+      if (ban) {
+        practice.shown = PR.judgeBan(practice.d, ban.dataset.ban, reviewEngine());
+        practice.score += practice.shown.points;
+        practiceRender();
+      }
+    });
+    $('#practice-body').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && e.target.id === 'practice-guess') {
+        e.preventDefault();
+        practiceGuess(false);
+      }
+    });
+  }
+
   // ---- the reviews added up (DEVLOG #118; js/rtasummary.js): what keeps happening, on History -----------------------
   let reviewSpan = '7';
   function renderReviewSummary() {
@@ -1929,6 +2038,8 @@
     recordResult,
     recordWalkover,
     suggestionContext,
+    practiceStart,
+    practiceState: () => practice,
     scoutedSpeed,
     onDraftRender: (fn) => draftListeners.push(fn),
     /** Speeds read from the CR bar -> scouting entries for this draft (source 'scouting', method 'cr-read'). */

@@ -282,6 +282,35 @@ const { autoAsk } = require('./_ask.js');
     await p.selectOption('#hist-review-span', 'all');
     console.log('  all matches:', await p.$eval('#hist-review > ul li', (l) => l.textContent));
   }
+  // 9) draft practice (DEVLOG #123): a top player's stored draft, replayed pick by pick
+  {
+    await p.click('.tab[data-tab=history]');
+    await p.click('#practice-top');
+    await p.waitForSelector('#practice-dialog[open]', { timeout: 15000 });
+    console.log('practice opens:', (await p.textContent('#practice-title')).replace(/(first|second) pick/, '<seat> pick'));
+    let pts = 0;
+    for (let i = 0; i < 5; i++) {
+      if (i === 0) { await p.click('#practice-go'); console.log('  an empty guess:', await p.textContent('#practice-err')); }
+      // guess what the player really took on the first two picks, "Show me" after that
+      if (i < 2) {
+        const actual = await p.evaluate((k) => { const d = window.RTAApp.practiceState().d; return window.RTAApp.nameOf(window.E7Practice.board(d, k).actual); }, i);
+        await p.fill('#practice-guess', actual);
+        await p.press('#practice-guess', 'Enter');
+        pts += 2;
+      } else await p.click('#practice-skip');
+      if (i === 0) console.log('  after a right guess:', (await p.textContent('#practice-body p')).replace(/\s+/g, ' ').includes("the player's own choice"), '· model\'s three shown:', await p.locator('#practice-body .hint .hchip').count());
+      await p.click('#practice-next');
+    }
+    await p.click('#practice-ban [data-ban]');
+    const end = (await p.textContent('#practice-body')).replace(/\s+/g, ' ');
+    const score = Number((await p.textContent('#practice-score')).match(/Score (\d+)/)[1]);
+    console.log('  the end: score counted', score >= pts && score <= pts + 2, '· result told:', /The player (won|lost) this match/.test(end), '· another draft offered:', await p.locator('#practice-again').count());
+    await p.click('#practice-close');
+    await p.click('#practice-mine');
+    await p.waitForSelector('#practice-dialog[open]', { timeout: 15000 });
+    console.log('  one of my own drafts:', (await p.textContent('#practice-title')).includes('your own'));
+    await p.click('#practice-close');
+  }
   console.log('errors:', errs);
   await b.close();
 })();
