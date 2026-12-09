@@ -29,6 +29,7 @@ const wintrack = require('./wintrack');
 const recordsLib = require('./records');
 const reminderLib = require('./reminder');
 const packLib = require('./pack');
+const autoBackupLib = require('./autobackup');
 const PRELOAD = path.join(__dirname, 'preload.js');
 // tests only (tests/desktop/overlay-status.js): behave as on Windows, so the window tracker really starts (and,
 // off Windows, really fails: no PowerShell), and expose trackGame
@@ -213,6 +214,45 @@ ipcMain.handle('e7:gear-file', async (e, act) => {
     }
   }
   return null;
+});
+// ---- automatic backups (DEVLOG #125; desktop/autobackup.js) ---------------------------------------------------------
+// The game watcher (always running) asks once at start and every few hours whether a backup is due; if so it packs the
+// pages' storage (js/backup.js) and sends the text here. Kept in <userData>/backups, newest 10. config.autoBackup =
+// { on (default true), lastAt }. The file name is made here; a page never chooses where anything is written.
+const backupDir = () => path.join(app.getPath('userData'), 'backups');
+const autoBackupCfg = () => ({ on: true, lastAt: null, ...(config.autoBackup || {}) });
+function autoBackupStatus() {
+  const c = autoBackupCfg();
+  const files = autoBackupLib.list(backupDir());
+  return { on: c.on !== false, lastAt: c.lastAt || null, due: c.on !== false && autoBackupLib.due(c.lastAt), folder: backupDir(), count: files.length, keep: autoBackupLib.KEEP, files };
+}
+function openBackupFolder() {
+  try {
+    fs.mkdirSync(backupDir(), { recursive: true });
+  } catch (_) { /* shown as an error below */ }
+  return shell.openPath(backupDir());
+}
+ipcMain.handle('e7:auto-backup', async (e, req) => {
+  const url = e.senderFrame ? e.senderFrame.url : '';
+  if (!url.startsWith(`${ORIGIN}/`)) throw new Error('Not allowed.');
+  const r = req || {};
+  if (r.op === 'status') return autoBackupStatus();
+  if (r.op === 'save') {
+    const res = autoBackupLib.save(backupDir(), r.text); // only an Orbis Lens backup under 20 MB, or it throws
+    config.autoBackup = { ...autoBackupCfg(), lastAt: new Date().toISOString() };
+    saveConfig();
+    return { ...autoBackupStatus(), name: res.name, removed: res.removed };
+  }
+  if (r.op === 'set') {
+    config.autoBackup = { ...autoBackupCfg(), on: !!r.on };
+    saveConfig();
+    return autoBackupStatus();
+  }
+  if (r.op === 'open') {
+    const err = await openBackupFolder();
+    return { ok: !err, error: err || '' };
+  }
+  throw new Error('Unknown request.');
 });
 // ---- official record site (desktop/records.js): pages ask, the main process does the (spaced-out) lookups ----
 let records = null;
@@ -657,6 +697,7 @@ function buildMenu() {
         // everything the app keeps is in this one folder on this PC (matches, notes, settings, Guild War records,
         // top players' games): shown on request (the owner asked where it all is, DEVLOG #60)
         { label: 'Open the folder where the app keeps its data', click: () => shell.openPath(app.getPath('userData')) },
+        { label: 'Open the folder with the daily backups', click: openBackupFolder },
         { type: 'separator' },
         { role: 'reload' },
         { role: 'toggleDevTools' },

@@ -23,6 +23,12 @@
       <p>An unofficial, fan-made toolkit for Epic Seven. Pick a module to start. Your RTA and gear data stay on this PC; Guild War data is shared with your guild.</p>
     </section>
 
+    <section id="home-week" class="home-week" hidden>
+      <h3>This week <span class="hint">the last 7 days, counted from what is kept on this PC</span></h3>
+      <ul id="home-week-list" class="week-parts"></ul>
+      <p id="home-week-note" class="hint small" hidden></p>
+    </section>
+
     <div class="modcards">
       <a class="modcard" href="rta.html">
         <h3><span class="ico" aria-hidden="true">⚔️</span> RTA</h3>
@@ -98,6 +104,11 @@
           <label class="btn file-btn">Restore a backup<input id="backup-file" type="file" accept=".json,application/json" hidden /></label>
         </div>
         <p id="backup-msg" class="hint"></p>
+        <div id="autobackup" class="autobackup" hidden>
+          <label class="ab-line"><input type="checkbox" id="autobackup-on" /> <span id="autobackup-state">Automatic backup: daily</span></label>
+          <div class="btn-row"><button id="autobackup-open" class="btn">Open the folder</button></div>
+          <p id="autobackup-where" class="hint small"></p>
+        </div>
         <p class="hint small">Not in the file: saved game pictures and what the app downloads again by itself (top players' games, hero pictures). The file holds your guild's sharing settings: do not post it publicly.</p>
       </div>
     </div>
@@ -113,6 +124,7 @@
   <script src="js/ask.js"></script>
   <script src="js/checklist.js"></script>
   <script src="js/backup.js"></script>
+  <script src="js/weekly.js"></script>
   <script src="js/home.js"></script>
   <script src="js/sync.js"></script>
 </body>
