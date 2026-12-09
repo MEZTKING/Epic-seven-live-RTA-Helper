@@ -130,6 +130,7 @@ a link in every page's `.modules` nav (mark it `desktop-only` on `guild.html`) a
 | `js/weekly.js` | `E7Weekly` | The home page's "This week" line: `build(read, now)` → `{ since, parts: [{ id, label, from, won, lost, text }], guildShared, empty }` from RTA (own matches only), Arena, Guild War (records kept on this PC) and PvE (DEVLOG #125) |
 | `js/gwlookup.js` | `E7GWLookup` | Guild War "Look up all enemies": `pending` (who still needs a record-site lookup, in order), `summary` (one line per enemy card), `progress` (DEVLOG #126) |
 | `js/pvescreen.js` | `E7PvEScreen` | PvE screens read from the game: `contentName`, `levelName`, `number`, `levels`, `levelFor` (the Start cost picks the difficulty), `bossName`, `teams`, `stageInfo` (DEVLOG #130) |
+| `js/pveprogress.js` | `E7PvEProgress` | Expedition and Trial of Constellation as the game showed them: `clean`, `count`, `duration`, `expedition`, `seeBoss`, `nameBoss`, `constellation`, `normalize` (DEVLOG #131) |
 | `js/knowledge.js` | `E7Know` (`E7Knowledge` = built from `RTASources.e7datKnowledge`) | Hero mechanics as their own source 'E7DaT knowledge': `mechanics`, `versus`, `notesFor` (reasons / cautions with E7DaT's record-based filters), `threats`, `builds`, `opener` (DEVLOG #42) |
 | `js/wide.js` | `E7Wide` | RTA pick cards from the heroes' wide portraits (`{code}_l.png`, skins; mirrored on my side): `slotBox`, `patchRect`, `template`, `match`, `isConfident` (DEVLOG #41, method from E7DaT) |
 | `js/draftscreen.js` | `E7Draft` | RTA draft stage: text templates (`matchTemplate`, `tint`), confirmed-card check (`lockScore`), `Tracker` (stage, turn, first pick, picks, pre-bans, held), `toBoard` |
@@ -200,7 +201,7 @@ only receive events.
   | `rta-battle.js` | `rta:battle { me, opp, sameGuild }` | The battle's top bar after an arena draft: both names, servers, guilds (DEVLOG #63) |
   | `rta-cr.js` | `rta:cr { readings: [{ code, side, cr }] }` | The CR bar at the start of an arena battle (built-in place; DEVLOG #69) |
   | `rta-art.js` | `rta:art { names: [{ name, n, server }], sim }` | The opponent's profile art on the versus screen, looked up among arts seen before (DEVLOG #70) |
-  | `pve-team.js` (two readers) | `pve:team { content, cost, places: [[{ code, score, sure } | null ×4] ×3] }`, `pve:stage { content, boss, levels: [{ name, cost }] }` | The PvE team screen with three teams (Advent: white "Team 1/2/3" labels, the Guild War face reader) and the difficulty screen ("Choose a difficulty level."); consumer `js/pve-log.js` saves the team in `e7-pve` (DEVLOG #130) |
+  | `pve-team.js` (four readers) | `pve:expedition` (texts of the posters, sweeps, refresh), `pve:boss { diff, slot, q, pic, clear, other, name }` (Trial of Constellation, #131), `pve:team { content, cost, places: [[{ code, score, sure } | null ×4] ×3] }`, `pve:stage { content, boss, levels: [{ name, cost }] }` | The PvE team screen with three teams (Advent: white "Team 1/2/3" labels, the Guild War face reader) and the difficulty screen ("Choose a difficulty level."); consumer `js/pve-log.js` saves the team in `e7-pve` (DEVLOG #130) |
   | `arena.js` (three readers) | `arena:opponents { list }`, `arena:prep { name, pts }`, `arena:result { result, points, delta, mine }` | The Arena: opponents list, team set-up, result (DEVLOG #71) |
 
 **Page parts for the official record site and top players** (not pure; `rta.html`, the first also `guild.html`):
@@ -251,6 +252,7 @@ Since #125 the desktop app also writes a daily backup to `<userData>/backups/orb
 | `localStorage['e7-vision-log']` | `js/vision/core.js` | Last 200 game-watcher facts (`gear:*`, `guild:*`, `screen:changed`, `vision:started/stopped/warning`), shown on the Live / Gear pages |
 | `localStorage['e7-pve']` | `js/pve-app.js` (`E7PvE.normalize`) → `js/home.js` | PvE: `contents [{ id, name, stages }]`, `setups [{ id, contentId, stage, name, heroes, targets { code: { speed, chc, chd, eff, efr, hp, note } }, note }]` (all targets optional whole numbers, #128; source `my notes`; since #130 optional `teams` = team sizes, and for a team read from the game `from: 'game'`, `key` = content|boss|difficulty, `seen { n, first, last }`, source `read from the game`), `runs [{ id, setupId, result: clear / fail, at }]` (source `learned`) |
 | `localStorage['e7-pve-screen']` | `js/pve-log.js` | The last PvE difficulty screen read: `{ content, boss, levels: [{ name, cost }], at }` (a team screen within 12 h takes its boss and difficulty from it; #130) |
+| `localStorage['e7-pve-progress']` | `js/pve-log.js` → `js/pve-app.js` | Source `read from the game`: `expedition { at, posters [{ area, boss, completed, found, fights }], sweepFriends, sweepMine, refreshAt, periodLeft }`, `bosses [{ diff, slot, q, pic, name, clear, seenAt, clearAt }]` (Trial of Constellation, one per difficulty + place), `names [{ name, q }]` (#131) |
 | `localStorage['e7-arena']` | `js/arena-log.js` (next to the watcher) → `js/arena-app.js`, `js/home.js` | Arena: `now {at, list}`, `defs` (defenses by name, newest 300), `pending` (the fight being set up), `fights` (newest 2000: `{at, opponent, theirPts, defense, mine, result, points, delta}`) |
 | `localStorage['e7-rta-arts']` + IndexedDB `e7-rta-arts` (store `pics`) | `js/vision/readers/rta-art.js`, `js/artstore.js` → RTA History gallery | Opponents' profile art: `[{ id, fp, names: [{ name, n, server, last }], first, last }]` (newest 400) and each art's picture `{ id, jpg, w, h, at }` |
 | IndexedDB `e7-templates` (store `t`, keys `wide`, `icons`; `round` is no longer written since #63) | `js/vision/readers/rta-draft.js` (wide), `js/vision/icons.js` (round icons + skins) | Computed hero-picture templates kept between app starts: `{ sig, items }` (valid for the same picture list and month); only a cache |
@@ -484,6 +486,9 @@ that commit; which desktop checks were run is in the devlog entry.
 (next to the watcher) → `E7PvE.fromGame` → `e7-pve` → the PvE page (storage event). Only the three-team screen (Advent)
 is read, measured on 2000×1070; boss + difficulty from the last difficulty screen (Start cost = the difficulty's
 cost). Not read yet: one-team screens (Hunt …), the result screen (runs are not logged by themselves).
+Since #131 also the Expedition (parchment of the posters, then "Expedition Period") and the Trial of Constellation
+(one glowing portrait of five, then "Info: Constellation" or "<difficulty> Difficulty" + "CLEAR") → `e7-pve-progress`
+→ the PvE page's Progress card (`#pve-progress`).
 
 **Five features built in parallel** (DEVLOG #125-#129, merged in one commit):
 - **Daily automatic backup** (#125): the game watcher window (`vision.html`, always running, same `e7://app` origin) runs

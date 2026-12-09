@@ -228,6 +228,38 @@
           }
           return o;
         })(),
+        // Expedition (owner's 2000×1070 screenshot, DEVLOG #131): three WANTED posters on the map (top left, top right,
+        // bottom middle; middle-anchored by eye, 'l' tried too) and the texts at the bottom left (pinned left)
+        pveExpPeriod: A(lft(120, 925, 250, 48), 'l'),
+        pveExpSweepF: A(lft(510, 925, 375, 50), 'l'),
+        pveExpSweepM: A(lft(510, 965, 375, 50), 'l'),
+        pveExpRefresh: A(lft(500, 1008, 385, 48), 'l'),
+        pveExpLeft: A(lft(150, 1005, 190, 50), 'l'),
+        ...(() => {
+          const o = {};
+          const area = [[460, 135, 280, 42], [1600, 135, 230, 42], [1530, 595, 300, 42]];
+          [[0, 0], [735, 0], [508, 450]].forEach(([dx, dy], k) => {
+            o['pveExpPaper' + k] = A(mid(495 + dx, 215 + dy, 90, 25), 'c', ['l']);
+            o['pveExpArea' + k] = A(mid(...area[k]), 'c', ['l']);
+            o['pveExpBossA' + k] = A(mid(718 + dx, 278 + dy, 215, 38), 'c', ['l']);
+            o['pveExpBossB' + k] = A(mid(718 + dx, 309 + dy, 215, 38), 'c', ['l']);
+            o['pveExpDone' + k] = A(mid(770 + dx, 352 + dy, 165, 42), 'c', ['l']);
+            o['pveExpN1' + k] = A(mid(765 + dx, 395 + dy, 35, 45), 'c', ['l']);
+            o['pveExpN2' + k] = A(mid(870 + dx, 395 + dy, 35, 45), 'c', ['l']);
+          });
+          return o;
+        })(),
+        // Trial of Constellation (DEVLOG #131): five boss portraits on an arc at the left (the chosen one glows), the
+        // difficulty at the top of the right panel, below it "Info: Constellation" or "<difficulty> Difficulty CLEAR"
+        ...(() => {
+          const o = {};
+          [[345, 168], [210, 330], [145, 550], [210, 777], [350, 940]].forEach(([cx, cy], k) => (o['pveConSlot' + k] = A(lft(cx - 78, cy - 78, 156, 156), 'l')));
+          return o;
+        })(),
+        pveConDiff: A(rgt(1610, 199, 200, 38), 'r', ['c']),
+        pveConInfo: A(rgt(1445, 630, 300, 45), 'r', ['c']),
+        pveConClear: A(rgt(1595, 592, 220, 64), 'r', ['c']),
+        pveConClearLine: A(rgt(1560, 545, 290, 40), 'r', ['c']),
       },
     },
   ];

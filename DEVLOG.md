@@ -7,7 +7,63 @@ bugs found and fixed, how it was tested, and what is still open. Newest entries 
 
 ---
 
-## 2026-12-09 · #130 · PvE: the Advent team screen is read and the team saved by itself · this commit (previous: `c67437d`)
+## 2026-12-09 · #131 · PvE: Expedition and Trial of Constellation progress read from the game · this commit (previous: `d5c94b6`)
+
+**Asked for:** three more screenshots: the Expedition page (three WANTED posters), the Trial of Constellation page
+(Perdition, a boss chosen) and the same page with Magnar done ("Perdition Difficulty CLEAR"). Asked what to do with
+them, the owner chose **track what's done**.
+
+**Research**
+- Expedition (2000×1070): the text reader reads every poster cleanly with tight boxes: area ("Frustration Swamp",
+  "Regret Wilds", "Black Shroud Forest"), boss in two lines ("Pain Pursuer / Moroi", "Hopeless / Symaqus",
+  "Destructive / Gigantes"; a stray "9" / "y" after the second line is dropped), "Completed: 1", the two small counts
+  under it (magnifier 0, crossed swords 2), "Sweep Friends' Posters 18 time(s)", "Sweep my Posters 2 time(s)", "Time
+  left until refresh 6h", "6h left" under "Expedition Period". The three posters' parchment has the same colour
+  (136, 99, 58) and nothing on the other screens comes near: a cheap check before any text is read.
+- Trial of Constellation: no boss name is written on the screen. Five portraits on an arc; the chosen one glows
+  (blue over green 71-73 on its ring, the others under 25; Advent / Expedition screens under 25 too). The difficulty
+  ("Perdition") reads cleanly from a tight box at the top of the right panel; under it either the rewards and "Info:
+  Constellation" or "Perdition Difficulty" + "CLEAR". Reading the whole panel in one go (block mode) came back empty on
+  the second screen in a row, single lines read every time → two line boxes.
+
+**Changed**
+- `js/layouts.js`: `pveExp*` (period, left, sweeps, refresh; per poster: parchment, area, boss lines, Completed, the
+  two counts; middle-anchored by eye, 'l' tried too) and `pveCon*` (five portraits, difficulty, the two CLEAR lines,
+  "Info: Constellation").
+- New pure module `js/pveprogress.js` (`E7PvEProgress`, storage `localStorage['e7-pve-progress']`, source label
+  `read from the game`): `clean`, `count`, `duration`, `expedition`, `seeBoss` (one record per difficulty + place:
+  CLEAR / not yet, when seen, when first seen CLEAR, a small picture and the face fingerprint; another picture at that
+  place = a new boss: record replaced), `nameBoss` (the name also kept with the picture), `constellation`, `normalize`.
+- `js/vision/readers/pve-team.js`: two more readers. `pve-expedition` → `pve:expedition` (the raw texts) once the
+  screen stands still; `pve-constellation` → `pve:boss { diff, slot, q, pic, clear, other, name }` (the picture is
+  compared with the one kept for that place, and with the named pictures: score ≥ 0.85 takes the name, < 0.75 = another
+  boss).
+- `js/pve-log.js` writes both into `e7-pve-progress`, publishes `pve:progress`. vision.html / live.html / pve.html load
+  `js/pveprogress.js`.
+- PvE page: a **Progress** card (label read from the game) at the top: Expedition posters with Completed and the two
+  counts, sweeps, about when it refreshes; Trial of Constellation per difficulty: each boss seen with its picture,
+  CLEAR / not yet, a Name button (js/ask.js). Updated live from the watcher (storage event).
+
+**Tested**
+- `npm test`: 297 pass (new `tests/pveprogress.test.js`, 3 tests).
+- New `tests/e2e/pve-progress.e2e.js` on the three real screenshots: the three posters as above, sweeps 18 / 2,
+  refresh in 6 h, period 6h; Perdition boss 4 not cleared, boss 1 CLEAR (after the other screen, in a row); Advent team /
+  difficulty, arena set-up and Guild War enemy screens give none of these events; the Progress card; naming boss 1
+  "Magnar"; seen again after its record was gone → the name comes back by the picture; another picture kept at that
+  place → a new boss; no sideways scroll on a phone width; `errors: []`. `pve-read.e2e.js` (#130) unchanged.
+- Full check: 297 unit, 62 browser, desktop build + 7 checks clean. The records test's "lookups made in total" is 21
+  again today (20 in #130): it moves with the date (see #130), not with this change.
+- **Not tested:** Windows and the live game (still pictures only); other window shapes; what the counts under the
+  posters mean exactly (shown as the game shows them, with the icons named in a tooltip); when a Constellation cycle
+  starts again (a boss seen "not yet" after CLEAR simply shows "not yet").
+
+**Open / unverified**
+- A team screen for Expedition / Trial of Constellation (to save those teams like Advent's) needs its screenshot.
+- Whether the five portraits stay in the same order across difficulties and cycles: a boss is its place + picture.
+
+---
+
+## 2026-12-09 · #130 · PvE: the Advent team screen is read and the team saved by itself · `d5c94b6` (previous: `c67437d`)
 
 **Asked for:** the owner sent two screenshots, the Advent team screen (three teams) and the difficulty screen of
 "Enraged Blazing Emissary" (Hard / Hell / Epic Hell): "this is my final working advent team for epic hell … it should

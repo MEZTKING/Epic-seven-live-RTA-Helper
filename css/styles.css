@@ -846,3 +846,11 @@ details.more-tools > .card, details.more-tools > .cards { margin-top: 10px; }
 .pve-heroes .pve-teamhead { font-weight: 600; margin-top: 6px; color: var(--muted, #9a9db0); }
 .pve-heroes .pve-teamhead:first-child { margin-top: 0; }
 .pve-tm { width: auto; margin-right: 4px; }
+/* pve: progress read from the game (#131) */
+.pve-prog { margin: 6px 0 10px; }
+.pve-bosses { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.pve-boss { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 92px; padding: 6px 4px; border: 1px solid var(--border, #333); border-radius: 8px; text-align: center; }
+.pve-boss.clear { border-color: #3ecf8e; }
+.pve-boss img { width: 48px; height: 48px; border-radius: 50%; }
+.pve-boss-name { font-size: 12px; line-height: 1.2; word-break: break-word; }
+.pve-boss-btn { padding: 2px 8px; font-size: 12px; }

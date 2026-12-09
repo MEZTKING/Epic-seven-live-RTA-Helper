@@ -6,6 +6,8 @@
  *   'pve:team'  -> the teams (only when every hero on the screen was recognised for sure) go into the PvE store
  *                  localStorage['e7-pve'] with E7PvE.fromGame: content from the screen's title, boss and difficulty
  *                  from the last difficulty screen of that content (the Start button's cost picks the difficulty).
+ *   'pve:expedition' / 'pve:boss' (#131) -> localStorage['e7-pve-progress'] (js/pveprogress.js): the Expedition posters,
+ *                  sweeps and refresh; which Trial of Constellation boss is CLEAR at which difficulty
  * Publishes 'pve:saved' { id, created, changed, content, stage, heroes } for the Live panel and the PvE page.
  * On this PC only; source label 'read from the game'.
  */
@@ -45,5 +47,20 @@
     if (!r || !put(P.KEY, store)) return;
     const u = store.setups.find((x) => x.id === r.id);
     B.publish('pve:saved', { ...r, content: d.content, stage: u ? u.stage : '', heroes: u ? u.heroes : [] });
+  });
+  // Expedition and Trial of Constellation (DEVLOG #131): what the screens show, in localStorage['e7-pve-progress']
+  const G = window.E7PvEProgress;
+  const progress = () => (G ? G.normalize(get(G.KEY)) : null);
+  B.on('pve:expedition', (d) => {
+    const p = progress();
+    if (!p || !d || !G.expedition(p, d) || !put(G.KEY, p)) return;
+    B.publish('pve:progress', { what: 'expedition', posters: p.expedition.posters.length });
+  });
+  B.on('pve:boss', (d) => {
+    const p = progress();
+    if (!p || !d) return;
+    const b = G.seeBoss(p, d);
+    if (!b || !put(G.KEY, p)) return;
+    B.publish('pve:progress', { what: 'constellation', diff: b.diff, slot: b.slot, clear: b.clear });
   });
 })();

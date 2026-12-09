@@ -611,10 +611,32 @@ errors: []
 test card shown: {"card":" ✓ The overlay is workingSuggestions, enemy speeds, gear verdicts andGuild War dots appear on the game like this.This card goes away in 5 seconds.","badge":"✓ Orbis Lens overlay is working"}
 after <n> s, card gone: true
 errors: []
+== tests/e2e/pve-progress.e2e.js
+1) expedition events: ["pve:progress","pve:expedition"]
+   posters: [{"area":"Frustration Swamp","boss":"Pain Pursuer Moroi","completed":1,"found":0,"fights":2},{"area":"Regret Wilds","boss":"Hopeless Symaqus","completed":2,"found":0,"fights":2},{"area":"Black Shroud Forest","boss":"Destructive Gigantes","completed":1,"found":0,"fights":1}]
+   sweeps: friends 18, mine 2 · refresh in 6 h · period 6h
+2) constellation: {"diff":"Perdition","slot":3,"clear":false,"other":false,"pic":"data:image/jpeg;base64,","q":true} 
+   pve-expedition: Not the Expedition screen
+   pve-constellation: Constellation: Perdition, boss 4: not cleared
+   with Magnar done: {"diff":"Perdition","slot":0,"clear":true,"other":false}
+   kept: ["Perdition boss 4: not yet (picture)","Perdition boss 1: CLEAR (picture)"]
+3) pve-advent-team-wide.jpg: []
+3) pve-advent-stage-wide.jpg: []
+3) arena-prep-wide.jpg: []
+3) steam-gw-enemy-wide.jpg: []
+4) Progress card: Progress read from the game Expedition seen <when> Pain Pursuer Moroi Frustration Swamp · Completed: 1 · 0 / 2 Hopeless Symaqus Regret Wilds · Completed: 2 · 0 / 2 Destructive Gigantes Black Shroud Forest · Completed: 1 · 0 / 1 Sweep friends' posters: 18 · my posters: 2 · refresh in about 6 h · period: 6h left Trial of Constellation · Perdition 1 of 2 seen are CLEAR Boss 1 CLEAR Name Boss 4 not yet Name Updated by itself while "Watch game" runs: open the Expedition or a Trial of Constellation boss in the game. Bosses are kept by their place on the arc and their picture; a name you give is used again when the same picture comes back.
+   named: ["Magnar","Boss 4"]
+   seen again: name "Magnar", clear true
+   another picture kept at that place: other true 
+   card after: ["Magnar CLEAR Name","Boss 4 not yet Name"]
+   mobile hscroll: false
+errors: []
 == tests/e2e/pve-read.e2e.js
 1) difficulty screen: {"content":"Advent","boss":"Dazzled Magnar","levels":[{"name":"Hard","cost":25},{"name":"Hell","cost":40},{"name":"Epic Hell","cost":50}]} 
    pve-team: Not a PvE team screen
    pve-stage: PvE difficulty screen: Advent · Dazzled Magnar · Hard 25, Hell 40, Epic Hell 50
+   pve-expedition: Not the Expedition screen
+   pve-constellation: Not the Trial of Constellation screen
    kept for the team screen: Advent · Dazzled Magnar · Hard 25, Hell 40, Epic Hell 50
 2) team screen: content Advent · cost 40 · [Afternoon Soak Flan, Setsuka, Tenebria, -] [Haru, Diene, Ken, -] [Sigret, Furious, Karin, -]
    saved: new setup · Advent · Dazzled Magnar · Hell · Afternoon Soak Flan, Setsuka, Tenebria, Haru, Diene, Ken, Sigret, Furious, Karin
@@ -671,7 +693,7 @@ servers tried for the opponent: ["find world_global","find world_eu","find world
 predicting the opponent's pick: ["Rival01 picked it in 80% of their last 10 arena games (+4)"]
 with their pick on the board: Rhianna and Luciella: A Symbol of Unity + Might / Speed (4 of 8 games) · starts at ~96% CR
 top players: Done: 9 players, 10 new games. · 9 games in the statistics, 45 heroes
-lookups made in total: 20
+lookups made in total: 21
 Guild War enemy card: official record Rival01 Korea · legend · last 10 arena games, 100% won, first pick in 40%Picks: Rhianna and Luciella 80%, Rinak 60%, Notos 50%, Perfumer Byblis 40%, Boss Arunka 30%, Frieren 20%Pre-bans: Zio 100%, Harsetti 100% · First picks: Notos 75%, Rhianna and Luciella 25% · Usually fastest: Rinak 40%, Rhianna and Luciella 30%Their win rate with: Rhianna and Luciella won 6 of 6 (100%), Rinak won 4 of 4 (100%), No
 errors: []
 == tests/e2e/rta-art.e2e.js

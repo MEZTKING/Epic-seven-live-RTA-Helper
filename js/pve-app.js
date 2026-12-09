@@ -57,7 +57,61 @@
   const STAT = new Map(P.STATS.map((x) => [x.key, x]));
   const fmt = (st, v) => `${Number(v).toLocaleString('en-US')}${st.unit}`;
 
+  // Expedition and Trial of Constellation as the game showed them (DEVLOG #131; source 'read from the game')
+  const G = window.E7PvEProgress;
+  const progress = () => {
+    try {
+      return G ? G.normalize(JSON.parse(localStorage.getItem(G.KEY) || 'null')) : null;
+    } catch (_) {
+      return G ? G.empty() : null;
+    }
+  };
+  const ago = (ms) => {
+    const m = Math.round((Date.now() - ms) / 60000);
+    return m < 2 ? 'just now' : m < 90 ? `${m} min ago` : m < 36 * 60 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`;
+  };
+  function renderProgress() {
+    const box = $('#pve-progress');
+    const p = progress();
+    const rows = p ? G.constellation(p) : [];
+    const e = p && p.expedition;
+    box.classList.toggle('hidden', !e && !rows.length);
+    if (!e && !rows.length) return;
+    const src = '<span class="src game" title="Read by the game watcher from the game\'s screens (DEVLOG #131)">read from the game</span>';
+    let h = `<h3>Progress ${src}</h3>`;
+    if (e) {
+      const left = e.refreshAt ? e.refreshAt - Date.now() : null;
+      h += `<div class="pve-prog" id="pve-exp"><b>Expedition</b> <span class="hint">seen ${esc(ago(e.at))}</span>
+        <ul class="plain-list">${e.posters.map((x) => `<li><b>${esc(x.boss)}</b>${x.area ? ` <span class="hint">${esc(x.area)}</span>` : ''} · Completed: ${x.completed === null ? '?' : x.completed}${x.found !== null || x.fights !== null ? ` <span class="hint" title="The two counts under the poster, as the game shows them (magnifier, crossed swords)">· ${x.found === null ? '?' : x.found} / ${x.fights === null ? '?' : x.fights}</span>` : ''}</li>`).join('')}</ul>
+        <span class="hint">${e.sweepFriends !== null ? `Sweep friends' posters: ${e.sweepFriends} · ` : ''}${e.sweepMine !== null ? `my posters: ${e.sweepMine} · ` : ''}${left === null ? '' : left > 0 ? `refresh in about ${Math.max(1, Math.round(left / 3600e3))} h` : 'refreshed since: open the Expedition again'}${e.periodLeft ? ` · period: ${esc(e.periodLeft)} left` : ''}</span></div>`;
+    }
+    for (const r of rows) {
+      const done = r.bosses.filter((b) => b.clear).length;
+      h += `<div class="pve-prog pve-con" data-diff="${esc(r.diff)}"><b>Trial of Constellation · ${esc(r.diff)}</b> <span class="hint">${done} of ${r.bosses.length} seen are CLEAR</span>
+        <div class="pve-bosses">${r.bosses
+          .map((b) => `<div class="pve-boss${b.clear ? ' clear' : ''}" data-slot="${b.slot}" title="Boss ${b.slot + 1} from the top · seen ${esc(ago(b.seenAt))}">${b.pic ? `<img src="${esc(b.pic)}" alt="" />` : ''}<span class="pve-boss-name">${esc(b.name || `Boss ${b.slot + 1}`)}</span><span class="rv ${b.clear ? 'ok' : 'bad'}">${b.clear ? 'CLEAR' : 'not yet'}</span><button class="btn pve-boss-btn" data-name-boss>Name</button></div>`)
+          .join('')}</div></div>`;
+    }
+    h += '<p class="hint">Updated by itself while "Watch game" runs: open the Expedition or a Trial of Constellation boss in the game. Bosses are kept by their place on the arc and their picture; a name you give is used again when the same picture comes back.</p>';
+    box.innerHTML = h;
+  }
+  $('#pve-progress').addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-name-boss]');
+    if (!btn) return;
+    const diff = btn.closest('[data-diff]').dataset.diff;
+    const slot = Number(btn.closest('[data-slot]').dataset.slot);
+    const p = progress();
+    const b = p.bosses.find((x) => x.diff === diff && x.slot === slot);
+    const name = await window.E7Ask('Name of this boss', (b && b.name) || '');
+    if (!name || !G.nameBoss(p, diff, slot, name)) return;
+    try {
+      localStorage.setItem(G.KEY, JSON.stringify(p));
+    } catch (_) { /* storage full */ }
+    renderProgress();
+  });
+
   function render() {
+    renderProgress();
     const c = store.contents.find((x) => x.id === cur) || store.contents[0] || null;
     cur = c ? c.id : null;
     $('#pve-contents').innerHTML = store.contents.map((x) => `<button class="tab${x.id === cur ? ' active' : ''}" data-content="${esc(x.id)}">${esc(x.name)} <span class="hint">${store.setups.filter((u) => u.contentId === x.id).length || ''}</span></button>`).join('') || '<span class="hint">No content yet: add one below.</span>';
@@ -244,6 +298,7 @@
     render();
   });
   addEventListener('storage', (e) => {
+    if (G && e.key === G.KEY) return void renderProgress();
     if (e.key !== P.KEY && e.key !== 'rta-helper-v2') return;
     if (e.key === P.KEY) store = load();
     render();
