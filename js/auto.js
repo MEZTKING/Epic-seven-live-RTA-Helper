@@ -1488,12 +1488,19 @@
       const slot = slots.find((s) => s.side === side && s.kind === kind && s.index === Math.min(idx, kind === 'pick' ? 4 : 1)) || slots.find((s) => s.side === side);
       if (slot && list.length) {
         const who = step.player === 'me' ? 'Your' : 'Their likely';
+        const lines = (list[0].reasons || []).slice(0, 2).map((r) => `${list[0].hero.name}: ${r.text}`);
+        // the ban card: which of mine they will likely ban (js/banforecast.js, DEVLOG #127)
+        const f = step.phase === 'postban' && App.banForecast ? App.banForecast() : null;
+        if (f && f.kind && f.rows.length) {
+          const top = f.rows.slice(0, 2).map((r) => `${App.nameOf(r.code)}${f.kind === 'chance' ? ` ${Math.round(r.model.p * 100)}%` : ''}`);
+          lines.push(`They may ban your ${top.join(' · ')} (top players)`);
+        }
         items.push({
           ...slot.rect,
           kind: 'card',
           side: side === 'me' ? 'right' : 'left',
           title: `${who} ${step.phase}: ${list.map((x) => x.hero.name).join(' · ')}`,
-          lines: (list[0].reasons || []).slice(0, 2).map((r) => `${list[0].hero.name}: ${r.text}`),
+          lines,
         });
       }
     }

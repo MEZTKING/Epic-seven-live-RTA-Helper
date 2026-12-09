@@ -11,6 +11,8 @@
  *   parseBattle(b)                 one game of getBattleList -> row (see below), or null when incomplete
  *   toMatch(row, myName)           row -> a match of the RTA app (source 'official record')
  *   summary(rows)                  how player A drafts: picks, pre-bans, first picks, builds, speed order
+ *   heroRates(rows)                player A's games and wins with each hero that played (not banned) (DEVLOG #127)
+ *   againstHeroes(rows, owned)     player A's games and wins against each hero on the other side (owned: only these)
  *   latestSeason(list, now) / earlierSeasons(list, code)
  *   crawl(api, store, opts)        collect top players' games (resumable; opts.onProgress, opts.stop())
  *   toStatsMatches(rows, opts)     rows -> match objects (both sides) for RTALearn.buildStats
@@ -130,7 +132,7 @@
    * How player A drafts and builds, from their rows (newest first or any order):
    * { games, wins, firstPickRate, picks: [{ code, n, rate, wins, banned }], prebans: [{ code, n, rate }],
    *   firstPicks: [{ code, n, rate }], builds: { code: [{ artifact, sets, n, rate }] }, speed: { code: avg start CR },
-   *   fastest: [{ code, n, rate }], from, to }
+   *   fastest: [{ code, n, rate }], from, to, heroes: heroRates(rows), against: againstHeroes(rows) }
    */
   function summary(rows) {
     const picks = new Map();
@@ -191,7 +193,38 @@
       games, wins: won, firstPickRate: fpKnown ? fp / fpKnown : null,
       picks: top(picks, games, (c) => ({ wins: wins.get(c) || 0, banned: banned.get(c) || 0 })),
       prebans: top(pre, games), firstPicks: top(first, fp), builds: outBuilds, speed, fastest: top(fastest, games), from, to,
+      heroes: heroRates(rows), against: againstHeroes(rows), // DEVLOG #127
     };
+  }
+
+  /** Games and wins of player A per hero that played on `side` ('a' or 'b'), most games first. */
+  function perHero(rows, side, won) {
+    const n = new Map();
+    const w = new Map();
+    for (const r of rows || []) {
+      const s = r && r[side];
+      if (!s || !Array.isArray(s.picks)) continue;
+      for (const c of s.picks) {
+        if (!c || c === s.ban) continue; // a banned hero did not play
+        n.set(c, (n.get(c) || 0) + 1);
+        if (r.aWin) w.set(c, (w.get(c) || 0) + 1);
+      }
+    }
+    return [...n.entries()].map(([code, games]) => ({ code, games, [won]: w.get(code) || 0 })).sort((x, y) => y.games - x.games || (x.code < y.code ? -1 : 1));
+  }
+  /** Player A's record with each hero they played (banned heroes left out): [{ code, games, wins }], most games first. */
+  function heroRates(rows) {
+    return perHero(rows, 'a', 'wins');
+  }
+  /**
+   * Player A's record against each hero that played on the other side: [{ code, games, theirWins }] (theirWins = games
+   * player A won), most games first. owned (Set or array of codes): only those heroes.
+   */
+  function againstHeroes(rows, owned = null) {
+    const all = perHero(rows, 'b', 'theirWins');
+    if (!owned) return all;
+    const set = owned instanceof Set ? owned : new Set(owned);
+    return all.filter((x) => set.has(x.code));
   }
 
   // ---- seasons ------------------------------------------------------------------------------------------------------
@@ -341,7 +374,7 @@
     return out;
   }
 
-  const api = { WORLDS, SETS, setName, GRADES_TOP, seasonOf, frag, parseBattle, toMatch, summary, latestSeason, earlierSeasons, seasonTable, seasonForDate, seasonOfMatch, crawl, toStatsMatches };
+  const api = { WORLDS, SETS, setName, GRADES_TOP, seasonOf, frag, parseBattle, toMatch, summary, heroRates, againstHeroes, latestSeason, earlierSeasons, seasonTable, seasonForDate, seasonOfMatch, crawl, toStatsMatches };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.E7Records = api;
 })(typeof self !== 'undefined' ? self : this);

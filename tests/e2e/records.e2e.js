@@ -65,6 +65,8 @@ const PAGE = __fs.readFileSync(__path.join(__dirname, '..', 'fixtures', 'records
   await p.fill('#opp-name', 'Rival01');
   await p.waitForFunction(() => /Picks:/.test(document.querySelector('#records-opp').textContent), null, { timeout: 15000 });
   console.log('opponent panel:', (await p.textContent('#records-opp')).replace(/\s+/g, ' ').slice(0, 330));
+  // their numbers per hero and their bans, kept with the looked-up player (DEVLOG #127)
+  console.log('  per hero:', ((await p.textContent('#records-opp')).replace(/\s+/g, ' ').match(/Their win rate with: [^,]*, [^,]*/) || ['(none)'])[0], '·', await p.evaluate(() => { const e = window.E7RecordsApp.cached('Rival01'); return `${e.summary.heroes.length} heroes, against ${e.summary.against.length}, bans known for ${(e.bans || []).length}`; }));
   console.log('servers tried for the opponent:', JSON.stringify(await p.evaluate(() => window.__e7RecordsCalls.filter((c) => c.startsWith('find')).slice(1))));
   const reason = await p.evaluate(() => {
     const A = window.RTAApp;

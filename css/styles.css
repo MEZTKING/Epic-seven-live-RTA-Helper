@@ -824,3 +824,11 @@ details.more-tools > .card, details.more-tools > .cards { margin-top: 10px; }
 .autobackup { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 8px; }
 .autobackup .ab-line { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
 .autobackup #autobackup-where { overflow-wrap: anywhere; }
+/* rta: ban forecast, opponent per hero (#127) */
+.banfc-table td, .banfc-table th { padding: 3px 8px; vertical-align: middle; }
+.banfc-table th .src { font-size: 11px; }
+.banfc-table tr.banfc-guard td { opacity: .6; }
+.banfc-line { margin-top: 4px; }
+.oph { display: inline; }
+.oph-few { opacity: .5; }
+.pl-record { margin-top: 12px; }
