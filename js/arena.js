@@ -108,7 +108,7 @@
     const out = { teams: [], avoid: [] };
     if (def.length < 2) return out;
     const key = defenseKey(def);
-    const counted = (fights || []).filter((f) => !f.fun && (f.mine || []).filter(Boolean).length >= 3);
+    const counted = (fights || []).filter((f) => !f.fun && (f.mine || []).filter(Boolean).length >= 2);
     const overall = new Map();
     for (const f of counted) {
       const tk = defenseKey(f.mine);

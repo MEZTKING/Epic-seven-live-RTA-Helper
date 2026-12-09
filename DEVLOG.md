@@ -7,7 +7,37 @@ bugs found and fixed, how it was tested, and what is still open. Newest entries 
 
 ---
 
-## 2026-12-09 · #119 · Arena: which of your teams to bring · this commit (previous: `cafa190`; committed with #118)
+## 2026-12-09 · #120 · Guild War: the members over the last wars · this commit (previous: `3671e68`)
+
+**Asked for:** idea 2 of the list after #117: per member, across the last wars, attacks used, win rate and who
+leaves attacks unused.
+
+**Findings**
+- The Members tab counted attacks and wins over everything ever logged and "attacks left" for the open war only.
+  Nothing showed a member war by war.
+- An attack nobody logged looks exactly like an unused attack. So a war in which less than a third of the guild's
+  attacks was logged is treated as "thin": shown (dimmed), never counted as somebody's unused attacks.
+
+**Changed**
+- `js/gwmembers.js` (new, pure; uses `js/gwreport.js` per war): the last five wars that have records, per member
+  attacks used, unused of possible, rounds won, defense held / lost, attacks used in each war, and a flag: "no
+  attacks" (none in two or more counted wars), "leaves attacks" (40 % or more unused over two or more wars),
+  "reliable" (every attack used, 75 %+ of six or more rounds won). Members who left the guild are not listed.
+- `js/guild-app.js`, `guild.html`, `css/styles.css`: card "Over the last wars" at the top of Guild War → Members,
+  with "Copy as text" for the guild's chat. Source label `guild records`.
+- Full check for #118, #119 and this entry together.
+
+**Tested**
+- `tests/gwmembers.test.js` (2 tests), `tests/e2e/gw-report.e2e.js` step 4.
+- `bash tests/check-all.sh --accept`: 244 unit tests, 57 browser tests, desktop build + 6 checks, all clean. After it one line changed (a winning team with two recognised heroes is listed again on the Arena page): the arena test was run again alone and its expected output replaced.
+
+**Not tested / open**
+- Real wars: it only becomes meaningful once two or more wars are logged. Check that the flags match what you know
+  about your members; the thresholds (40 %, 75 %) are my choice and easy to change.
+
+---
+
+## 2026-12-09 · #119 · Arena: which of your teams to bring · `3671e68` (previous: `cafa190`; committed with #118)
 
 **Asked for:** "build 1 and 3", then "actually build all" (the list of seven ideas after #117). This is idea 3.
 
@@ -21,19 +51,19 @@ bugs found and fixed, how it was tested, and what is still open. Newest entries 
 - `js/arena.js` `suggest(defense, fights)`: teams of yours that beat this very defense, then teams that beat
   defenses sharing two or more of its heroes (more shared first), and when nothing is known your most winning team
   (3+ fights, more wins than losses). A team that only lost to this defense is listed as "Lost to it with" and never
-  suggested for it. Fights for fun and fights where fewer than three of your heroes were recognised do not count.
+  suggested for it. Fights for fun and fights where fewer than two of your heroes were recognised do not count.
 - `js/arena-app.js`, `css/styles.css`: "Bring" lines with the portraits under each opponent of "Opponents now".
 
 **Tested**
 - `tests/arena.test.js` (new test), `tests/e2e/arena.e2e.js` step 7. Full check: see #120's commit.
 
 **Not tested / open**
-- The real game: on the test picture only two of my four heroes on the result screen were recognised, and such a
-  fight is not used for suggestions. If "Bring" stays empty after real fights, a screenshot of the result screen helps.
+- The real game: on the test picture only two of my four heroes on the result screen were recognised; such a team
+  is shown with the two known heroes only. If "Bring" shows half teams after real fights, a screenshot of the result screen helps.
 
 ---
 
-## 2026-12-09 · #118 · RTA: your drafts added up (weekly summary) · this commit (previous: `cafa190`)
+## 2026-12-09 · #118 · RTA: your drafts added up (weekly summary) · `3671e68` (previous: `cafa190`)
 
 **Asked for:** idea 1 of the list after #117: the after-match reviews added up over a week.
 

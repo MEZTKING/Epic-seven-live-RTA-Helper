@@ -763,3 +763,7 @@ details.more-tools > .card, details.more-tools > .cards { margin-top: 10px; }
 .ar-bring { margin-top: 4px; }
 .ar-sg { display: flex; align-items: center; gap: 8px; margin-top: 3px; flex-wrap: wrap; }
 .ar-sg .ar-hero { width: 26px; height: 26px; }
+/* guild war: members over the last wars (DEVLOG #120) */
+.mw-table td.zero { color: var(--loss); }
+.mw-table .thin { opacity: .45; }
+.mw-table .rv { font-size: 12px; margin-left: 6px; }

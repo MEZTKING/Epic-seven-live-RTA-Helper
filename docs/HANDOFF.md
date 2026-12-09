@@ -681,6 +681,10 @@ when fitted on this PC: hero, pairs, hero-vs-hero) and E7DaT knowledge (`notesFo
 'guild records' (`RTAGuildWar.heroAttackRecord`), 'battle records' (#107: every battle window read, any guild:
 `js/gwbattles.js`, `localStorage['e7-gw-battles']`, also "Beaten in other battles by" on each team) and 'my notes' (👍 / 👎 per hero, `localStorage['e7-gw-heroprefs']`).
 
+**Guild War members over the last wars** (DEVLOG #120): `js/gwmembers.js` (`E7GWMembers.build(state, { rules, last })`,
+`text`), card `#members-wars` on Guild War → Members (`renderMembersWars` in `js/guild-app.js`); "thin" wars (under a
+third of the attacks logged) are not counted as unused attacks.
+
 **RTA drafts added up** (DEVLOG #118): `js/rtasummary.js` (`E7RtaSummary.summary(matches, reviewOf, { from, to })`, pure)
 adds the reviews of a period up; card `#hist-review` on RTA → History (`renderReviewSummary` in `js/app.js`).
 **Arena: which team to bring** (DEVLOG #119): `E7Arena.suggest(defense, fights)` in `js/arena.js` (own arena log

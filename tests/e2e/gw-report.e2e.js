@@ -74,6 +74,20 @@ const { autoAsk, ask } = require('./_ask.js');
   await A.click('#war-done');
   await A.waitForSelector('#hist-dialog[open]', { timeout: 15000 }).catch(() => {});
   console.log('after "Mark finished":', await A.evaluate(() => document.querySelector('#hist-dialog').open), '·', await txt('#hist-title'));
+  // 4) the members over the last wars (DEVLOG #120)
+  await A.click('#hist-close').catch(() => {});
+  await A.click('.tab[data-tab=members]');
+  const mw = await A.evaluate(() => ({
+    shown: !document.querySelector('#members-wars').classList.contains('hidden'),
+    title: document.querySelector('#members-wars h3').textContent.trim(),
+    lines: [...document.querySelectorAll('#members-wars > ul li')].map((l) => l.textContent),
+    rows: [...document.querySelectorAll('#members-wars tbody tr')].map((r) => [...r.cells].map((c) => c.textContent.replace(/\s+/g, ' ').trim()).join(' | ')),
+  }));
+  console.log('members over the wars:', mw.shown, '·', mw.title, '·', JSON.stringify(mw.lines));
+  for (const r of mw.rows) console.log('  ', r);
+  await A.click('#members-wars-copy');
+  await A.waitForTimeout(200);
+  console.log('  as text:', JSON.stringify((await A.evaluate(() => window.__gwMembersText || '')).split('\n').slice(0, 2)));
   console.log('errors:', errs);
   await b.close();
 })();

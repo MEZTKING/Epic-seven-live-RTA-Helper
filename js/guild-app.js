@@ -1423,8 +1423,41 @@
   function myMember() {
     return state.members.find((m) => GW.playerKey(m.name) === GW.playerKey(me()));
   }
+  /** The members over the last wars (DEVLOG #120; js/gwmembers.js): who uses their attacks, who wins, who is idle. */
+  function renderMembersWars() {
+    const el = $('#members-wars');
+    const MB = window.E7GWMembers;
+    if (!el || !MB) return;
+    const r = MB.build(state, { rules: rules(), last: 5 });
+    el.classList.toggle('hidden', !r.wars.length);
+    if (!r.wars.length) return;
+    const FLAG = { idle: ['bad', 'no attacks'], unused: ['bad', 'leaves attacks'], strong: ['ok', 'reliable'] };
+    const day = (d) => (d ? new Date(d).toLocaleDateString([], { month: 'short', day: 'numeric' }) : '');
+    el.innerHTML = `<h3>Over the last ${r.wars.length} war${r.wars.length === 1 ? '' : 's'} <span class="src other">guild records</span></h3>
+      <ul class="plain-list">${r.lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
+      <div class="table-wrap"><table class="gw-report mw-table"><thead><tr><th>Member</th><th>Attacks used</th><th>Unused</th><th>Rounds won</th><th>Defense held / lost</th>${r.wars.map((w) => `<th title="${esc(w.enemyGuild)}${w.thin ? ' · few attacks logged: not counted' : ''}" class="${w.thin ? 'thin' : ''}">${esc(day(w.startedAt) || w.enemyGuild.slice(0, 8))}</th>`).join('')}</tr></thead>
+      <tbody>${r.members.map((m) => `<tr><td><b>${esc(m.name)}</b>${m.flag ? ` <span class="rv ${FLAG[m.flag][0]}">${FLAG[m.flag][1]}</span>` : ''}</td><td>${m.used}</td><td>${m.possible ? `${m.unused} of ${m.possible}` : '—'}</td><td>${m.wins} of ${m.rounds}${m.rounds ? ` <span class="hint">${pct(m.wins, m.rounds)}</span>` : ''}</td><td>${m.held} / ${m.lost}</td>${m.perWar.map((p, i) => `<td class="${r.wars[i].thin ? 'thin' : p.used === 0 ? 'zero' : ''}">${p.used}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+      <div class="btn-row" style="margin-top:8px"><button class="btn" id="members-wars-copy">Copy as text</button><span id="members-wars-msg" class="hint"></span></div>
+      <p class="hint small">The columns on the right are the attacks used in each war (newest first). Only what was logged in Orbis Lens: an attack nobody logged looks unused, so wars with few logged attacks (dimmed) are not counted as unused attacks.</p>`;
+    $('#members-wars-copy').onclick = async () => {
+      const txt = MB.text(r);
+      let ok = true;
+      try {
+        await navigator.clipboard.writeText(txt);
+      } catch (e) {
+        ok = false;
+      }
+      window.__gwMembersText = txt; // (tests; and a fallback when the clipboard is not allowed)
+      $('#members-wars-msg').textContent = ok ? 'Copied: paste it in your guild\'s chat.' : 'Could not copy by itself (the browser did not allow it).';
+    };
+  }
   function renderMembers() {
     const R0 = rules();
+    try {
+      renderMembersWars();
+    } catch (e) {
+      console.warn('members over wars', e);
+    }
     const used = warId ? GW.attacksUsed(state.attacks, warId) : new Map();
     const stats = new Map(GW.memberStats(state).map((s) => [GW.playerKey(s.name), s]));
     $('#member-rows').innerHTML =
