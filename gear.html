@@ -74,8 +74,9 @@
       <div class="btn-row"><input id="sk-hero" list="gs-allheroes" placeholder="Add a hero to leave out" autocomplete="off" /><button id="sk-add" class="btn">Leave out</button><button id="sk-clear" class="btn">Clear the list</button></div>
       <div id="sk-list" class="pr-list"></div>
     </div>
-    <div class="card wide" style="margin-top:12px">
+    <div class="card wide" style="margin-top:12px" id="ag-card">
       <h3>Auto-gear a hero <span class="src fribbels">your items</span> <small class="hint">(the best six items for a goal, with the minimums and sets you want)</small></h3>
+      <div id="ag-pve" class="ag-pve hidden"></div>
       <div class="ag-form">
         <label>Hero <input id="ag-hero" list="gs-allheroes" placeholder="Hero" autocomplete="off" /></label>
         <label>Goal <select id="ag-goal"></select></label>
@@ -221,6 +222,7 @@
   <script src="js/geararts.js"></script>
   <script src="js/gearbuild.js"></script>
   <script src="js/gearauto.js"></script>
+  <script src="js/pve.js"></script>
   <script src="js/gearclean.js"></script>
   <script src="js/gearfile.js"></script>
   <script src="js/gearstore.js"></script>

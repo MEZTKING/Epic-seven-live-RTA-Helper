@@ -2,12 +2,14 @@
  * The PvE page (DEVLOG #124): your own setups per content and stage (js/pve.js; localStorage['e7-pve']).
  * Owned heroes and speeds are only READ from the RTA Helper's store on this PC (gear.txt import, owned ticks, speeds
  * you typed): source labels 'Fribbels' / 'my speeds'. Nothing of it is copied into the PvE store.
+ * #128: more stat targets per hero (crit chance, crit damage, effectiveness, effect resistance, health) checked against
+ * the stats worked out from the hero's gear.txt build (E7PvE.myHeroes, no artifact / exclusive equipment), and
+ * "Gear this team": links to Auto-gear on the Gear page filled with a hero's targets (E7PvE.gearLink).
  */
 (function () {
   'use strict';
   const P = window.E7PvE;
   const R = window.RTARoster;
-  const G = window.RTAGear;
   const S = window.RTASources || {};
   const HEROES = S.allHeroes || (S.officialSnapshot && S.officialSnapshot.heroes) || [];
   const NAME = new Map(HEROES.map((h) => [h.code, h.name]));
@@ -40,24 +42,19 @@
       alert('Could not save (storage full?): ' + e.message);
     }
   }
-  /** What I own and how fast my heroes are, read from the RTA Helper's store (never written). */
+  /** What I own, how fast my heroes are and their other stats, read from the RTA Helper's store (never written). */
   function roster() {
     let s = null;
     try {
       s = JSON.parse(localStorage.getItem('rta-helper-v2') || 'null');
     } catch (_) { /* none */ }
-    const owned = new Set([...(((s && s.fribbels && s.fribbels.heroes) || []).map((h) => h.code)), ...((s && s.manualOwned) || [])]);
-    const speeds = new Map();
-    const fdata = (s && s.fribbelsData) || S.fribbelsSnapshot || {};
-    if (s && s.fribbels && s.fribbels.builds && G) {
-      for (const [code, b] of Object.entries(s.fribbels.builds)) {
-        const r = G.computeBuild(code, b, fdata.stats);
-        if (r.speed) speeds.set(code, r.speed);
-      }
-    }
-    for (const [code, v] of Object.entries((s && s.mySpeeds) || {})) if (Number(v) > 0) speeds.set(code, Number(v));
-    return { owned: owned.size ? owned : null, speeds };
+    const r = P.myHeroes(s, (S.fribbelsSnapshot || {}).stats);
+    r.typed = new Set(Object.entries((s && s.mySpeeds) || {}).filter(([, v]) => Number(v) > 0).map(([c]) => c));
+    return r;
   }
+  const MORE = P.STATS.filter((x) => x.key !== 'speed');
+  const STAT = new Map(P.STATS.map((x) => [x.key, x]));
+  const fmt = (st, v) => `${Number(v).toLocaleString('en-US')}${st.unit}`;
 
   function render() {
     const c = store.contents.find((x) => x.id === cur) || store.contents[0] || null;
@@ -69,7 +66,7 @@
     $('#pve-stage-list').innerHTML = stages.map((x) => `<option value="${esc(x)}"></option>`).join('');
     const sm = P.summary(store);
     const ctx = roster();
-    $('#pve-summary').textContent = `${sm.setups} setup${sm.setups === 1 ? '' : 's'} · ${sm.runs} runs logged (${sm.clears} cleared)${ctx.owned ? '' : ' · import gear.txt (Gear page) to see whether you own the heroes and how fast they are'}`;
+    $('#pve-summary').textContent = `${sm.setups} setup${sm.setups === 1 ? '' : 's'} · ${sm.runs} runs logged (${sm.clears} cleared)${ctx.owned ? '' : ' · import gear.txt (Gear page) to see whether you own the heroes and what their stats are'}`;
     const rows = c ? P.list(store, c.id, stage, ctx) : [];
     $('#pve-setups').innerHTML = rows.length
       ? rows
@@ -77,24 +74,29 @@
             const tgt = (code) => {
               const t = u.targets[code];
               if (!t) return '';
-              const have = ctx.speeds.get(code);
-              const short = t.speed && have && have < t.speed;
-              return `<span class="meta">${t.speed ? `speed ${t.speed}+${have ? ` <span class="rv ${short ? 'bad' : 'ok'}">yours ${have}</span>` : ''}` : ''}${t.note ? `${t.speed ? ' · ' : ''}${esc(t.note)}` : ''}</span>`;
+              const parts = P.STATS.filter((st) => t[st.key]).map((st) => {
+                const have = P.mine(code, st.key, ctx);
+                const src = st.key === 'speed' && ctx.typed.has(code) ? 'my speeds' : 'Fribbels: gear.txt, without artifact and exclusive equipment';
+                return `<span class="pve-t">${esc(st.name)} ${fmt(st, t[st.key])}+${have === null ? '' : ` <span class="rv ${have < t[st.key] ? 'bad' : 'ok'}" title="Yours (${esc(src)})">yours ${fmt(st, have)}</span>`}</span>`;
+              });
+              if (t.note) parts.push(esc(t.note));
+              return `<span class="meta">${parts.join(' · ')}</span>`;
             };
+            const gearA = (code) => `<a class="pve-gear" href="${esc(P.gearLink(u, code))}" title="Open Auto-gear on the Gear page with ${esc(nameOf(code))}'s targets as minimums">Gear ${esc(nameOf(code))}</a>`;
             const state = rd.missing.length
               ? `<span class="rv bad">You do not own: ${rd.missing.map((x) => esc(nameOf(x))).join(', ')}</span>`
               : rd.short.length
-                ? `<span class="rv bad">Too slow: ${rd.short.map((x) => `${esc(nameOf(x.code))} ${x.have} of ${x.need}`).join(', ')}</span>`
+                ? `<span class="rv bad">Below target: ${rd.short.map((x) => `${esc(nameOf(x.code))} ${esc(STAT.get(x.stat).name)} ${fmt(STAT.get(x.stat), x.have)} of ${fmt(STAT.get(x.stat), x.need)}`).join(', ')}</span>`
                 : ctx.owned
-                  ? `<span class="rv ok">You can field it</span>${rd.unknown.length ? ` <span class="hint">(speed not known: ${rd.unknown.map((x) => esc(nameOf(x))).join(', ')})</span>` : ''}`
+                  ? `<span class="rv ok">You can field it</span>${rd.unknown.length ? ` <span class="hint">(stats not known yet for ${rd.unknown.map((x) => esc(nameOf(x))).join(', ')}: they come from the gear.txt import on the Gear page, and speed also from the speeds you type on the RTA page.)</span>` : ''}`
                   : '';
             const rec = r.runs ? `<b>${r.clears}</b> cleared · ${r.fails} failed <span class="hint">(${Math.round(r.rate * 100)}%)</span> <span class="src learned">learned</span>` : '<span class="hint">No runs logged yet</span>';
             return `<div class="card wide pve-setup" data-setup="${esc(u.id)}">
               <h3>${esc(u.name)} ${u.stage ? `<span class="hint">${esc(u.stage)}</span>` : ''} <span class="src notes">my notes</span></h3>
-              <ul class="plain-list pve-heroes">${u.heroes.map((x) => `<li>${hero(x)} ${tgt(x)}</li>`).join('')}</ul>
+              <ul class="plain-list pve-heroes">${u.heroes.map((x) => `<li>${hero(x)} ${tgt(x)} ${gearA(x)}</li>`).join('')}</ul>
               ${u.note ? `<p class="hint">${esc(u.note)}</p>` : ''}
               <div>${state}</div>
-              <div class="btn-row"><span>${rec}</span><span class="spacer"></span><button class="btn" data-run="clear">Cleared</button><button class="btn" data-run="fail">Failed</button><button class="btn" data-undo${r.runs ? '' : ' disabled'} title="Take back the last run logged for this setup">Undo last</button><button class="btn" data-edit>Edit</button><button class="btn danger" data-del>Delete</button></div>
+              <div class="btn-row"><span>${rec}</span><span class="spacer"></span><a class="btn" data-gear-team href="${esc(P.gearLink(u, u.heroes[0]))}" title="Opens Auto-gear on the Gear page for ${esc(nameOf(u.heroes[0]))} with this setup's targets as minimums; from there you step through the other heroes">Gear this team</a><button class="btn" data-run="clear">Cleared</button><button class="btn" data-run="fail">Failed</button><button class="btn" data-undo${r.runs ? '' : ' disabled'} title="Take back the last run logged for this setup">Undo last</button><button class="btn" data-edit>Edit</button><button class="btn danger" data-del>Delete</button></div>
             </div>`;
           })
           .join('')
@@ -113,7 +115,9 @@
       .map((i) => {
         const code = u && u.heroes[i];
         const t = (code && u.targets[code]) || {};
-        return `<tr><td><input class="pve-h" list="pve-heroes" placeholder="${i < 4 ? `Hero ${i + 1}` : 'Hero 5 (when the content has five)'}" autocomplete="off" value="${esc(code ? nameOf(code) : '')}" /></td><td><input class="pve-s" type="number" min="0" placeholder="–" value="${t.speed || ''}" /></td><td><input class="pve-n" placeholder="" autocomplete="off" value="${esc(t.note || '')}" /></td></tr>`;
+        const more = MORE.some((st) => t[st.key]);
+        return `<tr><td><input class="pve-h" list="pve-heroes" placeholder="${i < 4 ? `Hero ${i + 1}` : 'Hero 5 (when the content has five)'}" autocomplete="off" value="${esc(code ? nameOf(code) : '')}" /></td><td><input class="pve-s" type="number" min="0" placeholder="–" value="${t.speed || ''}" /></td><td><input class="pve-n" placeholder="" autocomplete="off" value="${esc(t.note || '')}" />
+          <details class="pve-more"${more ? ' open' : ''}><summary>More targets${more ? '' : ' (crit, effectiveness, resistance, health)'}</summary><div class="pve-more-in">${MORE.map((st) => `<label>${esc(st.name[0].toUpperCase() + st.name.slice(1))}${st.unit ? ` (${st.unit})` : ''} at least <input class="pve-x" data-stat="${st.key}" type="number" min="0" placeholder="–" value="${t[st.key] || ''}" /></label>`).join('')}</div></details></td></tr>`;
       })
       .join('');
   }
@@ -180,6 +184,7 @@
       }
       heroes.push(code);
       targets[code] = { speed: tr.querySelector('.pve-s').value, note: tr.querySelector('.pve-n').value };
+      for (const x of tr.querySelectorAll('.pve-x')) targets[code][x.dataset.stat] = x.value;
     }
     if (bad.length) return void ($('#pve-msg').textContent = `Not a hero name: ${bad.join(', ')}`);
     if (!heroes.length) return void ($('#pve-msg').textContent = 'Name at least one hero.');
