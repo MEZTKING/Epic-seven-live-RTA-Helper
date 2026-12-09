@@ -832,3 +832,11 @@ details.more-tools > .card, details.more-tools > .cards { margin-top: 10px; }
 .oph { display: inline; }
 .oph-few { opacity: .5; }
 .pl-record { margin-top: 12px; }
+/* guild war: plan on the overlay, enemy lookup (#126) */
+.ov-card.ov-plan { max-width: 330px; padding: 4px 8px; }
+.ov-card.ov-plan b { font-size: 12px; }
+.ov-card.ov-plan .l { white-space: pre-wrap; font-size: 11px; line-height: 1.25; }
+.pip-plan { margin-top: 8px; padding: 6px 8px; border-radius: 6px; background: var(--panel); border-left: 4px solid var(--accent); }
+.pip-plan .hint { white-space: pre-wrap; }
+.gw-lookup { align-items: center; margin: 6px 0; }
+.gw-record .link[data-record-more] { margin-left: 4px; }

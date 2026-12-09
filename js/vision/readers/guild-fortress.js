@@ -95,6 +95,8 @@
         gone();
         return ctx.note('Not a fortress map (no fortress indicator)');
       }
+      // "still on a fortress map" (DEVLOG #126, as the overview reader); not for a quick snap
+      if (!(ctx.source && ctx.source.snapId)) ctx.publish('guild:here', { screen: 'gw-map' });
       const found = G.findBadges(rgba, W, H);
       const forts = readJSON('e7-gw-forts', {});
       const side = G.sideOf(found) || forts.side || 'enemy';

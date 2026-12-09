@@ -15,6 +15,18 @@
  *        somebody else are left out, a defense needs an idea for EVERY team still standing.
  *        -> [{ target, score, teams: [{ no, defense, attack, reasons } …] }]
  *   text(statuses, { enemyGuild, forts, nameOf, teamsPerDefense }) -> the enemy side as plain text (for a chat)
+ *
+ * The plan on the game (DEVLOG #126): a small card with my next attacks, shown on the overlay only while a Guild War
+ * screen is on the game.
+ *   card(plan, { left, nameOf, basis, max, empty }) -> { title, lines } (the first `max` attacks of myAttacks, each
+ *        round with the team to use; the last line names the sources; `empty` = why nothing is planned, if known)
+ *   gateStep(st, type, data, now, { holdMs, awayMs }) -> st   gateOn(st, now, { holdMs }) -> is a Guild War screen up?
+ *        st starts as GATE0. Fed with the game watcher's events: the screen detector's 'screen:changed' (a taught
+ *        Guild War screen: on; another taught screen: off), the Guild War readers (their facts and the 'guild:here'
+ *        "still on this screen" beat of the overview and map readers: on for holdMs), other modules' readers (RTA
+ *        draft / battle, gear, arena: off), the standby page (no war: off), 'vision:stopped' (off). An "away" of a
+ *        Guild War reader (its page was left) ends it awayMs later unless another sign comes. Events read from a quick
+ *        snap (data.snap) say nothing about what is on the game now and are skipped.
  */
 (function (root) {
   'use strict';
@@ -99,7 +111,60 @@
     return lines.join('\n');
   }
 
-  const api = { progress, myAttacks, text };
+  function card(plan, { left = 0, nameOf = (c) => c, basis = [], max = 3, empty = '' } = {}) {
+    const n = Math.max(0, left);
+    if (n <= 0) return { title: 'Guild War: no attacks left', lines: ['You have used all your attacks this war.'] };
+    const list = (plan || []).slice(0, Math.max(1, max));
+    const title = `My next attacks · ${n} left`;
+    if (!list.length) return { title, lines: [empty || 'Nothing planned yet: no scouted enemy defense your heroes can take.'] };
+    const lines = [];
+    list.forEach((x, i) => {
+      const t = x.target || {};
+      lines.push(`${i + 1}. ${t.player || '?'}${t.tower ? ` · ${t.tower}` : ''}${t.keep ? ' (keep)' : ''}`);
+      for (const tm of x.teams || []) lines.push(`   Round ${tm.no}: ${(tm.attack || []).map(nameOf).join(', ')}`);
+    });
+    if (basis.length) lines.push(`From your heroes · ${basis.join(', ')}`);
+    return { title, lines };
+  }
+
+  // ---- is a Guild War screen on the game? (for the plan card on the overlay) --------------------------------------
+  const GATE0 = Object.freeze({ gw: false, at: 0, screen: null });
+  const GW_SIGN = /^guild:(here|forts|fortress|name-read|defense|offense|result|battle|note)$/;
+  const OTHER_SIGN = /^(gear:(item|grid|hero|craft)|arena:(opponents|prep|result)|rta:(draft|battle|cr|art))$/;
+  function gateStep(st, type, data, now, { holdMs = 20000, awayMs = 6000 } = {}) {
+    const s = st || GATE0;
+    const d = data && typeof data === 'object' ? data : {};
+    if (d.snap) return s; // a picture kept by a quick snap: not what is on the game now
+    const off = (screen = s.screen) => ({ gw: false, at: 0, screen });
+    const on = (screen = s.screen) => ({ gw: true, at: now, screen });
+    const byScreen = (screen) => {
+      if (screen && /^gw-/.test(screen)) return on(screen);
+      if (screen) return off(screen);
+      return { ...s, screen: null };
+    };
+    if (type === 'screen:changed') return byScreen(d.screen || null);
+    if (type === 'vision:status') {
+      if (d.watching === false) return off(null);
+      // (sent often: only a detected screen that is new counts, e.g. for a page opened while it is on; the screen
+      // detector's changes, also to "none", come as 'screen:changed')
+      return d.screen && d.screen !== s.screen ? byScreen(d.screen) : s;
+    }
+    if (type === 'vision:stopped' || type === 'guild:standby') return off(type === 'vision:stopped' ? null : s.screen);
+    if (type === 'rta:stage') return d.stage && d.stage !== 'idle' ? off() : s;
+    if (OTHER_SIGN.test(type)) return off();
+    if (GW_SIGN.test(type)) {
+      if (d.away) return s.gw ? { ...s, at: Math.min(s.at, now - holdMs + awayMs) } : s;
+      return on();
+    }
+    return s;
+  }
+  function gateOn(st, now, { holdMs = 20000 } = {}) {
+    const s = st || GATE0;
+    if (s.screen && /^gw-/.test(s.screen)) return true;
+    return !!s.gw && now - s.at < holdMs;
+  }
+
+  const api = { progress, myAttacks, text, card, GATE0, gateStep, gateOn };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.E7GWPlan = api;
 })(typeof self !== 'undefined' ? self : this);

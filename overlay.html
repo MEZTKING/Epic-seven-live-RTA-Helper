@@ -129,7 +129,8 @@
             return `<div class="ov ov-pin ${esc(it.level || 'grey')}${popKey === it.pin.layer + ':' + it.pin.id ? ' open' : ''}" data-busy="1" data-pin="${k}" style="left:${x - 10}px;top:${y - 10}px" title="${esc(it.pin.name || '')}">${esc(it.title || '')}</div>`;
           }
           if (it.kind === 'label') return `<div class="ov ov-label" ${box} style="${style}">${dot}${esc(it.title)}</div>`;
-          return `<div class="ov ov-card" ${box} style="${style}"><div>${dot}<b>${esc(it.title || '')}</b></div>${(it.lines || []).map((l) => `<div class="l">${esc(l)}</div>`).join('')}</div>`;
+          // (it.cls: a page's own look for its card, in css/styles.css, e.g. 'ov-plan' for the Guild War plan, DEVLOG #126)
+          return `<div class="ov ov-card${it.cls ? ' ' + esc(it.cls) : ''}" ${box} style="${style}"><div>${dot}<b>${esc(it.title || '')}</b></div>${(it.lines || []).map((l) => `<div class="l">${esc(l)}</div>`).join('')}</div>`;
         }).join('');
         // keep everything on screen: flip to the other side of its box, then clamp
         for (const el of root.children) {

@@ -99,9 +99,16 @@
     const head = `<div class="pip-line hint">${left === null ? '' : `Your attacks left this war: <b>${left}</b> · `}${watching ? '<span class="live-dot on"></span> reading names from the game' : 'tip: “Watch game” picks the player for you'}</div>`;
     const name = A.current();
     const t = name ? A.targetFor(name) : null;
+    // my next attacks from the war plan (DEVLOG #126; the same card as on the game), at the bottom
+    let plan = '';
+    const P = A.planNow && window.E7GWPlan ? A.planNow() : null;
+    if (P) {
+      const c = window.E7GWPlan.card(P.plan, { left: P.left, nameOf: A.nameOf, basis: P.basis, empty: P.empty });
+      plan = `<div class="pip-plan"><b>${esc(c.title)}</b>${c.lines.map((l) => `<div class="hint">${esc(l)}</div>`).join('')}</div>`;
+    }
     if (!t) {
       root.innerHTML = `${head}<p class="hint">${name ? `No record of <b>${esc(name)}</b> yet. Add their defense in the Guild War page.` : 'Press ⧉ on a player, type a name above, or turn on “Watch game”.'}</p>
-        <div class="btn-row"><button class="btn" data-act="prev">◀ Prev</button><button class="btn" data-act="next">Next ▶</button></div>`;
+        <div class="btn-row"><button class="btn" data-act="prev">◀ Prev</button><button class="btn" data-act="next">Next ▶</button></div>${plan}`;
       return;
     }
     const v = A.verdict(t);
@@ -129,7 +136,7 @@
     root.innerHTML = `${head}
       <div class="pip-status">${A.dot(v)} ${esc(t.player)}${t.tower ? ` <span class="hint">· ${esc(t.tower)}</span>` : ''}${thisWar ? '' : ' <span class="hint">(from an earlier war)</span>'}</div>
       ${teams}
-      <div class="btn-row"><button class="btn" data-act="prev">◀ Prev</button><button class="btn" data-act="next">Next ▶</button><button class="btn" data-act="history">Full history</button></div>`;
+      <div class="btn-row"><button class="btn" data-act="prev">◀ Prev</button><button class="btn" data-act="next">Next ▶</button><button class="btn" data-act="history">Full history</button></div>${plan}`;
   }
 
   A.onChange(render);

@@ -11,7 +11,7 @@
  *                   hero win rates, match-ups and pairs from them. Source 'top players'.
  *   4. GUILD WAR    E7RecordsApp.lookup(name) is used by the Guild War page for an enemy's arena habits and builds.
  *
- * Kept on this PC: localStorage 'e7-records' (settings, last runs), 'e7-records-players' (looked-up players, newest 30),
+ * Kept on this PC: localStorage 'e7-records' (settings, last runs), 'e7-records-players' (looked-up players, newest 60),
  * IndexedDB 'e7-records' (top players' games, the player list). Sent to the site: season code, page number, a player's
  * NUMBER and server. Names are matched against the site's downloaded player list on this PC.
  */
@@ -60,7 +60,8 @@
   function savePlayer(key, entry) {
     const all = players();
     all[key] = entry;
-    const keep = Object.entries(all).sort((a, b) => (b[1].at > a[1].at ? 1 : -1)).slice(0, 30);
+    // (60: a whole Guild War of enemies looked up in one go, DEVLOG #126, and the RTA opponents besides; was 30)
+    const keep = Object.entries(all).sort((a, b) => (b[1].at > a[1].at ? 1 : -1)).slice(0, 60);
     try {
       localStorage.setItem(PKEY, JSON.stringify(Object.fromEntries(keep)));
     } catch (_) { /* full: only a cache */ }
