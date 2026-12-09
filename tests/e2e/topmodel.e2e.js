@@ -170,6 +170,77 @@ const { autoAsk } = require('./_ask.js');
   });
   console.log('ban ranking:', JSON.stringify(ban, null, 1));
   console.log('win chance line:', (await p.textContent('#top-model-line')).replace(/\s+/g, ' ').trim());
+  // 4b) the ban forecast (DEVLOG #127): which of MY five they will likely ban. The made-up games ban at random, so the
+  //     fitted chances stay near an even split; this opponent's own record and my matches are their own columns.
+  {
+    await p.waitForFunction(() => window.E7RecordsApp.banFit && window.E7RecordsApp.banFit(), null, { timeout: 20000 }).catch(() => {});
+    const fit = await p.evaluate(() => window.E7RecordsApp.banFit());
+    console.log('ban forecast fit:', fit ? `${fit.n} bans · weights ${fit.beta.toFixed(2)} / ${fit.gamma.toFixed(2)} · top guess right ${Math.round(fit.top1 * 100)}% (even ${Math.round(fit.top1Base * 100)}%)` : 'none');
+    const table = () => p.evaluate(() => {
+      const el = document.querySelector('#ban-forecast');
+      if (!el) return null;
+      return {
+        head: [...el.querySelectorAll('thead th')].map((t) => t.textContent.trim()),
+        rows: [...el.querySelectorAll('tbody tr')].map((r) => [...r.cells].map((c) => c.textContent.replace(/\s+/g, ' ').trim()).join(' | ')),
+        lines: [...el.querySelectorAll('.banfc-line')].map((l) => l.textContent.replace(/\s+/g, ' ').trim()),
+      };
+    });
+    const t1 = await table();
+    console.log('ban forecast:', JSON.stringify(t1 && t1.head));
+    for (const r of (t1 && t1.rows) || []) console.log('  ', r);
+    for (const l of (t1 && t1.lines) || []) console.log('  ', l);
+    const sum = await p.evaluate(() => { const f = window.RTAApp.banForecast(); return f && f.rows.reduce((s, r) => s + (r.model && r.model.p || 0), 0); });
+    console.log('  chances add up to 1:', Math.abs(sum - 1) < 1e-6, '· third pick shown as safe:', ((t1 && t1.rows) || []).some((r) => /cannot be banned/.test(r)));
+    // a looked-up opponent (made-up name; their games are some of the stored ones) who bans my E whenever it shows up,
+    // and three of my own matches where E was banned
+    const myTeam = [names.codes[11], names.codes[12], names.codes[13], names.codes[14], E];
+    await p.evaluate(async ([E2, team]) => {
+      let k = 0;
+      const rows = (await window.E7RecordsApp.topGames()).slice(0, 40).map((r) => {
+        if (k >= 6 || r.a.picks.includes(E2) || r.b.picks.includes(E2)) return r;
+        k++;
+        return { ...r, b: { ...r.b, picks: [...r.b.picks.slice(0, 4), E2], ban: E2 } };
+      });
+      const entry = { name: 'Opponent7', world: 'world_global', nickNo: 1, grade: 'legend', summary: window.E7Records.summary(rows), bans: window.E7BanForecast.banHabits(rows), at: new Date().toISOString() };
+      localStorage.setItem('e7-records-players', JSON.stringify({ opponent7: entry }));
+      const A = window.RTAApp;
+      for (let i = 0; i < 3; i++) A.store.matches.push({ id: 'bf' + i, source: 'manual', date: `2026-11-1${i}T10:00:00Z`, result: 'loss', opponent: 'Opponent7', firstPick: 'me', myPrebans: [], oppPrebans: [], myPicks: team, oppPicks: [], theyBanned: E2, teamsFrom: 'draft', notes: '' });
+      A.save();
+      A.rederive();
+      A.store.draft.opponent = 'Opponent7';
+      A.save();
+      A.renderDraft();
+    }, [E, myTeam]);
+    await p.waitForTimeout(300);
+    const t2 = await table();
+    console.log('with the opponent\'s record and my matches:', JSON.stringify(t2 && t2.head));
+    for (const r of (t2 && t2.rows) || []) console.log('  ', r);
+    for (const l of (t2 && t2.lines) || []) console.log('  ', l);
+    const opp = (await p.textContent('#records-opp')).replace(/\s+/g, ' ');
+    console.log('opponent panel, per hero:', (opp.match(/Their win rate with:[^]*?(?=Against|$)/) || ['(none)'])[0].trim().slice(0, 200));
+    console.log('  against my heroes:', (opp.match(/Against your heroes:[^↻]*/) || ['(none)'])[0].trim().slice(0, 220));
+    // Players tab: the looked-up player's official record under my own notes on them
+    await p.click('.tab[data-tab=players]');
+    await p.click('#pl-rows tr[data-name="opponent7"]');
+    console.log('  Players tab, their record:', (((await p.textContent('#pl-detail .pl-record').catch(() => '(none)')) || '').replace(/\s+/g, ' ').match(/Their win rate with: [^,]*|\(none\)/) || ['(missing)'])[0]);
+    await p.click('.tab[data-tab=draft]');
+    // the overlay's ban card carries the forecast (step: my ban)
+    const ovl = await p.evaluate(() => { const f = window.RTAApp.banForecast(); return f && f.kind ? `They may ban your ${f.rows.slice(0, 2).map((r) => window.RTAApp.nameOf(r.code)).join(' · ')}` : null; });
+    console.log('  overlay line starts:', ovl);
+    // their ban entered -> the forecast goes away
+    await p.evaluate(([m, t]) => window.RTAApp.replaceDraft(window.RTALogic.boardToDraft({ prebans: { me: [], opp: [] }, picks: { me: m, opp: t }, postbans: { me: [t[4]], opp: [m[0]] } }, 'me')), [mine, theirs]);
+    await p.waitForTimeout(300);
+    console.log('  after their ban: forecast hidden:', await p.evaluate(() => !document.querySelector('#ban-forecast')));
+    await p.evaluate(([m, t]) => window.RTAApp.replaceDraft(window.RTALogic.boardToDraft({ prebans: { me: [], opp: [] }, picks: { me: m, opp: t } }, 'me')), [mine, theirs]);
+    await p.evaluate(() => {
+      const A = window.RTAApp;
+      A.store.matches = A.store.matches.filter((m) => !String(m.id).startsWith('bf'));
+      A.store.draft.opponent = '';
+      localStorage.removeItem('e7-records-players');
+      A.save();
+      A.rederive();
+    });
+  }
 
   // 6) the statistics tab (DEVLOG #47): tiles, the hero table (sortable, searchable), a hero's details, the lists
   await p.click('.tab[data-tab=top]');

@@ -200,6 +200,8 @@
       if (opts.onStep) opts.onStep('reading their games…');
       const rows = await gamesOf(hit.nickNo, hit.world, opts.pages || 3);
       const entry = { name: hit.name, world: hit.world, nickNo: hit.nickNo, grade: rows[0] ? rows[0].aGrade : '', summary: R.summary(rows), at: new Date().toISOString() };
+      // which heroes they ban when those stand on the other side (the ban forecast, js/banforecast.js; DEVLOG #127)
+      if (window.E7BanForecast) entry.bans = window.E7BanForecast.banHabits(rows);
       savePlayer(k, entry);
       log('player looked up', { games: rows.length });
       return entry;
@@ -215,8 +217,31 @@
   }
   const pct = (x) => Math.round(x * 100) + '%';
   const buildText = (b) => `${esc(artifact(b.artifact))}${b.sets.length ? ' + ' + b.sets.map(R.setName).map(esc).join(' / ') : ''}`;
-  /** HTML summary of a looked-up player; `focus` = hero codes to show builds for (their picks on the board / their defense). */
-  function playerHTML(e, focus = []) {
+  /**
+   * Their numbers per hero (DEVLOG #127): their win rate with the heroes they play most, and their record against the
+   * heroes I own (my picks on the board first). Fewer than 3 games: greyed. Older looked-up entries lack the lists.
+   */
+  const FEW = 3;
+  function perHeroHTML(s, { owned = null, mine = [] } = {}) {
+    if (!s.heroes) return '<small class="hint">Look them up again for their numbers per hero.</small>';
+    const cls = (n) => (n < FEW ? ' class="oph-few" title="Fewer than 3 games: a small sample"' : '');
+    const out = [];
+    const withH = s.heroes.slice(0, 6).map((x) => `<span${cls(x.games)}>${esc(hero(x.code))} <small>won ${x.wins} of ${x.games} (${pct(x.wins / x.games)})</small></span>`);
+    if (withH.length) out.push(`<span class="oph"><b>Their win rate with:</b> ${withH.join(', ')}</span>`);
+    const board = new Set((mine || []).filter(Boolean));
+    const ownSet = owned && owned.size ? owned : null;
+    // (without my roster: only my picks on the board; on the Guild War page neither is given and the line is left out)
+    let vs = (s.against || []).filter((x) => board.has(x.code) || (ownSet && ownSet.has(x.code)));
+    vs = vs.sort((a, b) => (board.has(b.code) ? 1 : 0) - (board.has(a.code) ? 1 : 0) || b.games - a.games).slice(0, 6);
+    if (vs.length) out.push(`<span class="oph"><b>Against your heroes:</b> ${vs.map((x) => `<span${cls(x.games)}>${board.has(x.code) ? '<b>' : ''}${esc(hero(x.code))}${board.has(x.code) ? '</b>' : ''} <small>they won ${x.theirWins} of ${x.games}</small></span>`).join(', ')}</span>`);
+    const few = [...s.heroes.slice(0, 6), ...vs].some((x) => x.games < FEW);
+    return out.join('<br>') + (out.length && few ? ' <small class="hint">(grey: fewer than 3 games)</small>' : '');
+  }
+  /**
+   * HTML summary of a looked-up player; `focus` = hero codes to show builds for (their picks on the board / their
+   * defense); opts.owned (Set) / opts.mine (my picks on the board) for their record against my heroes.
+   */
+  function playerHTML(e, focus = [], opts = {}) {
     const s = e.summary;
     const top = (arr, n) => arr.slice(0, n).map((x) => `${esc(hero(x.code))} <small>${pct(x.rate)}</small>`).join(', ') || '—';
     const badge = '<span class="src record">official record</span>';
@@ -226,6 +251,8 @@
       `Picks: ${top(s.picks, 6)}`,
       `Pre-bans: ${top(s.prebans, 3)}${s.firstPicks.length ? ` · First picks: ${top(s.firstPicks, 2)}` : ''}${s.fastest.length ? ` · Usually fastest: ${top(s.fastest, 2)}` : ''}`,
     ];
+    const per = perHeroHTML(s, opts);
+    if (per) lines.push(per);
     const shown = (focus || []).filter((c) => s.builds[c] || s.speed[c] !== undefined);
     if (shown.length) {
       lines.push(shown.map((c) => {
@@ -295,7 +322,7 @@
     },
   };
   const topListeners = []; // pages that show the statistics (js/topstats-ui.js)
-  const top = { stats: null, model: null, modelInfo: null, building: null, running: false, stop: false, progress: null };
+  const top = { stats: null, model: null, modelInfo: null, banFit: null, building: null, running: false, stop: false, progress: null };
   const TM = window.E7TopModel;
   /** Fit the model in a worker (the page stays usable); on this thread when a worker cannot start. */
   function fitModel(rows, opts = {}) {
@@ -349,6 +376,33 @@
     }
     return stats ? TM.engine(stats) : null;
   }
+  /**
+   * The ban forecast's two weights (js/banforecast.js calibrate), fitted on the stored Legend / Emperor games and kept
+   * in the database next to the model until the games change. null = too few games (the forecast is then a ranking).
+   */
+  async function loadBanFit(rows, engine) {
+    const BF = window.E7BanForecast;
+    if (!BF || !engine || !engine.ready) return null;
+    let newest = '';
+    for (const r of rows) if (r.date > newest) newest = r.date;
+    const sig = `${rows.length}|${newest}|${TM.FORMAT}|ban1`;
+    try {
+      const saved = await store.kvGet('banfit');
+      if (saved && saved.sig === sig) return saved.fit;
+    } catch (_) { /* older database */ }
+    const topRows = rows.filter((r) => R.GRADES_TOP.includes(r.aGrade) && R.GRADES_TOP.includes(r.bGrade));
+    let fit = null;
+    try {
+      fit = BF.calibrate(engine, topRows.length >= 500 ? topRows : rows, { max: 3000 });
+    } catch (e) {
+      log('ban forecast fit failed', { error: String(e && e.message) });
+    }
+    log('ban forecast fitted', fit || { none: true });
+    try {
+      await store.kvSet('banfit', { sig, fit, at: new Date().toISOString() });
+    } catch (_) { /* only a cache */ }
+    return fit;
+  }
   async function rebuildTop() {
     if (top.building) return top.building;
     top.building = (async () => {
@@ -358,6 +412,7 @@
         top.stats = null;
         top.model = null;
         top.modelInfo = null;
+        top.banFit = null;
         return null;
       }
       const matches = R.toStatsMatches(rows);
@@ -371,6 +426,7 @@
         top.model = null;
         log('top-player model failed', { error: String(e && e.message) });
       }
+      top.banFit = top.model ? await loadBanFit(rows, top.model) : null;
       top.modelInfo = top.model ? top.model.meta : null;
       for (const fn of topListeners) fn();
       if (App()) App().renderDraft();
@@ -514,8 +570,9 @@
     const name = (A.store.draft.opponent || '').trim();
     if (!API || !name) return el.classList.add('hidden');
     const e = cached(name);
-    const focus = window.RTALogic.draftView(A.store.draft).picks.opp;
-    if (e && !e.missing) el.innerHTML = `${playerHTML(e, focus)} <button class="btn" id="rec-opp-again" title="Read their games again">↻</button>`;
+    const dv = window.RTALogic.draftView(A.store.draft);
+    const focus = dv.picks.opp;
+    if (e && !e.missing) el.innerHTML = `${playerHTML(e, focus, { owned: A.cache.owned, mine: dv.picks.me })} <button class="btn" id="rec-opp-again" title="Read their games again">↻</button>`;
     else if (state) el.innerHTML = `<span class="src record">official record</span> ${esc(name)}: ${esc(state)}`;
     else if (e && e.missing) el.innerHTML = `<span class="src record">official record</span> ${esc(name)}: no player with exactly this name was found. <button class="btn" id="rec-opp-again">Try again</button>`;
     else el.innerHTML = `<span class="src record">official record</span> <button class="btn" id="rec-opp-go">Look up ${esc(name)} on the record site</button>`;
@@ -543,7 +600,11 @@
     const first = pf === null ? '' : ` · you move first in about <b>${Math.round(pf * 100)}%</b>`;
     if (v.picks.me.length === 5 && v.picks.opp.length === 5 && !v.postbans.me.length && !v.postbans.opp.length) {
       const b = M.bans(v.picks.me, v.picks.opp, meFirst);
-      if (b.rows.length) extra = ` · best ban <b>${esc(hero(b.rows[0].code))}</b> (${b.rows[0].pp > 0 ? '+' : '−'}${Math.abs(b.rows[0].pp).toFixed(1)} pp)${b.theirBan ? `, they will likely ban your <b>${esc(hero(b.theirBan))}</b>` : ''}`;
+      // their likely ban: the ban forecast's chances when they are fitted (DEVLOG #127), else the hero whose loss hurts most
+      const f = A.banForecast ? A.banForecast() : null;
+      const fr = f && f.kind === 'chance' && f.rows[0] && f.rows[0].model ? f.rows[0] : null;
+      const likely = fr ? `<b>${esc(hero(fr.code))}</b> (${Math.round(fr.model.p * 100)}%)` : b.theirBan ? `<b>${esc(hero(b.theirBan))}</b>` : '';
+      if (b.rows.length) extra = ` · best ban <b>${esc(hero(b.rows[0].code))}</b> (${b.rows[0].pp > 0 ? '+' : '−'}${Math.abs(b.rows[0].pp).toFixed(1)} pp)${likely ? `, they will likely ban your ${likely}` : ''}`;
     }
     el.innerHTML = `<span class="src top">top players</span> Model: <b>${Math.round(wr * 100)}%</b> win chance for you with the board as it stands${first}${extra} <small>(${M.meta.games.toLocaleString()} top-player games, equal skill and gear assumed)</small>`;
     el.classList.remove('hidden');
@@ -596,7 +657,7 @@
 
   window.E7RecordsApp = {
     available: () => !!API, cfg, saveCfg, findMe, importMine, lookup, cached, profileFor, playerHTML, updateTop, rebuildTop,
-    stopTop: () => (top.stop = true), topStats: () => top.stats, topModel: () => top.model, onTop: (fn) => topListeners.push(fn), modelFor, storedSeasons, seasons, seasonName, _autoTop: () => autoTop(), seasonOfRow: (r) => R.seasonOf(r.season),
+    stopTop: () => (top.stop = true), topStats: () => top.stats, topModel: () => top.model, banFit: () => top.banFit || null, onTop: (fn) => topListeners.push(fn), modelFor, storedSeasons, seasons, seasonName, _autoTop: () => autoTop(), seasonOfRow: (r) => R.seasonOf(r.season),
     names: { artifact, hero, set: (t) => R.setName(t) }, topGames: () => store.battles(), topState: () => ({ running: top.running, progress: top.progress, modelVia: top.modelVia || '' }), _store: store,
   };
   renderCard();

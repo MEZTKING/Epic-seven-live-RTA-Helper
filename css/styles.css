@@ -790,3 +790,11 @@ details.more-tools > .card, details.more-tools > .cards { margin-top: 10px; }
 .pve-heroes li { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .pve-setup h3 .hint { font-weight: 400; margin-left: 6px; }
 #pve-new-content { width: 280px; }
+/* rta: ban forecast, opponent per hero (#127) */
+.banfc-table td, .banfc-table th { padding: 3px 8px; vertical-align: middle; }
+.banfc-table th .src { font-size: 11px; }
+.banfc-table tr.banfc-guard td { opacity: .6; }
+.banfc-line { margin-top: 4px; }
+.oph { display: inline; }
+.oph-few { opacity: .5; }
+.pl-record { margin-top: 12px; }

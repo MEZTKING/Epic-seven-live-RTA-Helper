@@ -525,12 +525,71 @@
     if (tilt) box.innerHTML = `<b>${s.streak.n} losses in a row.</b> Today: ${s.today.wins}-${s.today.games - s.today.wins}. A short break often helps.`;
   }
 
+  // ------------------------------------------------------- ban forecast
+  /*
+   * Which of MY five the opponent will likely ban (js/banforecast.js, DEVLOG #127), once all ten picks are known and
+   * until their ban is in. Three sources side by side, never mixed: 'top players' (the model, chances fitted on the
+   * stored games), 'official record' (this opponent's own bans), 'learned' (opponents' bans in my matches).
+   */
+  function banForecast() {
+    const BF = window.E7BanForecast;
+    const d = store.draft;
+    const v = L.draftView(d);
+    if (!BF || v.picks.me.length !== 5 || v.picks.opp.length !== 5 || [...v.picks.me, ...v.picks.opp].some((c) => L.isUnseen(c))) return null;
+    const s = store.settings;
+    const RA = window.E7RecordsApp;
+    const engine = s.useTopPlayers !== false && RA && RA.topModel ? RA.topModel() : null;
+    const rec = s.useRecordProfile !== false && RA && (d.opponent || '').trim() ? RA.cached(d.opponent) : null;
+    try {
+      return BF.forecast({
+        mine: v.picks.me,
+        enemy: v.picks.opp,
+        meFirst: d.firstPick === 'me',
+        engine: engine && engine.ready ? engine : null,
+        fit: engine && RA.banFit ? RA.banFit() : null,
+        record: rec && !rec.missing && rec.bans ? { name: rec.name, bans: rec.bans } : null,
+        matches: s.useLearned ? cache.enabledMatches : null,
+        nameOf,
+      });
+    } catch (_) {
+      return null; // a forecast is extra: the draft works without it
+    }
+  }
+  function banForecastHTML(f) {
+    if (!f || (!f.kind && !f.rows.some((r) => r.record || r.learned))) return '';
+    const has = (k) => f.rows.some((r) => r[k]);
+    const cols = [has('model') && 'model', has('record') && 'record', has('learned') && 'learned'].filter(Boolean);
+    const SRC = { model: 'top players', record: 'official record', learned: 'learned' };
+    const p100 = (x) => `${Math.round(x * 100)}%`;
+    const cell = (r, k) => {
+      const x = r[k];
+      if (!x) return '<td>—</td>';
+      if (k === 'model') return f.kind === 'chance' ? `<td><b>${p100(x.p)}</b></td>` : `<td title="By what losing it costs you: ${x.lossPp.toFixed(1)} points">#${x.rank}</td>`;
+      return `<td><b>${p100(x.p)}</b> <small${x.seen < 3 ? ' class="oph-few"' : ''}>banned ${x.banned} of ${x.seen}</small></td>`;
+    };
+    const head = cols.map((k) => `<th>${srcBadge(SRC[k])}</th>`).join('');
+    const body = f.rows.map((r) => `<tr><td>${heroChip(r.code)}</td>${cols.map((k) => cell(r, k)).join('')}${has('model') ? `<td>${r.model ? `${p100(r.model.wrIf)}` : '—'}</td>` : ''}</tr>`).join('');
+    const guard = f.guard ? `<tr class="banfc-guard"><td>${heroChip(f.guard)}</td><td colspan="${cols.length + (has('model') ? 1 : 0)}" class="hint">3rd pick: cannot be banned</td></tr>` : '';
+    const fit = f.fit;
+    const why = [];
+    if (f.kind === 'chance' && fit) why.push(`Top players: chances from what each loss costs you by the model and how often top players ban the hero, weighed on ${fit.n.toLocaleString()} stored bans (the most likely hero was the banned one in ${p100(fit.top1)}; an even guess: ${p100(fit.top1Base)}).`);
+    else if (f.kind === 'ranking') why.push('Top players: a ranking by what each loss costs you (chances need more stored top-player games).');
+    if (has('model')) why.push('"If banned": your win chance by the model when they ban that hero and you make your best ban.');
+    if (has('record') || has('learned')) why.push('Their record / your matches: how often that hero was banned when it was on the banned side, shared out among these four (few games count less).');
+    return `<div class="ins banfc" id="ban-forecast"><h4>Ban forecast: which of yours they may ban</h4>
+      <div class="table-wrap"><table class="mini banfc-table"><thead><tr><th>Your hero</th>${head}${has('model') ? '<th>If banned</th>' : ''}</tr></thead><tbody>${body}${guard}</tbody></table></div>
+      ${f.lines.map((l) => `<div class="banfc-line">${srcBadge(l.source)} ${esc(l.text)}</div>`).join('')}
+      <span class="why">${esc(why.join(' '))}</span></div>`;
+  }
+
   // ------------------------------------------------- pairs, risks, warnings
   function renderInsights(step) {
     const d = store.draft;
     const ctx = suggestionContext();
     const v = L.draftView(d);
     const out = [];
+    // their ban, once all ten picks are known and until it is in (DEVLOG #127)
+    if (!v.postbans.opp.length) out.push(banForecastHTML(banForecast()));
     // whole-team plans from the top-player model (js/teamplan.js; DEVLOG #52): what to pick now and what to follow
     // it with, looking over all of my remaining slots; a second, clearly different plan in case the first is spoiled
     const TP = window.E7TeamPlan;
@@ -1467,7 +1526,14 @@
         <div><h3>Prebans</h3><ul class="plain-list">${list(p.prebans.slice(0, 6))}</ul></div>
         <div><h3>First picks</h3><ul class="plain-list">${list(p.firstPicks.slice(0, 6))}</ul></div>
         <div><h3>Postbans your…</h3><ul class="plain-list">${list(p.postbans.slice(0, 6))}</ul></div>
-      </div>${scoutTable(cache.scout.byPlayer.get(selectedPlayer))}`;
+      </div>${recordStrip(selectedPlayer)}${scoutTable(cache.scout.byPlayer.get(selectedPlayer))}`;
+  }
+  /** This player's official record if they were looked up (source 'official record'; their numbers per hero, DEVLOG #127). */
+  function recordStrip(name) {
+    const RA = window.E7RecordsApp;
+    const e = RA && RA.cached ? RA.cached(name) : null;
+    if (!e || e.missing || !e.summary) return '';
+    return `<div class="profile-strip pl-record">${RA.playerHTML(e, [], { owned: cache.owned })}</div>`;
   }
   function scoutTable(map) {
     if (!map || !map.size) return '';
@@ -2038,6 +2104,7 @@
     recordResult,
     recordWalkover,
     suggestionContext,
+    banForecast,
     practiceStart,
     practiceState: () => practice,
     scoutedSpeed,
