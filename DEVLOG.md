@@ -195,7 +195,88 @@ with: …").
 
 ---
 
-<!--GW126-->
+## 2026-12-09 · #126 · Guild War: the war plan on the game; look up all enemies on the record site in one go · this commit (previous: `664ece7`)
+
+**Asked for:** (1) the war plan's "my next attacks" (DEVLOG #114) on the in-game overlay while a Guild War screen is on
+the game, hidden elsewhere, small and click-through, sources named; the pop-out may show it too. (2) One button on the
+Guild War tab that looks up every enemy of the war on the official record site, one at a time with a pause, with
+progress, a Stop, and a short line on every enemy card afterwards.
+
+**Findings**
+- The Guild War readers only speak when what they read changes: the overview and fortress-map readers say nothing while
+  you stay on the same screen. Only the name reader repeats itself (every 2 s). A "Guild War screen is on" signal from
+  their events alone would go out after a while on the overview.
+- The screen detector ('screen:changed') only knows screens the owner taught; untaught screens read as "none".
+- The record site's transport (desktop/records.js) already runs one request at a time, 350 ms apart, with retries.
+  `E7RecordsApp.lookup` checks up to 5 servers by name (on this PC) and reads 3 pages of games.
+- The looked-up players' cache kept only the newest 30: a whole war of enemies (up to 30) would push out the RTA
+  opponents and the first enemies.
+- A test detail: the existing gw-overlay test fakes the watcher's status ("watching") while the Live page's real watcher
+  says "not watching" now and then; under load that race can hide the enemy card (it passes alone; seen once when run
+  with 5 other tests in parallel; not caused by this change).
+
+**Changed**
+- `js/gwplan.js` (pure): `card(plan, { left, nameOf, basis, max, empty })` -> the card's title and lines (my next 1-3
+  attacks: player, fortress, each round with the team to use, attacks left, "From your heroes · <sources>").
+  `GATE0`, `gateStep(st, type, data, now)`, `gateOn(st, now)`: is a Guild War screen on the game? On: a taught Guild War
+  screen (as long as it is on), any Guild War reader's fact, and the new beat of the overview / map readers (20 s each).
+  Off: another taught screen, an RTA draft / battle / gear / arena reader, the standby page, the watcher stopping, 6 s
+  after a Guild War page was left. Events read from a quick snap are skipped.
+- `js/vision/readers/guild-overview.js`, `guild-fortress.js`: a beat `guild:here { screen }` every time they see their
+  screen (not for snaps). `js/vision/core.js`: `guild:here` is not written to the event log; `js/vision/panel.js`: not
+  listed.
+- `js/guild-watch.js`: overlay layer `guild-plan`: the card top left on the game, next to the game's "Guild War" title
+  (x 0.215, y 0.012 of the game), only while the gate is on, "Watch game" runs, the switch is on, and something is
+  planned. `GuildWatch.planGate()` for tests.
+- `js/guild-app.js`: `GuildApp.planNow()` (the same plan as the War plan card; null when no war runs), the War plan
+  card's switch "Show my next attacks on the game" (desktop only; `conn.planOverlay`, default on).
+- `overlay.html`: a card item may carry `cls` (its own look); `css/styles.css` `.ov-plan` (smaller text).
+- `js/guild-pip.js`: the pop-out shows the same plan at the bottom (also why nothing is planned).
+- New pure module `js/gwlookup.js` (`E7GWLookup`): `pending` (who still needs a lookup: each player once, no fresh
+  record (12 h, as records-app); standing defenders first, fortresses in the game's order, the keep last), `summary`
+  (one line: grade, games, win rate, most picked heroes; or "not found"), `progress` ("3 of 12").
+- `js/guild-app.js`: "Look up all enemies (N)" above the enemy cards (`#gw-lookup`, desktop only, only when the record
+  site is available): one player at a time, 1.5 s pause between players on top of the site's own spacing, "Looking up
+  3 of 12: <name>…", Stop (ends the pause at once; the lookup under way finishes), stops by itself after 3 errors in a
+  row, a closing line (done / stopped, how many not found). Each card's record line is now the short summary from the
+  cache with "more" (the whole record, from the cache, no new lookup); "Arena record" works as before.
+  `GuildApp.lookupAll`, `lookupSettings` (pause, a stand-in lookup for tests), `lookupState()`.
+- `js/records-app.js`: the looked-up players' cache keeps the newest 60 (was 30).
+- `guild.html`: `#gw-lookup`, `js/gwlookup.js`.
+
+**Tested**
+- Unit: `tests/gwplan.test.js` +2 (card; gate: readers, beat, away, other modules, screen detector, status, snaps,
+  standby, stop), new `tests/gwlookup.test.js` (2: pending order / dedupe / fresh cache; summary). `npm test`: 263 pass.
+- New `tests/e2e/gw-plan-overlay.e2e.js`: a war with three scouted enemies and 15 geared heroes; the overlay page. The card
+  appears on the overview's beat ("My next attacks · 3 left", 7 lines, drawn top left), goes on an RTA draft, comes back
+  on a player's page (next to the enemy card), stays 2 s after leaving the page and is gone 8 s later; a taught fortress
+  map holds it 25 s+, the RTA lobby (taught) hides it, a snap does not bring it back, gear hides it, the switch hides /
+  shows it, 22 s without a sign hides it; after logging a win: "2 left", 6 lines. The pop-out shows the plan.
+- New `tests/e2e/gw-lookup.e2e.js` (record site stand-in, the real fixture page of games): "Look up all enemies (5)"
+  (one enemy cached an hour ago is skipped), "Looking up 1 of 5: RivalOne…", Stop in the pause after the first ->
+  "Stopped after 1 of 5 … Press again to go on" with "(4)" left; again -> "Done: 4 looked up. 1 not found …"; order
+  RivalOne, RivalTwo, RivalGhost, RivalFour, RivalFive (keep last); never more than 1 request at a time; every card
+  shows "Legend · 10 arena games, 100% won · most picked: …" (or "no player … found"); "more" opens the whole record
+  without a new request.
+- Existing tests, output the same as tests/e2e/expected.log: gw-plan, gw-overlay (alone; see Findings), gw-report,
+  guild-basics, guild-dots, guild-popout-watch, records, web-guild, gw-fortress, gw-autowar, snaps, gw-states,
+  overlay-test.
+- A screenshot of the card over the owner's fortress-map and enemy-page pictures at 1920 wide: clear of the names,
+  portraits and the enemy panel.
+- **Not tested:** Windows / the real game (where the card sits on the owner's screen and how it reads; the real record
+  site with a whole war; how long 30 lookups take: about 3-8 s each plus the pause); the desktop build and its
+  checks (tests/check-all.sh not run, per instructions); the new tests are not in tests/e2e/expected.log yet (the lead
+  runs --accept).
+
+**Open / assumptions**
+- The card shows only when something is planned (no "nothing planned" / "no attacks left" card on the game; the pop-out
+  and the War plan card say why).
+- 20 s hold after the last Guild War sign; a beat comes every 2.5-4 s (×2 on "slow" reading speed).
+- A "not found" player counts as looked up for 12 h (the record site lookup cannot tell "not there" from "the server
+  did not answer" for the name search; errors reading games are counted as "could not be read").
+
+---
+
 ## 2026-12-09 · #125 · Home: daily automatic backup in the desktop app; "This week" line · this commit (previous: `664ece7`)
 
 **Asked for:** (1) the desktop app saves a backup by itself once a day to a folder on the PC and keeps the newest 10;

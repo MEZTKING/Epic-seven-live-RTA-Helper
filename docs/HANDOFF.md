@@ -128,6 +128,7 @@ a link in every page's `.modules` nav (mark it `desktop-only` on `guild.html`) a
 | `js/topstats.js` | `E7TopStats` | Tables of the statistics tab: `overview`, `heroes`, `sortRows`, `partners`, `matchups`, `topPairs`, `topCounters`, `prebans`, `openers`, `builds`, `trends`, `sameBuild`, `turnLists` (DEVLOG #47, #49, #51); `pickNumber`, `atPick`, `atPosition`, `boardBefore`, `kindFilter` (by draft position, element / class filters; #129) |
 | `js/banforecast.js` | `E7BanForecast` | Which of my five the opponent bans: `options` (loss per bannable hero, my win chance if banned), `calibrate` (softmax weights β·loss + γ·log of the usual ban rate, fitted on stored top-player games, needs ≥ 200 bans), `chances`, `banHabits` (a looked-up player's bans), `myBanned` (my matches), `fromCounts`, `forecast` (DEVLOG #127) |
 | `js/weekly.js` | `E7Weekly` | The home page's "This week" line: `build(read, now)` → `{ since, parts: [{ id, label, from, won, lost, text }], guildShared, empty }` from RTA (own matches only), Arena, Guild War (records kept on this PC) and PvE (DEVLOG #125) |
+| `js/gwlookup.js` | `E7GWLookup` | Guild War "Look up all enemies": `pending` (who still needs a record-site lookup, in order), `summary` (one line per enemy card), `progress` (DEVLOG #126) |
 | `js/knowledge.js` | `E7Know` (`E7Knowledge` = built from `RTASources.e7datKnowledge`) | Hero mechanics as their own source 'E7DaT knowledge': `mechanics`, `versus`, `notesFor` (reasons / cautions with E7DaT's record-based filters), `threats`, `builds`, `opener` (DEVLOG #42) |
 | `js/wide.js` | `E7Wide` | RTA pick cards from the heroes' wide portraits (`{code}_l.png`, skins; mirrored on my side): `slotBox`, `patchRect`, `template`, `match`, `isConfident` (DEVLOG #41, method from E7DaT) |
 | `js/draftscreen.js` | `E7Draft` | RTA draft stage: text templates (`matchTemplate`, `tint`), confirmed-card check (`lockScore`), `Tracker` (stage, turn, first pick, picks, pre-bans, held), `toBoard` |
@@ -235,7 +236,7 @@ Since #125 the desktop app also writes a daily backup to `<userData>/backups/orb
 | `localStorage['rta-helper-v2']` | `js/app.js` | RTA store: `official`, `custom`, `fribbels` (roster + `builds`), `fribbelsData`, `notes` (tier, counters, synergies, notes, **tags**, **skills**), `manualOwned`, `mySpeeds` (typed speed per hero, source `my speeds`; wins over gear.txt), `presets`, `matches` (each with `source`), `matchSources`, `meta`, `scouting`, `gameHelp`, `settings` (source switches, `sourceWeights`, …), `draft` (+ `id`, `suggestLog`), `pending`, `sim`, `auto` (calibration `regions`, thresholds, `corrections`, `helpCount`, `crEnd`…). The RTA page reloads it on the `storage` event, because other pages write it too |
 | `localStorage['rta-helper-v1']` | legacy | First version's data; upgraded automatically (`migrateV1`) |
 | `localStorage['rta-gear-v1']` | `js/gear-app.js` | Gear Sorter: `items` (gear.txt inventory; since #88 `design` = the game's design code and `unit` = which copy of the hero, from the auto importer), `scanned` (source `screen`; `fileId` = the gear.txt item it is, #88; such an item counts once in `GearStore.allItems`), `useScanned`, `rules`, `overrides`, `priority` (heroes you are gearing, #86; in order of importance since #95), `skip` (heroes you don't gear, #90; never on both lists), `targets` (per hero, #95), `cleaned` (done ticks, #100) |
-| `localStorage['e7-guild-conn']` | `js/guild-app.js` | `guildCode`, `guildName`, `myName`, Firebase `config`, `shareSpeeds`, `watchBox` |
+| `localStorage['e7-guild-conn']` | `js/guild-app.js` | `guildCode`, `guildName`, `myName`, Firebase `config`, `shareSpeeds`, `watchBox`, `planOverlay` (false = no war plan card on the game, #126) |
 | `localStorage['rta-guild-<code>']` | `js/sync.js` local backend | Guild records when Firebase isn't connected |
 | `localStorage['e7-guild-heroes']` | `js/guild-app.js` | Cache of guild hero notes for other pages (read-only there) |
 | `localStorage['e7-screens']` | `js/screen-watch.js` | Screen fingerprints `[{screen, fp, at}]`, shared by all modules |
@@ -252,7 +253,7 @@ Since #125 the desktop app also writes a daily backup to `<userData>/backups/orb
 | IndexedDB `e7-templates` (store `t`, keys `wide`, `icons`; `round` is no longer written since #63) | `js/vision/readers/rta-draft.js` (wide), `js/vision/icons.js` (round icons + skins) | Computed hero-picture templates kept between app starts: `{ sig, items }` (valid for the same picture list and month); only a cache |
 | `localStorage['e7-records']` | `js/records-app.js` | Official record site settings: `me {world, name, nickNo}`, `autoImport`, `autoScout`, `lastImportAt`, `lastImport`, `top {players, at, season, games, rows}` |
 | `localStorage['e7-records-seasons']` | `js/records-app.js` → `js/app.js` | The record site's season list `{ at, list: [{ code, name, start, end }] }` (oldest first), refreshed once a day |
-| `localStorage['e7-records-players']` | `js/records-app.js` | Looked-up players (newest 30, fresh for 12 h): name, server, grade, summary of their last games (since #127 also `summary.heroes`, `summary.against` and `bans [{ code, seen, banned }]`; older entries lack them until looked up again) |
+| `localStorage['e7-records-players']` | `js/records-app.js` | Looked-up players (newest 60 since #126, was 30; fresh for 12 h): name, server, grade, summary of their last games (since #127 also `summary.heroes`, `summary.against` and `bans [{ code, seen, banned }]`; older entries lack them until looked up again) |
 | IndexedDB `e7-records` (version 2: stores `battles` by `seq`, `players` by `k`, `kv` by `k`) | `js/records-app.js` | Top players' games (parsed rows), the followed players with their newest stored game, and `kv` `model` = `{ sig, stats, at }` (the fitted top-player model, `js/topmodel.js`) plus `model:<season code>` (one season alone, for the statistics page) and `banfit` = `{ sig, fit: { beta, gamma, n, logLoss, logLoss0, top1, top1Base } | null, at }` (the ban forecast's fit, #127) |
 | `<userData>/records/users_<world>.json` (desktop) | `desktop/records.js` | The record site's player list per server, re-downloaded after 3 days |
 | `localStorage['e7-window-frame']` | `js/game-area.js` (`windowFrame`) → `overlay.html` | Where the game is inside the captured window `{x,y,w,h}` fractions (title bar cut), so the overlay lines up at any window size |
@@ -486,7 +487,18 @@ that commit; which desktop checks were run is in the devlog entry.
   "Open the folder with the daily backups". Desktop test `tests/desktop/autobackup.js`.
 - **This week** (#125): home card `#home-week` from `js/weekly.js` (local storage only; a guild shared live keeps its
   records in Firebase, so the line says only attacks kept on this PC are counted).
-- **GW126 placeholder**
+- **War plan on the game** (#126): overlay layer `guild-plan` (`js/guild-watch.js`, top left beside the game's "Guild
+  War" title, click-through, `cls: 'ov-plan'`; `overlay.html` card items may carry `cls`), only while the gate
+  `E7GWPlan.gateStep / gateOn` says a Guild War screen is on (taught GW screen; any Guild War reader fact or the new
+  beat `guild:here { screen }` from the overview / fortress-map readers holds it 20 s; off on another taught screen, RTA /
+  gear / arena readers, standby, watcher stop, 6 s after a GW page was left; snaps skipped), "Watch game" runs, the switch
+  `e7-guild-conn.planOverlay` (default on) and something is planned. `guild:here` is not logged nor listed.
+  `GuildApp.planNow()` gives the card, the overlay and the pop-out (`js/guild-pip.js`) the same plan; `GuildWatch.planGate()`.
+- **Look up all enemies** (#126): `#gw-lookup` on the Guild War tab (desktop only, `E7RecordsApp.available()`):
+  `E7GWLookup.pending` (each player once, none looked up in the last 12 h, standing defenders first, fortresses in game
+  order, keep last) → one at a time through `E7RecordsApp.lookup` with a 1.5 s pause, Stop, stops after 3 errors in a row.
+  Each enemy card shows `E7GWLookup.summary` from the cache, "more" opens the whole record without a request.
+  `GuildApp.lookupAll / lookupSettings / lookupState`. The looked-up players' cache keeps 60 (was 30).
 - **Ban forecast** (#127): `rebuildTop` → `loadModel` → `loadBanFit` (kv `banfit`) → `E7RecordsApp.banFit()` →
   `RTAApp.banForecast()` → panel `#ban-forecast` in the draft insights (all ten picks known, until their ban is in), the
   model line `#top-model-line` (likely ban with %), the overlay post-ban card (`js/auto.js`). Sources apart: top players,
@@ -749,7 +761,7 @@ after `recordResult`). Matches with `teamsFrom: 'cr bar'` get the overall number
   matched to this war's targets, teams with 3 sure heroes saved through `lineupsFromGame`; the rest listed from
   `e7-gw-scoutlog`).
 - `js/gwplan.js` (`E7GWPlan`, pure): `progress`, `myAttacks` (greedy over `E7GWSuggest.suggestBoth` with `exclude`; no
-  hero twice; `conn.heroOnce`), `text`. Card `#war-plan` (`renderPlan` in `js/guild-app.js`).
+  hero twice; `conn.heroOnce`), `text`; since #126 `card`, `GATE0`, `gateStep`, `gateOn` (the overlay card). Card `#war-plan` (`renderPlan` in `js/guild-app.js`).
 
 **Guild War end-of-war report** (DEVLOG #115): `js/gwreport.js` (`E7GWReport`, pure; loaded after `js/guildwar.js`):
 `build(state, warId, { rules, nameOf })` from one war's `attack` / `defense` / `target` records, `text(report)`.

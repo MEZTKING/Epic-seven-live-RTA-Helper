@@ -72,12 +72,14 @@ Can be done without the owner:
    names and servers, large and clear: a second, independent source before a war is started) and the guild hall's
    "Guild War in progress"; on the overview: my attacks left (3/3), both guilds' attack totals, standing defenders
    per fortress (7/7, 4/5, 5/5) → attacks left from the game instead of from logged attacks.
-1. Team plans and the standby note on the in-game overlay (now only in the app window).
+1. Team plans and the standby note on the in-game overlay (now only in the app window). The Guild War plan is on the
+   overlay since DEVLOG #126.
 2. From E7DaT: ~~ban forecast~~ (done, DEVLOG #127), similar-team records, heroes that need a specific ally, the turn-order correction from
    my own matches, "had you built this hero" in the plans.
 3. ~~Statistics tab: what top players pick at a given draft position; element / class filters~~ (done, DEVLOG #129).
 4. Move the old RTA reader (`js/auto.js`) into `js/vision/readers/` (architecture plan, step 1b part 2).
-5. Guild War: look up all enemies of a war on the record site in one go; count attacks left from the game.
+5. Guild War: ~~look up all enemies of a war on the record site in one go~~ (done, DEVLOG #126); count attacks left
+   from the game.
 
 ## New module: PvE & events (first part done, DEVLOG #124)
 
@@ -160,8 +162,9 @@ A module for everything outside PvP: which heroes and which gear setups to use, 
   the top-player update work.
 - [ ] Record site, still to confirm on the owner's PC: import after a real match (delay), twin detection with the
   app's own recording, a full top-player run; then tune the 4 / 12 minute import delays.
-- [ ] Record site ideas: opponent's win rate per hero and against my heroes; Guild War: look up all enemies of a war
-  in one go; show my own habits the way the opponent would see them.
+- [x] Record site: opponent's win rate per hero and against my heroes (DEVLOG #127); Guild War: look up all enemies of
+  a war in one go (DEVLOG #126).
+- [ ] Record site ideas: show my own habits the way the opponent would see them.
 - [ ] Verify on real picking-phase screens: pre-ban icons, hover vs confirmed cards, turn counting (only a BAN screen so far).
 - [x] Keep computed portrait templates between app starts (DEVLOG #43).
 - [ ] Opening rule (E7DaT reads it on Korean screens only), which hero was banned at the end (faded card).
@@ -180,7 +183,7 @@ A module for everything outside PvP: which heroes and which gear setups to use, 
 - [ ] Count attacks left from the game (the map shows who is beaten, not who attacked).
 - [x] War plan from quick snaps (DEVLOG #114): snapped defenses saved by themselves, my attacks with no hero twice.
 - [x] End-of-war report (DEVLOG #115).
-- [ ] War plan, next: the plan on the overlay and the pop-out.
+- [x] War plan on the overlay and the pop-out (DEVLOG #126).
 - [ ] War report, next: the war's final score and each member's attacks used read from the game (needs pictures of those screens).
 - [ ] RTA screens at a wider window: verify the anchors (needs RTA screenshots from the maximized window; see the E7DaT section).
 - [x] Enemy defense panel at a wider window: pinned left (DEVLOG #39).

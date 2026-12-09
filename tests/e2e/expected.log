@@ -275,6 +275,25 @@ overview is not a map: Not a fortress map (no fortress indicator)
 window with title bar [2000,1088] → game {"x":0,"y":18,"w":2000,"h":1070} (expected y 18, h 1070)
 enemy defense (2000×1070): Defense: 6/6 heroes recognised ["Rhianna and Luciella","Lionheart Cermia","Kawerik","Frieren","Lisette","Renoa"]
 errors: []
+== tests/e2e/gw-lookup.e2e.js
+before: official record Look up all enemies (5) · shown: true
+card of the enemy looked up before: official record Emperor · 4 arena games, 25% won · most picked: Ras more
+pause between players: <n> ms
+running: official record Looking up 1 of 5: RivalOne… Stop one player at a time, with a pause
+after the first: official record Looking up 2 of 5: RivalTwo… Stop one player at a time, with a pause
+stopped: official record Look up all enemies (4) Stopped after 1 of 5. Press again to go on.
+looked up so far: ["RivalOne"]
+again: official record All enemies looked up Done: 4 looked up. 1 not found on the record site (the name may be spelled differently there).
+order: ["RivalOne","RivalTwo","RivalGhost","RivalFour","RivalFive"] · requests at the same time, at most: 1 · name lookups 9 · pages of games 4
+   RivalOne: official record Legend · 10 arena games, 100% won · most picked: Rhianna and Luciella, Rinak, Notos more
+   RivalTwo: official record Legend · 10 arena games, 100% won · most picked: Rhianna and Luciella, Rinak, Notos more
+   RivalGhost: official record no player with exactly this name was found
+   RivalKnown: official record Emperor · 4 arena games, 25% won · most picked: Ras more
+   RivalFour: official record Legend · 10 arena games, 100% won · most picked: Rhianna and Luciella, Rinak, Notos more
+   RivalFive: official record Legend · 10 arena games, 100% won · most picked: Rhianna and Luciella, Rinak, Notos more
+"more" on RivalOne: official record RivalOne Global · legend · last 10 arena games, 100% won, first pick in 40%Picks: Rhianna and Luciella 80%, Rinak 60%, Notos 50%, Perfumer Bybli · a new lookup: false
+after: official record All enemies looked up Done: 4 looked up. 1 not found on the record site (the name may be spelled differently there).
+errors: []
 == tests/e2e/gw-offense.e2e.js
 offense: Offense Team vs りょうちゃん: their defense 6/6, your teams 6/6 heroes recognised
   enemy: りょうちゃん · their teams: [["Rhianna and Luciella","Perfumer Byblis","Estelle"],["School Nurse Yulha","Bunny Girl Mafia Yufine","Rinak"]]
@@ -314,6 +333,30 @@ markers now: ["guild-fort:0 []","guild-fort:1 []"] · card closed: true
 after typing "Rival7b" on the game: ["Rival7b","Rival8"]
 snow: page "left" events 0 (0 = never left) · names read 8 · one snowy frame alone counts as the page: true
    defense reader: Defense: 5/6 heroes recognised ["Defense: 4/6 heroes recognised (checking again…)","Defense: 5/6 heroes recognised (checking again…)","Defense: 5/6 heroes recognised"]
+errors: []
+== tests/e2e/gw-plan-overlay.e2e.js
+the plan: {"left":3,"attacks":["Rival2: rounds 1+2","Rival1: rounds 1+2"],"basis":["E7DaT knowledge","guild records","battle records","my notes"]}
+nothing from the game yet: (none) · guild page: Guild War screen no
+the overview is on the game (its reader's beat): "My next attacks · 3 left", 7 lines (drawn at 286,11) · guild page: Guild War screen yes
+    ["1. Rival2 · Darkwood Fortress","   Round 1: Karin, Cartuja, Cecilia","   Round 2: Silk, Mercedes, Kise","2. Rival1 · Stinger Fortress","   Round 1: Vildred, Achates, Aither","   Round 2: Zerato, Cidd, Ras","From your heroes · E7DaT knowledge, guild records, battle records, my notes"]
+an RTA draft is read: (none) · guild page: Guild War screen no
+a player's page (the name reader): "My next attacks · 3 left", 7 lines (drawn at 286,11) · guild page: Guild War screen yes
+   the enemy card next to the name is there too: Rival1
+the page was left (<n> s later): "My next attacks · 3 left", 7 lines (drawn at 286,11) · guild page: Guild War screen yes
+... <n> s later, no other sign: (none) · guild page: Guild War screen no
+the screen detector: a fortress map (taught): "My next attacks · 3 left", 7 lines (drawn at 286,11) · guild page: Guild War screen yes (detector: gw-map)
+... <n> s later (a taught screen holds): "My next attacks · 3 left", 7 lines (drawn at 286,11) · guild page: Guild War screen yes (detector: gw-map)
+the screen detector: the RTA lobby (taught): (none) · guild page: Guild War screen no (detector: rta-lobby)
+a fortress map read from a quick snap: (none) · guild page: Guild War screen no (detector: rta-lobby)
+a gear item after a Guild War sign: "My next attacks · 3 left", 7 lines (drawn at 286,11) · guild page: Guild War screen yes (detector: rta-lobby)
+   ... then gear: (none) · guild page: Guild War screen no (detector: rta-lobby)
+the overview again: "My next attacks · 3 left", 7 lines (drawn at 286,11) · guild page: Guild War screen yes (detector: rta-lobby)
+"Show my next attacks on the game" off: (none) · guild page: Guild War screen yes (detector: rta-lobby)
+... on again: "My next attacks · 3 left", 7 lines (drawn at 286,11) · guild page: Guild War screen yes (detector: rta-lobby)
+<n> s without a Guild War sign: (none) · guild page: Guild War screen no (detector: rta-lobby)
+after logging a win: "My next attacks · 2 left", 6 lines (drawn at 286,11) · guild page: Guild War screen yes (detector: rta-lobby)
+pop-out: ["My next attacks · 2 left","1. Rival1 · Stinger Fortress","Round 1: Silk, Mercedes, Kise","Round 2: Vildred, Corvus, Baal & Sezan","2. Rival2 · Darkwood Fortress","Round 2: Zerato, Cidd, Ras","From your heroes · E7DaT knowledge, guild records, battle records, my notes"]
+the standby page (no war): (none) · guild page: Guild War screen no (detector: rta-lobby)
 errors: []
 == tests/e2e/gw-plan.e2e.js
 war: ["NightOwls:active"]
@@ -518,6 +561,10 @@ backup saved: orbis-lens-backup-<date>.json · keys: e7-arena e7-gear-tab e7-gui
 restore asks first: true · RTA: 3 matches, notes on 0 heroes, 0 team presets | Arena: 1 fights | Guild War: your guild's sharing settings (you are Ann) | 5 settings and data sets in all · 4 of these replace what is on this PC now, 1 are new here. What is replaced cannot be brou
 after the restore: 3 matches logged · 67% wins | 1 fights logged · 1 won
 an RTA-only export is refused: This is an RTA-only export: import it on RTA → Data → Import backup. · dialog open: false
+this week, nothing dated yet: shown: false · automatic backup line shown: false
+this week: RTA 1 won, 1 lost | Arena 1 won, 0 lost | Guild War 1 attack: 1 won, 0 lost · note shown: false
+  guild shared live: Guild War: your guild shares its records online, so only the attacks still kept on this PC are counted here. The Guild War page has them all.
+  mobile hscroll with the week line: false
 errors: []
 == tests/e2e/knowledge.e2e.js
 status: Your pick (2 left)
@@ -565,23 +612,29 @@ test card shown: {"card":" ✓ The overlay is workingSuggestions, enemy speeds, 
 after <n> s, card gone: true
 errors: []
 == tests/e2e/pve.e2e.js
-content to start with: Hunt | Limited event | Advent | Dimensional Exploration | Otherworldly Breach | Trial of Constellation | Strategic Archive | Abyss · active in the app bar: PvE
-stages of Hunt: All Wyvern Golem Banshee Azimanak Caides
-a wrong hero name: Not a hero name: Nobody Real
-setups: [
- "Two heroes Wyvern 13 my notes Ras speed 140+ yours 150Mercedes You can field it No runs logged yetClearedFailedUndo lastEditDelete",
- "Slow and safe Wyvern 13 my notes Ras speed 160+ yours 150 · tank, counter setMercedes Vildred manual on wave 2 You do not own: Vildred No runs logged yetClearedFailedUndo lastEditDelete"
+ "health 12,000+"
 ]
-after three runs: red · 1 failed (67%) learnedClearedFailedUndo lastEditDelete · 2 setups · 3 runs logged (2 cleared)
-after "Undo last": 100%) learnedClearedFailedUndo lastEditDelete
-edit fills the form: Slow and safe · 160 · Edit setup my notes
-after the edit: Slow and safe Wyvern 13 my notes Ras speed 150+ yours 150 · tank, counter setMercedes manual on wave 2 You can field it No runs logged yetClearedFaile
-stage Golem: No setup for Hunt · Golem yet. Write one below.
-added and renamed: Hunts · form for it: New setup for Hunts my notes
-removed again: 8 contents
-kept after a reload: 2 setups · 2 setups · 2 runs logged (2 cleared)
-home card: 2 setups · 2 runs logged · link in the app bar: 1
-in a backup: true
+readiness: Below target: Eligos health 8,259 of 9,000, Arbiter Vildred speed 238 of 240, Arbiter Vildred effectiveness 9% of 30%, Rhianna and Luciella effect resistance 0% of 20%
+stored targets: [{"speed":230,"chc":80,"chd":300,"hp":9000},{"speed":240,"eff":30},{"efr":20},{"hp":12000}]
+edit: more targets open where set: open open open open - · Eligos crit damage 300
+all met: You can field it (stats not known yet for Ras: they come from the gear.txt import on the Gear page, and speed also from the speeds you type on the RTA page.)
+gear link: gear.html#autogear=c1142&pve=…&spd=230&chc=80&chd=300&hp=9000 · per hero: Gear Eligos, Gear Arbiter Vildred, Gear Rhianna and Luciella, Gear Ras
+landed: {
+ "tab": "heroes",
+ "hero": "Eligos",
+ "goal": "damage",
+ "set4": "any",
+ "min": "spd=230 chc=80 chd=300 eff=- efr=- hp=9000",
+ "msg": "Eligos: minimums from the PvE setup (speed 230+, crit chance 80+, crit damage 300+, health 9000+); goal and sets by class.",
+ "row": "PvE setup Crit team · Wyvern 13 my notes: Gear Eligos Gear Arbiter Vildred Gear Rhianna and Luciella Gear Ras Next: Arbiter Vildred Back to PvE",
+ "on": "Gear Eligos"
+}
+auto-gear ran: 1 builds, #1: #1 · Spd 232 · CC 86% · CD 350% · Atk 3400 · HP 9005
+stepped to Arbiter Vildred: Arbiter Vildred · spd=240 chc=- chd=- eff=30 efr=- hp=- · Gear Arbiter Vildred · s Next: Rhianna and Luciella Back to PvE
+auto-gear ran: 5 builds, #1: #1 · Spd 232 · CC 81% · CD 272% · Atk 3139 · HP 7903
+with a remembered target: speed SpeedSet · spd=240 chc=- chd=- eff=30 efr=- hp=- · Arbiter Vildred: minimums from the PvE setup (speed 240+, effectiveness 30+); goal and sets from this hero's remembered target.
+a broken link: tab heroes · hero field: ""
+the PvE store was not changed by the Gear page: 4 setups
 mobile hscroll: false
 errors: []
 == tests/e2e/records.e2e.js
@@ -590,12 +643,13 @@ matches: {"n":10,"sources":["official record"],"first":["win","Rival01",5,5,"opp
 import again: Read 10 games: 0 new, 0 already recorded by the app. · matches 10
 learned from them: Rhianna and Luciella 6-0 for me
 opponent panel: official record Rival01 Korea · legend · last 10 arena games, 100% won, first pick in 40%Picks: Rhianna and Luciella 80%, Rinak 60%, Notos 50%, Perfumer Byblis 40%, Boss Arunka 30%, Frieren 20%Pre-bans: Zio 100%, Harsetti 100% · First picks: Notos 75%, Rhianna and Luciella 25% · Usually fastest: Rinak 40%, Rhianna and Luciella 3
+  per hero: Their win rate with: Rhianna and Luciella won 6 of 6 (100%), Rinak won 4 of 4 (100%) · 22 heroes, against 28, bans known for 28
 servers tried for the opponent: ["find world_global","find world_eu","find world_asia","find world_kor"]
 predicting the opponent's pick: ["Rival01 picked it in 80% of their last 10 arena games (+4)"]
 with their pick on the board: Rhianna and Luciella: A Symbol of Unity + Might / Speed (4 of 8 games) · starts at ~96% CR
 top players: Done: 9 players, 10 new games. · 9 games in the statistics, 45 heroes
 lookups made in total: 21
-Guild War enemy card: official record Rival01 Korea · legend · last 10 arena games, 100% won, first pick in 40%Picks: Rhianna and Luciella 80%, Rinak 60%, Notos 50%, Perfumer Byblis 40%, Boss Arunka 30%, Frieren 20%Pre-bans: Zio 100%, Harsetti 100% · First picks: Notos 75%, Rhianna and Luciella 25% · Usually fastest: Rinak 40%, Rhianna and Luciella 30%Rhianna and Luciella: A Symbol of Unity + Might / Speed (4 of 8 games) · starts at ~96% 
+Guild War enemy card: official record Rival01 Korea · legend · last 10 arena games, 100% won, first pick in 40%Picks: Rhianna and Luciella 80%, Rinak 60%, Notos 50%, Perfumer Byblis 40%, Boss Arunka 30%, Frieren 20%Pre-bans: Zio 100%, Harsetti 100% · First picks: Notos 75%, Rhianna and Luciella 25% · Usually fastest: Rinak 40%, Rhianna and Luciella 30%Their win rate with: Rhianna and Luciella won 6 of 6 (100%), Rinak won 4 of 4 (100%), No
 errors: []
 == tests/e2e/rta-art.e2e.js
 1) versus screen: versus · Profile art read · event names: []
@@ -712,9 +766,9 @@ hero pictures: 458 wide portraits · 392 round icons + 67 skins · from: game ic
    RTA page: opponent "Rival_77" · for fun: "same guild as you" · Played for fun (same guild as you: Rival_77). The match will be kept in History but not counted in your statistics or in what the app learns. Count it
    the same bar with no arena draft before it: No arena match going on · events: 0
 8) after the result screen: {"matches":[{"result":"win","source":"auto","opponent":"Rival_77","fun":true,"why":"same guild as you","bansUnknown":false,"iBanned":"Aubade Ludwig","theyBanned":"Auxiliary Lots","pre":4,"picks":10}],"counted":0,"walkovers":0,"draftActions":0,"nextFun":null}
-   History: {"card":"Played for fun1kept in the list below, not counted above and","counted":"Matches (enabled sources)0","row":"auto for fun (same guild as you) · not counted <date>, <time> ","button":"Count it"}
+   History: {"card":"Played for fun1kept in the list below, not counted above and","counted":"Matches (enabled sources)0","row":"auto for fun (same guild as you) · not counted <date>, <time> ·","button":"Count it"}
    after "Count it": {"card":"(no card)","counted":"Matches (enabled sources)1","row":"auto <date>, <time> · They picked first","button":"For fun"}
-   after "For fun" again: {"card":"Played for fun1kept in the list below, not counted above and","counted":"Matches (enabled sources)0","row":"auto for fun (marked by you) · not counted <date>, <time> · Th","button":"Count it"}
+   after "For fun" again: {"card":"Played for fun1kept in the list below, not counted above and","counted":"Matches (enabled sources)0","row":"auto for fun (marked by you) · not counted <date>, <time> · The","button":"Count it"}
 errors: []
 == tests/e2e/rta-pictures.e2e.js
 watcher saved a picture: true
