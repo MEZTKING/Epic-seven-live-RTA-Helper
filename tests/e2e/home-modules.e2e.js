@@ -10,7 +10,7 @@ const { chromium } = require('playwright');
 const SP = OUT;
 (async () => {
   const b = await chromium.launch();
-  const ctx = await b.newContext({ viewport: { width: 1280, height: 860 } });
+  const ctx = await b.newContext({ viewport: { width: 1280, height: 860 }, acceptDownloads: true });
   const p = await ctx.newPage();
   const errs = [];
   p.on('pageerror', (e) => errs.push(e.message));
@@ -38,6 +38,36 @@ const SP = OUT;
   const m = await ctx.newPage();
   await m.setViewportSize({ width: 390, height: 844 });
   for (const f of ['index.html', 'rta.html', 'gear.html', 'guild.html']) { await m.goto(BASE + f); console.log('mobile', f, 'hscroll:', await m.evaluate(() => document.documentElement.scrollWidth > innerWidth)); if (f !== 'gear.html') await m.screenshot({ path: SP + `/v7-m-${f.replace('.html', '')}.png` }); }
+  // the set-up checklist (DEVLOG #122) and one backup of everything (DEVLOG #121)
+  await p.goto(BASE + 'index.html');
+  const check = () => p.evaluate(() => ({ count: document.querySelector('#home-check-count').textContent, items: [...document.querySelectorAll('#home-check-list li')].map((l) => `${l.className}: ${l.querySelector('b').textContent}`) }));
+  console.log('set-up list:', JSON.stringify(await check()));
+  await p.evaluate(() => {
+    localStorage.setItem('e7-records', JSON.stringify({ top: { games: 900 } }));
+    localStorage.setItem('e7-arena', JSON.stringify({ fights: [{ result: 'win' }] }));
+    localStorage.setItem('e7-vision-log', '[1]');
+  });
+  await p.reload();
+  console.log('  after the top players\' games:', (await check()).items.filter((x) => x.startsWith('done')).join(' · '), '·', (await check()).count);
+  await p.click('#home-check-list a[href="rta.html#top"]');
+  await p.waitForLoadState();
+  await p.waitForTimeout(300);
+  console.log('  its link opens the tab:', await p.$eval('.tab.active', (e) => e.textContent.trim()));
+  await p.goto(BASE + 'index.html');
+  const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#backup-save')]);
+  const file = SP + '/backup-test.json';
+  await dl.saveAs(file);
+  const saved = JSON.parse(__fs.readFileSync(file, 'utf8'));
+  console.log('backup saved:', dl.suggestedFilename().replace(/\d{4}-\d\d-\d\d/, '<date>'), '· keys:', Object.keys(saved.keys).sort().join(' '), '·', await p.textContent('#backup-msg'));
+  // lose the data, then restore it
+  await p.evaluate(() => { localStorage.removeItem('e7-arena'); localStorage.setItem('rta-helper-v2', JSON.stringify({ version: 2, matches: [] })); });
+  await p.setInputFiles('#backup-file', file);
+  console.log('restore asks first:', await p.$eval('#backup-dialog', (d) => d.open), '·', (await p.$$eval('#backup-what li', (els) => els.map((e) => e.textContent))).join(' | '), '·', (await p.textContent('#backup-what .hint')).slice(0, 90));
+  await Promise.all([p.waitForNavigation(), p.click('#backup-go')]);
+  console.log('after the restore:', await p.$$eval('#st-rta, #st-arena', (e) => e.map((x) => x.textContent).join(' | ')));
+  __fs.writeFileSync(file, '{"version":2,"matches":[]}');
+  await p.setInputFiles('#backup-file', file);
+  console.log('an RTA-only export is refused:', await p.textContent('#backup-msg'), '· dialog open:', await p.$eval('#backup-dialog', (d) => d.open));
   console.log('errors:', errs);
   await b.close();
 })();

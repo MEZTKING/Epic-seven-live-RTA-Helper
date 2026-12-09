@@ -76,20 +76,34 @@
     </div>
 
     <div class="cards" style="margin-top:20px">
-      <div class="card">
-        <h3>Getting started</h3>
-        <ol class="hint" style="padding-left:18px;margin:0">
-          <li>Export <b>gear.txt</b> from the Fribbels optimizer (<a href="https://github.com/RexQian/Fribbels-Epic-7-Optimizer" target="_blank" rel="noopener">RexQian fork</a>) and import it in <b>RTA → Data</b> or <b>Gear</b>. It's shared by both.</li>
-          <li>Pick the game window once (<b>Game window → Pick the game window</b>). The app then reads the game by itself and draws the overlay on top of it.</li>
-          <li>For Guild War, one person sets up sharing; guildmates without the app use the web page (<a href="docs/GUILD_SETUP.md" target="_blank" rel="noopener">10-minute guide</a>) and sends the invite link.</li>
-        </ol>
+      <div class="card wide2" id="home-check">
+        <h3>Set-up <span id="home-check-count" class="hint"></span></h3>
+        <ul id="home-check-list" class="plain-list check-list"></ul>
+        <p class="hint small">For Guild War, one person sets up sharing; guildmates without the app use the web page (<a href="docs/GUILD_SETUP.md" target="_blank" rel="noopener">10-minute guide</a>).</p>
+      </div>
+      <div class="card" id="home-backup">
+        <h3>Backup</h3>
+        <p class="hint">Everything you entered or the app learned on this PC (RTA, gear, arena, Guild War, taught faces, settings) in one file. Keep it when you reinstall or move to another PC.</p>
+        <div class="btn-row">
+          <button id="backup-save" class="btn primary">Save a backup</button>
+          <label class="btn file-btn">Restore a backup<input id="backup-file" type="file" accept=".json,application/json" hidden /></label>
+        </div>
+        <p id="backup-msg" class="hint"></p>
+        <p class="hint small">Not in the file: saved game pictures and what the app downloads again by itself (top players' games, hero pictures). The file holds your guild's sharing settings: do not post it publicly.</p>
       </div>
     </div>
+    <dialog id="backup-dialog">
+      <h3>Restore this backup?</h3>
+      <div id="backup-what"></div>
+      <div class="btn-row"><span class="spacer"></span><button id="backup-cancel" class="btn">Cancel</button><button id="backup-go" class="btn danger">Replace and reload</button></div>
+    </dialog>
   </main>
   <footer class="foot">Orbis Lens is a fan-made tool. Not affiliated with Smilegate or Epic Seven.</footer>
 
   <script src="js/diag.js"></script>
   <script src="js/ask.js"></script>
+  <script src="js/checklist.js"></script>
+  <script src="js/backup.js"></script>
   <script src="js/home.js"></script>
   <script src="js/sync.js"></script>
 </body>

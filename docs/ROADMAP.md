@@ -208,3 +208,4 @@ A module for everything outside PvP: which heroes and which gear setups to use, 
   to heroes and speeds work without gear.txt.
 - **Default positions for common emulator resolutions,** so calibration can be skipped (needs real screenshots).
 - **Gear check beyond speed** for Guild War dots (effectiveness, crit, HP).
+- Backup (#121): also the pictures kept in the browser's database (saved game pictures, gear pictures, profile art).

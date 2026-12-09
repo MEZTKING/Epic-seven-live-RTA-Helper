@@ -7,7 +7,57 @@ bugs found and fixed, how it was tested, and what is still open. Newest entries 
 
 ---
 
-## 2026-12-09 · #120 · Guild War: the members over the last wars · this commit (previous: `3671e68`)
+## 2026-12-09 · #122 · Home: the set-up checklist · this commit (previous: `aecdf54`; committed with #121)
+
+**Asked for:** idea 4 of the list after #117: a "what is set up, what is missing" list, so it is clear why a
+feature shows nothing.
+
+**Changed**
+- `js/checklist.js` (new, pure): seven steps from what is stored: game window picked (the window, not the whole
+  screen), gear.txt imported, top players' games loaded, own account found in the official records (optional), guild
+  created or joined, sharing switched on (optional), name set. Each open step says what it switches on and where.
+- `index.html`, `js/home.js`: the "Set-up" card replaces "Getting started"; every step links to its page. The Live
+  card's status line says whether the game window is picked (it still spoke of teaching screens).
+- `js/app.js`: `rta.html#top`, `#data`, … open that tab (links from the list).
+
+**Tested**
+- `tests/checklist.test.js` (2 tests), `tests/e2e/home-modules.e2e.js`. Full check: see the commit of #124.
+
+**Not tested**
+- "Pick the game window" being ticked in the real desktop app (the browser test has no game window).
+
+---
+
+## 2026-12-09 · #121 · One backup of everything on this PC · this commit (previous: `aecdf54`)
+
+**Asked for:** idea 5 of the list after #117: one file to save and restore all data.
+
+**Findings**
+- RTA → Data → Export saves the RTA store only. Gear, arena, the guild's settings and local records, taught faces,
+  named gear designs and all settings live under their own storage keys (docs/HANDOFF.md, Storage).
+- Not worth saving: what is downloaded or worked out again (top players' games, hero pictures, caches, the watcher's
+  log, queues of things just read). The pictures in the browser's database (saved game pictures, gear pictures,
+  profile art) are large and left out for now.
+
+**Changed**
+- `js/backup.js` (new, pure): `pack` (every `rta-` / `e7-` key except logs, caches and queues, stored text kept as it
+  is, so the sources stay separate), `parse` (refuses other files with a reason, drops keys that do not belong),
+  `summary` (what is in it, in words), `plan` (what is replaced / added / left alone).
+- `index.html`, `js/home.js`: "Backup" card on the home page: "Save a backup" (a `.json` file) and "Restore a backup",
+  which first shows what the file holds and what it replaces, then replaces only the keys in the file and reloads.
+- The file holds the guild's sharing settings: the card says not to post it publicly.
+
+**Tested**
+- `tests/backup.test.js` (4 tests), `tests/e2e/home-modules.e2e.js` (save, lose data, restore, a wrong file).
+
+**Not tested / open**
+- Saving the file in the real Windows app (the same download mechanism as RTA → Data → Export, which works there).
+- After a restore, restart the app once: the game watcher runs in its own window and only the home page reloads.
+- Pictures (saved game pictures, gear pictures, profile art) are not in the file: on the roadmap.
+
+---
+
+## 2026-12-09 · #120 · Guild War: the members over the last wars · `aecdf54` (previous: `3671e68`)
 
 **Asked for:** idea 2 of the list after #117: per member, across the last wars, attacks used, win rate and who
 leaves attacks unused.

@@ -31,10 +31,76 @@
 
   const g = read('e7-guild-conn');
   set('st-guild', g && g.guildCode ? `${g.guildName || 'Guild'} · ${g.config ? 'shared live' : 'this device only'}${g.myName ? ` · you are ${g.myName}` : ''}` : 'Create or join your guild');
-  let screens = [];
+  const D = window.E7Desktop;
+  let cap = null;
   try {
-    screens = JSON.parse(localStorage.getItem('e7-screens') || '[]');
-  } catch (_) { /* none */ }
-  const kinds = new Set(screens.map((x) => x.screen)).size;
-  set('st-live', kinds ? `${kinds} of 6 screens taught` : 'Teach your game screens to switch on automation');
+    cap = D && D.capture ? D.capture() : null;
+  } catch (_) { /* older desktop build */ }
+  set('st-live', cap ? (cap.chosen && cap.mode === 'window' ? `Watching ${cap.name || 'the game window'}` : 'Pick the game window (menu: Game window)') : 'Reads the game in the desktop app');
+
+  // ---- set-up checklist (DEVLOG #122; js/checklist.js) ---------------------------------------------------------------
+  const esc = (t) => String(t === undefined || t === null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  function renderCheck() {
+    const C = window.E7Checklist;
+    const list = document.getElementById('home-check-list');
+    if (!C || !list) return;
+    let c2 = cap;
+    try {
+      c2 = D && D.capture ? D.capture() : cap;
+    } catch (_) { /* keep */ }
+    const c = C.build(read, { desktop: true, capture: c2 });
+    set('home-check-count', c.missing ? `${c.missing} step${c.missing === 1 ? '' : 's'} left` : 'all done');
+    list.innerHTML = c.items
+      .map((i) => `<li class="${i.done ? 'done' : i.optional ? 'opt' : 'todo'}"><span class="ck" aria-hidden="true">${i.done ? '✓' : '○'}</span><div><a href="${esc(i.href)}"><b>${esc(i.title)}</b></a>${i.optional && !i.done ? ' <span class="hint">(optional)</span>' : ''}${i.done ? '' : `<div class="hint">${esc(i.why)} <span class="where">${esc(i.where)}</span></div>`}</div></li>`)
+      .join('');
+  }
+  renderCheck();
+  if (D && D.onCapture) D.onCapture(renderCheck);
+  addEventListener('storage', renderCheck);
+
+  // ---- one backup of everything (DEVLOG #121; js/backup.js) ----------------------------------------------------------
+  const B = window.E7Backup;
+  const msg = (t) => set('backup-msg', t);
+  const $ = (id) => document.getElementById(id);
+  if (B && $('backup-save')) {
+    const entries = () => Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)]);
+    $('backup-save').addEventListener('click', () => {
+      let ver = '';
+      try {
+        ver = D && D.version ? D.version() : '';
+      } catch (_) { /* unknown */ }
+      const b = B.pack(entries(), { appVersion: ver });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(b)], { type: 'application/json' }));
+      a.download = `orbis-lens-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      msg(`Saved: ${B.summary(b).slice(-1)[0]}.`);
+    });
+    let pending = null;
+    $('backup-file').addEventListener('change', async (e) => {
+      const f = e.target.files[0];
+      e.target.value = '';
+      if (!f) return;
+      const p = B.parse(await f.text());
+      if (!p.ok) return msg(p.error);
+      pending = p.backup;
+      const plan = B.plan(pending, Object.keys(localStorage));
+      $('backup-what').innerHTML = `<p>Made on <b>${esc(new Date(pending.at).toLocaleString())}</b>${pending.appVersion ? ` with version ${esc(pending.appVersion)}` : ''}. It holds:</p>
+        <ul>${B.summary(pending).map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
+        <p class="hint">${plan.replace.length} of these replace what is on this PC now, ${plan.add.length} are new here${plan.untouched.length ? `, ${plan.untouched.length} other data sets on this PC stay as they are` : ''}. What is replaced cannot be brought back: save a backup of this PC first if unsure.</p>`;
+      $('backup-dialog').showModal();
+    });
+    $('backup-cancel').addEventListener('click', () => $('backup-dialog').close());
+    $('backup-go').addEventListener('click', () => {
+      if (!pending) return;
+      try {
+        for (const [k, v] of Object.entries(pending.keys)) localStorage.setItem(k, v);
+      } catch (err) {
+        $('backup-dialog').close();
+        return msg('Could not restore everything (storage full?): ' + err.message);
+      }
+      location.reload();
+    });
+  }
 })();

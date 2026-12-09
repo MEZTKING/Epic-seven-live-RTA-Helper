@@ -767,3 +767,12 @@ details.more-tools > .card, details.more-tools > .cards { margin-top: 10px; }
 .mw-table td.zero { color: var(--loss); }
 .mw-table .thin { opacity: .45; }
 .mw-table .rv { font-size: 12px; margin-left: 6px; }
+/* home: set-up checklist and backup (DEVLOG #121, #122) */
+.check-list li { display: flex; gap: 10px; align-items: flex-start; }
+.check-list .ck { flex: none; width: 18px; text-align: center; font-weight: 700; color: var(--muted); }
+.check-list li.done .ck { color: var(--win); }
+.check-list li.todo .ck { color: var(--accent); }
+.check-list li.done a { color: var(--muted); }
+.check-list a { text-decoration: none; color: var(--text); }
+.check-list a:hover { text-decoration: underline; }
+.check-list .where { white-space: nowrap; color: var(--text); }

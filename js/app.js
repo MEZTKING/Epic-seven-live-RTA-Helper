@@ -381,6 +381,13 @@
       render();
     }),
   );
+  // a link from another page straight to a tab (rta.html#top, #data: the home page's set-up list, DEVLOG #122)
+  const openHashTab = () => {
+    const btn = document.querySelector(`.tab[data-tab="${CSS.escape(location.hash.slice(1))}"]`);
+    if (btn && location.hash.length > 1) btn.click();
+  };
+  addEventListener('hashchange', openHashTab);
+  setTimeout(openHashTab, 0);
   const RENDER = {
     draft: () => renderDraft(),
     speed: () => renderSpeed(),

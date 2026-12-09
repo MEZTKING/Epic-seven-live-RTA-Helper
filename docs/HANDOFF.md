@@ -681,6 +681,12 @@ when fitted on this PC: hero, pairs, hero-vs-hero) and E7DaT knowledge (`notesFo
 'guild records' (`RTAGuildWar.heroAttackRecord`), 'battle records' (#107: every battle window read, any guild:
 `js/gwbattles.js`, `localStorage['e7-gw-battles']`, also "Beaten in other battles by" on each team) and 'my notes' (👍 / 👎 per hero, `localStorage['e7-gw-heroprefs']`).
 
+**Backup of everything** (DEVLOG #121): `js/backup.js` (`E7Backup.pack / parse / summary / plan`), card on the home page
+(`js/home.js`); every `rta-` / `e7-` localStorage key except the `SKIP` list (logs, caches, queues); IndexedDB is not in it.
+A new storage key holding the owner's data is included by itself; a new cache / queue key must be added to `SKIP`.
+**Set-up checklist** (DEVLOG #122): `js/checklist.js` (`E7Checklist.build(read, { desktop, capture })`), "Set-up" card on
+the home page; `rta.html#<tab>` opens a tab.
+
 **Guild War members over the last wars** (DEVLOG #120): `js/gwmembers.js` (`E7GWMembers.build(state, { rules, last })`,
 `text`), card `#members-wars` on Guild War → Members (`renderMembersWars` in `js/guild-app.js`); "thin" wars (under a
 third of the attacks logged) are not counted as unused attacks.
