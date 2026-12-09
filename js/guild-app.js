@@ -201,6 +201,7 @@
     renderStandby();
     renderPending();
     renderNote();
+    renderLookup();
     $('#war-select').innerHTML = state.wars.length
       ? state.wars.map((w) => `<option value="${esc(w.id)}" ${w.id === warId ? 'selected' : ''}>vs ${esc(w.enemyGuild)}${w.season ? ' · ' + esc(w.season) : ''} · ${esc(String(w.startedAt || '').slice(0, 10))}${w.status === 'done' ? ' (finished)' : ''}</option>`).join('')
       : '<option value="">No wars yet</option>';
@@ -869,6 +870,14 @@
   $('#targets').addEventListener('click', (e) => {
     const b = e.target.closest('[data-record]');
     if (b) showRecord(b.dataset.record);
+    const more = e.target.closest('[data-record-more]');
+    if (more) {
+      // the whole record from the cache (no new lookup)
+      recordFull.add(more.dataset.recordMore);
+      const t = state.targets.find((x) => x.id === more.dataset.recordMore);
+      const out = document.querySelector(`[data-record-out="${CSS.escape(more.dataset.recordMore)}"]`);
+      if (t && out) out.innerHTML = recordLine(t);
+    }
     const u = e.target.closest('[data-unbeaten]');
     if (u) {
       const t = state.targets.find((x) => x.id === u.dataset.unbeaten);
@@ -1030,19 +1039,25 @@
   }
   // The official record site (js/records-app.js): an enemy's arena habits, and how the heroes of their defense are built
   // in their arena games (artifact + sets, start CR). Their Guild War build can differ; it is labelled as arena data.
+  // A card shows one short line from the cache (grade, win rate, most picked heroes; DEVLOG #126) and the whole record
+  // after "Arena record" or "more".
+  const recordFull = new Set(); // target ids with the whole record open
   function recordLine(t) {
     const RA = window.E7RecordsApp;
     const e = RA && RA.cached(t.player);
     if (!e) return '';
     if (e.missing) return '<span class="src record">official record</span> no player with exactly this name was found';
     const focus = (t.teams || []).flatMap((tm) => tm.heroes || []).filter(Boolean);
-    return RA.playerHTML(e, focus);
+    const LK = window.E7GWLookup;
+    if (recordFull.has(t.id) || !LK) return RA.playerHTML(e, focus);
+    return `<span class="src record">official record</span> ${esc(LK.summary(e, { nameOf }))} <button class="link" data-record-more="${esc(t.id)}" title="Their picks, pre-bans and how the heroes of this defense are built in their arena games">more</button>`;
   }
   async function showRecord(id) {
     const RA = window.E7RecordsApp;
     const t = state.targets.find((x) => x.id === id);
     const out = document.querySelector(`[data-record-out="${CSS.escape(id)}"]`);
     if (!RA || !t || !out) return;
+    recordFull.add(id);
     out.innerHTML = '<span class="src record">official record</span> looking up…';
     try {
       await RA.lookup(t.player, { force: true, pages: 5, onStep: (s) => (out.innerHTML = `<span class="src record">official record</span> ${esc(s)}`) });
@@ -1051,6 +1066,93 @@
       return;
     }
     out.innerHTML = recordLine(t);
+  }
+  // ---- look up all enemies of the war on the record site (DEVLOG #126; js/gwlookup.js) ------------------------------
+  // Desktop only. Every enemy of the war shown that has no fresh record yet, ONE AT A TIME: the site's transport
+  // (desktop/records.js) spaces its requests itself, and a pause between players comes on top. Can be stopped; each
+  // card gets its short line as soon as that player is done.
+  const lookupSettings = { pause: 1500, lookup: null }; // (tests: a shorter pause, a stand-in lookup)
+  const lookupRun = { running: false, stop: false, war: null, done: 0, total: 0, current: '', found: 0, missing: 0, failed: 0, ended: '' };
+  const lookupReady = () => !!(window.E7RecordsApp && window.E7RecordsApp.available() && window.E7GWLookup);
+  function lookupPending() {
+    if (!lookupReady() || !warId) return [];
+    const war = state.wars.find((w) => w.id === warId);
+    return window.E7GWLookup.pending(GW.warSummary(state, warId, rules()).targets, { cached: window.E7RecordsApp.cached, forts: fortsOf(war) });
+  }
+  function renderLookup() {
+    const el = $('#gw-lookup');
+    if (!el) return;
+    const show = lookupReady() && !!warId && state.targets.some((t) => t.warId === warId && t.player);
+    el.classList.toggle('hidden', !show);
+    if (!show) return;
+    const L = lookupRun;
+    const LK = window.E7GWLookup;
+    const badge = '<span class="src record">official record</span>';
+    if (L.running) {
+      el.innerHTML = `${badge} <b>Looking up ${LK.progress(Math.min(L.done + 1, L.total), L.total)}</b>${L.current ? `: ${esc(L.current)}…` : ''} <button class="btn" id="gw-lookup-stop">${L.stop ? 'Stopping…' : 'Stop'}</button> <span class="hint">one player at a time, with a pause</span>`;
+      return;
+    }
+    const n = lookupPending().length;
+    const ended = L.ended && L.war === warId ? `<span class="hint">${esc(L.ended)}</span>` : '';
+    el.innerHTML = `${badge} <button class="btn" id="gw-lookup-all" ${n ? '' : 'disabled'} title="Each enemy's arena habits from the official record site (grade, win rate, most picked heroes), one player at a time with a pause. Sent: a player number and server.">${n ? `Look up all enemies (${n})` : 'All enemies looked up'}</button> ${ended}`;
+  }
+  /** The short record line on every card of this player (after their lookup). */
+  function refreshRecordOut(name) {
+    for (const t of state.targets.filter((x) => x.warId === warId && GW.playerKey(x.player) === GW.playerKey(name))) {
+      const out = document.querySelector(`[data-record-out="${CSS.escape(t.id)}"]`);
+      if (out) out.innerHTML = recordLine(t);
+    }
+  }
+  async function lookupAll() {
+    const RA = window.E7RecordsApp;
+    if (lookupRun.running || !lookupReady()) return;
+    const names = lookupPending();
+    if (!names.length) return renderLookup();
+    Object.assign(lookupRun, { running: true, stop: false, war: warId, done: 0, total: names.length, current: '', found: 0, missing: 0, failed: 0, ended: '' });
+    renderLookup();
+    let errorsInRow = 0;
+    let lastError = '';
+    for (const [i, name] of names.entries()) {
+      if (lookupRun.stop) break;
+      lookupRun.current = name;
+      renderLookup();
+      try {
+        const e = await (lookupSettings.lookup || RA.lookup)(name, { pages: 3 });
+        if (e) lookupRun.found++;
+        else lookupRun.missing++;
+        errorsInRow = 0;
+      } catch (err) {
+        lookupRun.failed++;
+        lastError = err.message || String(err);
+        // the site does not answer: stop instead of trying every other player too
+        if (++errorsInRow >= 3) lookupRun.stop = true;
+      }
+      lookupRun.done++;
+      if (warId === lookupRun.war) refreshRecordOut(name);
+      if (lookupRun.done < names.length && !lookupRun.stop) {
+        // the pause before the next player (Stop ends it at once)
+        lookupRun.current = names[i + 1];
+        renderLookup();
+        const until = Date.now() + lookupSettings.pause;
+        while (Date.now() < until && !lookupRun.stop) await new Promise((r) => setTimeout(r, Math.min(100, until - Date.now())));
+      }
+    }
+    const L = lookupRun;
+    const stopped = L.done < L.total;
+    L.ended = `${stopped ? `Stopped after ${L.done} of ${L.total}.` : `Done: ${L.total} looked up.`}${L.missing ? ` ${L.missing} not found on the record site (the name may be spelled differently there).` : ''}${L.failed ? ` ${L.failed} could not be read${lastError ? ` (${lastError})` : ''}.` : ''}${stopped ? ' Press again to go on.' : ''}`;
+    L.running = false;
+    L.current = '';
+    if (activeTab === 'war') renderWar();
+    else renderLookup();
+  }
+  if ($('#gw-lookup')) {
+    $('#gw-lookup').addEventListener('click', (e) => {
+      if (e.target.closest('#gw-lookup-all')) lookupAll();
+      if (e.target.closest('#gw-lookup-stop')) {
+        lookupRun.stop = true;
+        renderLookup();
+      }
+    });
   }
   // Hero mechanics (js/knowledge.js, source 'E7DaT knowledge'): what a defense brings, and what it does to my team
   const KNOW = () => window.E7Knowledge || null;
@@ -1275,7 +1377,7 @@
             ${x.teams.map((tm) => `<div class="gw-plan-team"><span class="hint">Round ${tm.no}: ${tm.defense.map(nameOf).map(esc).join(', ')}</span> <b>←</b> ${tm.attack.map(chip).join('')} <button class="btn" data-attack="${esc(t.id)}" data-team="${tm.no}">Log attack</button></div>`).join('')}</div>`;
         })
         .join('');
-    const basis = [topModelNow && 'top players', KNOW() && 'E7DaT knowledge', 'guild records', 'battle records', 'my notes'].filter(Boolean).map((b) => SRC_BADGE[b] || `<span class="src fribbels">${b}</span>`).join(' ');
+    const basis = planBasis().map((b) => SRC_BADGE[b] || `<span class="src fribbels">${b}</span>`).join(' ');
     el.innerHTML = `<h3>War plan <span class="spacer"></span><button class="btn" id="plan-copy" title="The enemy side as text, to paste in your guild's chat">Copy enemy defenses as text</button></h3>
       <div><b>Scouted:</b> ${pr.scouted} of ${pr.total} defenders with both teams${pr.partly ? ` · ${pr.partly} partly` : ''}${pr.unscouted ? ` · ${pr.unscouted} not yet` : ''} · ${pr.cleared} cleared${fortLine ? ` <span class="hint">(${fortLine})</span>` : ''}${saved ? ` <span class="hint">· ${saved} saved from snaps</span>` : ''}</div>
       ${lookHtml}
@@ -1284,7 +1386,24 @@
       ${mine}
       ${once && used.length ? `<div class="hint">Already used this war (not planned again): ${used.map(nameOf).map(esc).join(', ')}</div>` : ''}
       <label class="hint"><input type="checkbox" id="plan-once" ${once ? 'checked' : ''} /> A hero attacks only once per war</label>
+      <label class="hint desktop-only"><input type="checkbox" id="plan-overlay" ${conn.planOverlay !== false ? 'checked' : ''} /> Show my next attacks on the game (only on Guild War screens, while "Watch game" is on)</label>
       <div id="plan-msg" class="hint"></div>`;
+  }
+  /** The sources the plan is worked out from (named on the card, on the game and in the pop-out). */
+  const planBasis = () => [topModelNow && 'top players', KNOW() && 'E7DaT knowledge', 'guild records', 'battle records', 'my notes'].filter(Boolean);
+  /**
+   * My next attacks for the game overlay and the pop-out (DEVLOG #126; js/guild-watch.js, js/guild-pip.js): the same
+   * plan as the War plan card. null when no war is running.
+   */
+  function planNow() {
+    const war = state.wars.find((w) => w.id === warId);
+    if (!war || war.status === 'done' || !window.E7GWPlan) return null;
+    const R0 = rules();
+    const sum = GW.warSummary(state, warId, R0);
+    const left = (sum.members.find((m) => GW.playerKey(m.name) === GW.playerKey(me())) || {}).left ?? R0.attacksPerMember;
+    const plan = left > 0 ? myPlan(sum, left) : [];
+    const empty = myHeroes().length < 3 ? 'The app does not know your geared heroes (import your gear.txt on the Gear page).' : '';
+    return { left, plan, basis: planBasis(), empty };
   }
   if ($('#war-plan')) {
     $('#war-plan').addEventListener('click', async (e) => {
@@ -1312,6 +1431,12 @@
       }
     });
     $('#war-plan').addEventListener('change', (e) => {
+      if (e.target.id === 'plan-overlay') {
+        conn.planOverlay = e.target.checked;
+        saveConn();
+        for (const fn of listeners) fn(); // (the overlay card follows at once: js/guild-watch.js)
+        return;
+      }
       if (e.target.id !== 'plan-once') return;
       conn.heroOnce = e.target.checked;
       saveConn();
@@ -1831,6 +1956,10 @@
     openTargetWith: (seen) => openTarget(null, seen),
     defenseFromSnap,
     openReport,
+    planNow,
+    lookupAll,
+    lookupSettings,
+    lookupState: () => ({ ...lookupRun }),
     attackIdeas,
     ideaLine,
     battleLine,

@@ -87,6 +87,9 @@
       const kind = G.barKind(rgba, W, H, { x: pr.x * W, y: pr.y * H, w: pr.w * W, h: pr.h * H });
       if (kind.kind !== 'overview') return ctx.note(kind.kind === 'map' ? 'Not the overview (a fortress map)' : 'Not the overview (no shield / swords switch)');
       const side = kind.side;
+      // "still on the overview" (DEVLOG #126: the war plan card on the game is shown only on Guild War screens; the
+      // names are published only when they change). Not for a quick snap: that picture is not what is on the game now.
+      if (!(ctx.source && ctx.source.snapId)) ctx.publish('guild:here', { screen: 'gw-overview' });
       const st0 = read();
       const have = st0[side] && st0[side].filter(Boolean).length === 3 && st0.enemyGuild;
       if (have && lastRead.side === side && Date.now() - lastRead.at < 60000) {

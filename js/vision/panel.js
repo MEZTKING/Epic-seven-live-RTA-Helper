@@ -29,6 +29,7 @@
       case 'gear:hero-linked': return `Gear: ${d.hero} · ${d.linked} of ${d.slots} items known`;
       case 'gear:grid-gone': return null;
       case 'gear:grid-judged': return `Gear: ${d.read} items on the screen (${d.added} new) · ${Object.entries(d.counts || {}).map(([k, n]) => `${n} ${k}`).join(', ')}`;
+      case 'guild:here': return null; // "still on this Guild War screen", every few seconds
       case 'guild:name-read': return d.away ? null : `Guild War: read "${(d.text || '').slice(0, 30)}"`;
       case 'screen:changed': return `Screen: ${d.label || 'other / not taught'}`;
       case 'vision:started': return `Started watching "${d.name}"`;

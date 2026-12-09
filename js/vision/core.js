@@ -19,7 +19,7 @@
   const CHANNEL = 'e7-vision';
   const LOG_KEY = 'e7-vision-log';
   const LOG_MAX = 200;
-  const VOLATILE = /^(vision:status|cmd:|reply$)/;
+  const VOLATILE = /^(vision:status|cmd:|reply$|guild:here$)/; // (guild:here: a beat every few seconds, DEVLOG #126)
 
   function createBus({ channel = null, storage = null, now = () => Date.now(), from = Math.random().toString(36).slice(2, 9) } = {}) {
     const listeners = [];

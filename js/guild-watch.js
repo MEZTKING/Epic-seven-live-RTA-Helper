@@ -542,6 +542,40 @@
   }
   A.onChange(postOverlay);
 
+  // ------------------------------------------------ overlay layer 'guild-plan' (DEVLOG #126)
+  // My next attacks from the war plan (js/gwplan.js card), top left on the game next to the "Guild War" title, and only
+  // while a Guild War screen is on the game: js/gwplan.js gateStep / gateOn, fed with the watcher's events (the screen
+  // detector, the Guild War readers and their "still here" beat, other modules' readers). Click-through like every card.
+  const GP = window.E7GWPlan;
+  let gate = GP ? GP.GATE0 : null;
+  let planShown = false;
+  const gwScreen = () => !!(GP && gate && GP.gateOn(gate, Date.now()));
+  function postPlan() {
+    const O = window.E7Overlay;
+    if (!O || !GP) return;
+    planShown = gwScreen() && watching() && A.conn.planOverlay !== false;
+    const p = planShown && A.planNow ? A.planNow() : null;
+    // only when there is something to do: no card for "nothing planned" or "no attacks left" (the pop-out and the War
+    // plan card say why)
+    if (!p || !p.plan.length) {
+      planShown = false;
+      return O.clear('guild-plan');
+    }
+    const c = GP.card(p.plan, { left: p.left, nameOf: A.nameOf, basis: p.basis, empty: p.empty });
+    O.post('guild-plan', [{ x: 0.215, y: 0.012, w: 0, h: 0, kind: 'card', side: 'right', cls: 'ov-plan', title: c.title, lines: c.lines }]);
+  }
+  if (GP) {
+    bus.on(['guild:*', 'screen:changed', 'vision:status', 'vision:stopped', 'rta:*', 'gear:*', 'arena:*'], (d, evt) => {
+      if (!evt || !evt.type) return;
+      const was = gwScreen();
+      gate = GP.gateStep(gate, evt.type, d, Date.now());
+      if (gwScreen() !== was || gwScreen() !== planShown) postPlan();
+    });
+    // the gate also closes by time (no Guild War sign for a while)
+    setInterval(() => gwScreen() !== planShown && postPlan(), 2000);
+    A.onChange(() => (planShown || gwScreen()) && postPlan());
+  }
+
   function renderScreen() {
     const SW = window.E7Screens;
     const el = $('#gw-screen');
@@ -564,5 +598,5 @@
   });
   $('#gw-watch-box').addEventListener('click', calibrate);
   update();
-  window.GuildWatch = { calibrate, isWatching: watching, onNameRead };
+  window.GuildWatch = { calibrate, isWatching: watching, onNameRead, planGate: () => ({ ...gate, on: gwScreen(), shown: planShown }) };
 })();

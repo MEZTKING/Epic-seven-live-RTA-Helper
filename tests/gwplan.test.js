@@ -71,3 +71,68 @@ test('text: by fortress, cleared marks, assigned member, unknown teams as "?"', 
   const txt = P.text(st, { enemyGuild: 'Foes', forts: ['Stinger', 'Vortex'], nameOf: (c) => c.toUpperCase() });
   assert.deepStrictEqual(txt.split('\n'), ['Guild War vs Foes: enemy defenses', '', 'Stinger', '✓ A (keep) | R1 ✓: C1, C2, C3 | R2 ✓: C4, C5, C6', '', 'Vortex', '• B → Ann | R1: C1, C2, C3 | R2: ?']);
 });
+
+// DEVLOG #126: the plan on the game
+test('card: my next attacks with the team per round, the sources; none left; nothing planned', () => {
+  const plan = [
+    { target: { player: 'RivalOne', tower: 'Stinger' }, teams: [{ no: 1, attack: ['a', 'b', 'c'] }, { no: 2, attack: ['d', 'e', 'f'] }] },
+    { target: { player: 'RivalTwo', tower: 'Vortex', keep: true }, teams: [{ no: 2, attack: ['g', 'h', 'i'] }] },
+    { target: { player: 'RivalThree' }, teams: [{ no: 1, attack: ['j', 'k', 'l'] }] },
+    { target: { player: 'RivalFour' }, teams: [{ no: 1, attack: ['m', 'n', 'o'] }] },
+  ];
+  const c = P.card(plan, { left: 4, nameOf: (x) => x.toUpperCase(), basis: ['top players', 'guild records'] });
+  assert.strictEqual(c.title, 'My next attacks · 4 left');
+  assert.deepStrictEqual(c.lines, ['1. RivalOne · Stinger', '   Round 1: A, B, C', '   Round 2: D, E, F', '2. RivalTwo · Vortex (keep)', '   Round 2: G, H, I', '3. RivalThree', '   Round 1: J, K, L', 'From your heroes · top players, guild records']);
+  assert.strictEqual(P.card(plan, { left: 1, max: 1 }).lines.length, 3);
+  assert.match(P.card(plan, { left: 0 }).title, /no attacks left/);
+  assert.match(P.card([], { left: 2 }).lines[0], /Nothing planned yet/);
+});
+
+test('gate: on Guild War screens only (screen detector, readers, their beat), off elsewhere', () => {
+  let st = P.GATE0;
+  const step = (type, data, now) => (st = P.gateStep(st, type, data, now));
+  assert.strictEqual(P.gateOn(st, 0), false);
+  // a Guild War reader: on, for 20 s without another sign
+  step('guild:fortress', { fort: 'Stinger' }, 1000);
+  assert.strictEqual(P.gateOn(st, 5000), true);
+  assert.strictEqual(P.gateOn(st, 22000), false);
+  // the overview / map readers' beat keeps it on
+  step('guild:here', { screen: 'gw-map' }, 20000);
+  assert.strictEqual(P.gateOn(st, 35000), true);
+  // the map was left: off 6 s later unless something else comes
+  step('guild:fortress', { away: true }, 36000);
+  assert.strictEqual(P.gateOn(st, 38000), true);
+  assert.strictEqual(P.gateOn(st, 43000), false);
+  step('guild:name-read', { text: 'RivalOne' }, 44000);
+  assert.strictEqual(P.gateOn(st, 45000), true);
+  // another module's screen: off at once (the RTA reader's "idle" says nothing)
+  step('rta:stage', { stage: 'idle' }, 46000);
+  assert.strictEqual(P.gateOn(st, 46000), true);
+  step('rta:stage', { stage: 'pick' }, 47000);
+  assert.strictEqual(P.gateOn(st, 47000), false);
+  step('guild:forts', { side: 'enemy' }, 48000);
+  step('gear:item', {}, 49000);
+  assert.strictEqual(P.gateOn(st, 49000), false);
+  // the screen detector: a taught Guild War screen holds without a time limit; another screen ends it
+  step('screen:changed', { screen: 'gw-overview' }, 50000);
+  assert.strictEqual(P.gateOn(st, 500000), true);
+  step('vision:status', { watching: true, screen: 'gw-overview' }, 500000);
+  step('vision:status', { watching: true, screen: null }, 600000); // (a status without a screen changes nothing)
+  assert.strictEqual(P.gateOn(st, 900000), true);
+  // a page opened while a Guild War screen is on: the watcher's status says which
+  assert.strictEqual(P.gateOn(P.gateStep(P.GATE0, 'vision:status', { watching: true, screen: 'gw-map' }, 1), 99999), true);
+  assert.strictEqual(P.gateOn(P.gateStep(st, 'vision:status', { watching: false, screen: 'gw-map' }, 1), 2), false);
+  step('screen:changed', { screen: 'rta-lobby' }, 900000);
+  assert.strictEqual(P.gateOn(st, 900000), false);
+  // a quick snap's picture says nothing about the game now
+  step('guild:fortress', { fort: 'Stinger', snap: 3 }, 901000);
+  assert.strictEqual(P.gateOn(st, 901000), false);
+  // the standby page (no war) and the watcher stopping: off
+  step('guild:defense', { teams: [] }, 902000);
+  assert.strictEqual(P.gateOn(st, 902000), true);
+  step('guild:standby', {}, 903000);
+  assert.strictEqual(P.gateOn(st, 903000), false);
+  step('guild:defense', { teams: [] }, 904000);
+  step('vision:stopped', {}, 905000);
+  assert.strictEqual(P.gateOn(st, 905000), false);
+});
