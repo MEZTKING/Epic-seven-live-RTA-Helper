@@ -21,7 +21,12 @@
   const sg = (x) => (x === null || x === undefined ? '—' : `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(x).toFixed(1)}`);
   const chip = (c) => `<button class="link ts-hero" data-ts="${esc(c)}">${pic(c)}<span>${esc(name(c))}</span></button>`;
 
-  const view = { sort: 'pick', dir: -1, q: '', min: 50, hero: null, season: '' }; // season '' = what suggestions use
+  // element / role: '' = all (#129); at: draft pick 1..10 of the position view; after: '' | 'opp:<code>' | 'own:<code>'
+  const view = { sort: 'pick', dir: -1, q: '', min: 50, hero: null, season: '', element: '', role: '', at: 1, after: '' }; // season '' = what suggestions use
+  const RR = () => window.RTARoster || { ELEMENT_LABEL: {}, ROLE_LABEL: {} };
+  const heroOf = (c) => (App() && App().cache.byCode ? App().cache.byCode.get(c) : null);
+  const kinds = (rows) => TS.kindFilter(rows, heroOf, { element: view.element, role: view.role });
+  const ORD = ['1st', '2nd', '3rd', '4th', '5th'];
   let cache = { engine: null, rows: null, builds: null, players: 0 };
   let seasonEngine = { code: '', engine: null, loading: false };
   let storedSeasons = [];
@@ -148,6 +153,64 @@
     return out.join('');
   }
 
+  /** Element and class choices for the hero table and the position view (#129). */
+  function kindSelects() {
+    const opts = (labels, cur, all) => `<option value="">${all}</option>${Object.entries(labels).map(([k, v]) => `<option value="${esc(k)}" ${cur === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}`;
+    return `<select id="ts-el" title="Only heroes of this element (the table and “By draft position”)">${opts(RR().ELEMENT_LABEL, view.element, 'All elements')}</select>
+      <select id="ts-role" title="Only heroes of this class (the table and “By draft position”)">${opts(RR().ROLE_LABEL, view.role, 'All classes')}</select>`;
+  }
+
+  let posMemo = { stats: null, key: '' };
+  function positionData(stats, p) {
+    const opp = TS.boardBefore(stats, p, 'opp');
+    const own = TS.boardBefore(stats, p, 'own');
+    const [aBy, aCode] = view.after ? view.after.split(':') : ['', ''];
+    const valid = !!aCode && (aBy === 'opp' ? opp : own).some((x) => x.code === aCode);
+    const after = valid ? [{ code: aCode, by: aBy }] : [];
+    return { opp, own, aBy, aCode, valid, after, res: TS.atPosition(stats, p, { after }) };
+  }
+
+  /** What top players pick at one place of the draft, optionally after a hero was picked (#129). */
+  function byPosition(stats) {
+    const p = TS.atPick(view.at) || TS.atPick(1);
+    const opt = (first) => [0, 1, 2, 3, 4].map((s) => {
+      const n = TS.pickNumber(first, s);
+      return `<option value="${n}" ${view.at === n ? 'selected' : ''}>${first ? 'Picking first' : 'Picking second'}: your ${ORD[s]} pick · draft pick ${n}</option>`;
+    }).join('');
+    // the drafts table can hold tens of thousands of games: work out once per model / position / "after" choice
+    const key = `${view.at}|${view.after}`;
+    if (posMemo.stats !== stats || posMemo.key !== key) posMemo = { stats, key, ...positionData(stats, p) };
+    const { opp, own, aBy, aCode, valid, after, res } = posMemo;
+    const group = (list, by, label) => {
+      if (!list.length) return '';
+      const top = list.slice(0, 30);
+      if (valid && aBy === by && !top.some((x) => x.code === aCode)) top.push(list.find((x) => x.code === aCode));
+      return `<optgroup label="${esc(label)}">${top.map((x) => `<option value="${by}:${esc(x.code)}" ${valid && aBy === by && aCode === x.code ? 'selected' : ''}>${esc(name(x.code))} (${pct(x.rate)} of drafts)</option>`).join('')}</optgroup>`;
+    };
+    const afterSel = opp.length || own.length
+      ? `<label class="inline">after <select id="ts-at-after" title="Only drafts in which this hero was already on the board"><option value="">any earlier picks</option>${group(opp, 'opp', 'Already picked by the opponent')}${group(own, 'own', 'Already picked by you')}</select></label>`
+      : '<span class="hint">nothing is on the board yet (pre-bans aside)</span>';
+    const all = res ? res.rows : [];
+    const shown = kinds(all).slice(0, 16);
+    const max = Math.max(0.01, ...shown.map((r) => r.rate));
+    const FEW = 20;
+    const who = p.first ? 'the player picking first' : 'the player picking second';
+    const row = (r) => `<div class="ts-row${r.n < FEW ? ' ts-few' : ''}" title="${r.n < FEW ? 'Few games: read with care' : ''}">${chip(r.code)}${bar(r.rate, max, pct(r.rate), `${name(r.code)}: ${pct(r.rate, 1)} of these drafts at draft pick ${res.pick}`)}<span class="ts-eff">${r.wr === null ? '<span class="ts-none">—</span>' : div((r.wr - 0.5) * 100, 15, `${who} won ${pct(r.wr, 1)} of the ${r.n} games with ${name(r.code)} here`).replace(/<span class="ts-num">[^<]*<\/span>/, `<span class="ts-num">${pct(r.wr)}</span>`)}</span><span class="ts-n">${r.n.toLocaleString()}</span></div>`;
+    const filtered = view.element || view.role ? ` · ${kinds(all).length} of ${all.length} heroes match the element / class choice` : '';
+    const body = !res || !res.games
+      ? `<div class="hint">No stored draft has this board${after.length ? '; choose “any earlier picks”' : ''}.</div>`
+      : shown.length
+        ? `<div class="ts-at-list">${shown.map(row).join('')}</div>`
+        : '<div class="hint">No hero of this element / class was picked here.</div>';
+    return `<div class="card wide" id="ts-at">
+      <h4>By draft position <span class="hint">what top players pick at one place of the draft (1-2-2-2-2-1 after the pre-bans) · picked here · win rate · games</span></h4>
+      <div class="filters"><label class="inline">Position <select id="ts-at-pick">${opt(true)}${opt(false)}</select></label>${afterSel}
+        <span class="hint" id="ts-at-n">${res ? `${res.games.toLocaleString()} games${after.length ? ` with ${esc(name(aCode))} already picked ${aBy === 'opp' ? 'by the opponent' : 'by you'}` : ''}` : ''}${filtered}</span></div>
+      ${body}
+      <p class="hint">Picked here = share of these drafts with that hero at this pick; win rate = how often ${who} won with it; games = plain count (fewer than ${FEW}: greyed out, read with care).</p>
+    </div>`;
+  }
+
   /** What moved: the biggest changes of the pick rate, newest week against the week before. */
   function movers() {
     const T = cache.trends;
@@ -272,6 +335,7 @@
     let rows = TS.heroes(stats, model).map(withMe);
     const q = view.q.trim().toLowerCase();
     rows = rows.filter((r) => (q ? r.name.toLowerCase().includes(q) : r.games >= view.min || r.prebanAny >= 0.05));
+    rows = kinds(rows);
     rows = TS.sortRows(rows, view.sort, view.sort === 'name' ? -view.dir : view.dir);
     const selRaw = view.hero ? TS.heroes(stats, model).find((r) => r.code === view.hero) : null;
     const sel = selRaw ? withMe(selRaw) : null;
@@ -282,9 +346,11 @@
       ${tiles(o, cache)}
       ${sel ? detail(stats, model, sel) : ''}
       <div class="filters"><input id="ts-q" type="search" placeholder="Search hero…" autocomplete="off" value="${esc(view.q)}" />
+        ${kindSelects()}
         <label class="inline">At least <select id="ts-min">${[10, 50, 150, 400].map((n) => `<option ${view.min === n ? 'selected' : ''}>${n}</option>`).join('')}</select> games</label>
-        <span class="hint">${rows.length} heroes</span></div>
+        <span class="hint">${rows.length} hero${rows.length === 1 ? '' : 'es'}</span></div>
       ${table(rows)}
+      ${byPosition(stats)}
       ${movers()}
       ${lists(stats, model)}`;
     if (keep !== null) {
@@ -337,6 +403,16 @@
     if (e.target.id === 'ts-season') {
       view.season = e.target.value;
       view.hero = null;
+      render();
+    }
+    // element / class (the table and the position view), the position and its "after" hero (#129)
+    const set = { 'ts-el': 'element', 'ts-role': 'role', 'ts-at-after': 'after' }[e.target.id];
+    if (set) {
+      view[set] = e.target.value;
+      render();
+    }
+    if (e.target.id === 'ts-at-pick') {
+      view.at = Number(e.target.value) || 1;
       render();
     }
   });

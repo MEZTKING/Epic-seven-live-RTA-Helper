@@ -224,6 +224,44 @@ const { autoAsk } = require('./_ask.js');
   await p.selectOption('#ts-season', '');
   await p.waitForSelector('#top-stats .ts-table tbody tr');
   console.log('back to the newest:', await tile(0));
+  // by draft position, element / class filters (#129): first-pick players open with O half the time, then take B
+  {
+    const atRows = () => p.evaluate(() => [...document.querySelectorAll('#ts-at .ts-at-list .ts-row')].slice(0, 3).map((r) => r.textContent.replace(/\s+/g, ' ').trim()));
+    const atN = () => p.evaluate(() => document.querySelector('#ts-at-n').textContent.replace(/\s+/g, ' ').trim());
+    console.log('by draft position, pick 1:', JSON.stringify(await atRows()), '·', await atN(), `· planted opener ${names.O} first:`, (await atRows())[0].startsWith(names.O));
+    console.log('  positions offered:', JSON.stringify(await p.$$eval('#ts-at-pick option', (os) => [os[0], os[1], os[5], os[9]].map((o) => o.textContent))), '· "after" hidden at pick 1:', !(await p.$('#ts-at-after')));
+    await p.selectOption('#ts-at-pick', '4');
+    await p.selectOption('#ts-at-after', `own:${O}`);
+    console.log(`  pick 4 after my own ${names.O}:`, JSON.stringify(await atRows()), '·', await atN(), `· ${names.B} first:`, (await atRows())[0].startsWith(names.B));
+    await p.selectOption('#ts-at-pick', '2');
+    await p.selectOption('#ts-at-after', `opp:${O}`);
+    console.log(`  pick 2 after their ${names.O}:`, await atN(), '· rows', await p.locator('#ts-at .ts-at-list .ts-row').count());
+    await p.click(`#ts-at .ts-at-list [data-ts]`);
+    console.log('  a hero there opens its details:', !!(await p.$('#ts-detail')));
+    await p.click('#ts-close');
+    const kind = await p.evaluate((c) => { const h = window.RTAApp.cache.byCode.get(c); return { element: h.element, role: h.role }; }, B);
+    await p.selectOption('#ts-at-pick', '4');
+    await p.selectOption('#ts-at-after', `own:${O}`);
+    await p.selectOption('#ts-el', kind.element);
+    const kindsOk = () => p.evaluate(([el, role]) => {
+      const of = (c) => window.RTAApp.cache.byCode.get(c);
+      const ok = (c) => (!el || of(c).element === el) && (!role || of(c).role === role);
+      const t = [...document.querySelectorAll('#top-stats .ts-table tbody tr[data-ts]')].map((r) => r.dataset.ts);
+      const a = [...document.querySelectorAll('#ts-at .ts-at-list .ts-row [data-ts]')].map((x) => x.dataset.ts);
+      return { table: t.length, tableOk: t.every(ok), at: a.length, atOk: a.every(ok) };
+    }, [kind.element, '']);
+    console.log(`  element ${kind.element}:`, JSON.stringify(await kindsOk()), '·', await atN(), `· ${names.B} still first:`, (await atRows())[0].startsWith(names.B));
+    await p.selectOption('#ts-role', kind.role);
+    const both = await p.evaluate(([el, role]) => {
+      const of = (c) => window.RTAApp.cache.byCode.get(c);
+      const t = [...document.querySelectorAll('#top-stats .ts-table tbody tr[data-ts]')].map((r) => r.dataset.ts);
+      return { table: t.length, ok: t.every((c) => of(c).element === el && of(c).role === role) };
+    }, [kind.element, kind.role]);
+    console.log(`  + class ${kind.role}:`, JSON.stringify(both), '· heroes line:', await p.evaluate(() => document.querySelector('#ts-q').parentElement.querySelector(':scope > .hint').textContent.trim()));
+    await p.selectOption('#ts-el', '');
+    await p.selectOption('#ts-role', '');
+    console.log('  filters off again: table rows', await p.locator('#top-stats .ts-table tbody tr').count());
+  }
 
   // 5) restart: the stored model, no second fit; source off -> no model reasons
   await p.reload();

@@ -15,6 +15,10 @@
  *   trends(rows, opt)                  -> { from, mid, to, gamesNow, gamesBefore, heroes: Map code -> { now, before, delta } } | null
  *   sameBuild(mine, top)               -> { sets, artifact } do my sets / artifact match a top-player build (names)
  *   turnLists(stats, opt)              -> { fastest: [{ code, fast, cr }], needs: [{ code, wr1, wr0, dep, n1, n0 }] }
+ *   pickNumber(first, slot) / atPick(n) -> draft pick 1..10 <-> { first (the first-pick player?), slot 0..4 }  (#129)
+ *   atPosition(stats, pos, opt)        -> what top players pick at one place of the draft (+ "after X was picked")
+ *   boardBefore(stats, pos, by)        -> heroes already picked before that place, most common first
+ *   kindFilter(rows, heroOf, f)        -> rows whose hero has element f.element / class f.role
  */
 (function (root) {
   'use strict';
@@ -217,7 +221,97 @@
     return { fastest, needs };
   }
 
-  const api = { overview, heroes, sortRows, turnLists, partners, matchups, topPairs, topCounters, prebans, openers, builds, trends, sameBuild };
+  // ------------------------------------------------------------------ draft positions (#129)
+  // The draft after the pre-bans: picks alternate 1-2-2-2-2-1. The first-pick player takes draft picks 1, 4, 5, 8, 9,
+  // the second-pick player 2, 3, 6, 7, 10.
+  const AT = { true: [1, 4, 5, 8, 9], false: [2, 3, 6, 7, 10] };
+  // the other player's picks already made when slot i is chosen (as OPP_SEEN in js/topmodel.js)
+  const OPP_SEEN = { true: [0, 2, 2, 4, 4], false: [1, 1, 3, 3, 5] };
+  /** Draft pick number 1..10 of a player's slot (0..4). */
+  const pickNumber = (first, slot) => AT[!!first][slot] || null;
+  /** Draft pick 1..10 -> { first, slot } (null when out of range). */
+  function atPick(n) {
+    for (const first of [true, false]) {
+      const slot = AT[first].indexOf(Number(n));
+      if (slot >= 0) return { first, slot };
+    }
+    return null;
+  }
+  const posOf = (pos) => {
+    const p = pos && pos.pick ? atPick(pos.pick) : pos;
+    return p && p.slot >= 0 && p.slot < 5 ? { first: !!p.first, slot: p.slot } : null;
+  };
+
+  /** Walk the drafts table of the model (stats.drafts: first-pick side's 5, second side's 5, first side won, weight x1000). */
+  function eachDraft(stats, fn) {
+    const d = (stats && stats.drafts) || {};
+    const codes = d.codes || [];
+    const code = (k) => (k === null || k === undefined || k < 0 ? null : codes[k] || null);
+    const F = d.F || [];
+    for (let i = 0; i < F.length; i++) {
+      fn((F[i] || []).map(code), ((d.S || [])[i] || []).map(code), (d.wf || [])[i] === 1, d.w && d.w[i] !== undefined ? d.w[i] / 1000 : 1);
+    }
+  }
+  /** The board just before `p`: { own: that player's earlier picks, opp: the other player's, hero: the pick there }. */
+  function boardOf(fp, sp, p) {
+    const [mine, theirs] = p.first ? [fp, sp] : [sp, fp];
+    return { own: mine.slice(0, p.slot), opp: theirs.slice(0, OPP_SEEN[p.first][p.slot]), hero: mine[p.slot] || null };
+  }
+  const listBy = (b, by) => (by === 'own' ? b.own : by === 'opp' ? b.opp : [...b.own, ...b.opp]);
+  const meets = (b, after) => (after || []).every((x) => !x || !x.code || listBy(b, x.by).includes(x.code));
+
+  /**
+   * What top players pick at one place of the draft. pos = { first: true | false, slot: 0..4 } or { pick: 1..10 }.
+   * opt.after = [{ code, by: 'opp' | 'own' | 'any' }]: only drafts where those heroes were already picked before it.
+   * Only games where the first pick is known (the model's drafts table: Legend / Emperor, recent games weigh more).
+   * -> { pick, first, slot, games (plain count), weighted, rows: [{ code, rate (weighted share of those games), wr (the
+   *    picking side's weighted win rate), n (plain games), w (weighted games) }] most picked first } | null
+   */
+  function atPosition(stats, pos, opt = {}) {
+    const p = posOf(pos);
+    if (!p) return null;
+    const acc = new Map();
+    let games = 0;
+    let weighted = 0;
+    eachDraft(stats, (fp, sp, wf, w) => {
+      const b = boardOf(fp, sp, p);
+      if (!b.hero || !meets(b, opt.after)) return;
+      games++;
+      weighted += w;
+      if (!acc.has(b.hero)) acc.set(b.hero, { code: b.hero, n: 0, w: 0, won: 0 });
+      const e = acc.get(b.hero);
+      e.n++;
+      e.w += w;
+      if (wf === p.first) e.won += w;
+    });
+    const rows = [...acc.values()].map((e) => ({ code: e.code, rate: weighted ? e.w / weighted : 0, wr: e.w ? e.won / e.w : null, n: e.n, w: e.w })).sort((x, y) => y.w - x.w || y.n - x.n);
+    return { pick: pickNumber(p.first, p.slot), first: p.first, slot: p.slot, games, weighted, rows };
+  }
+
+  /** Heroes already picked before `pos` by 'opp' (the other player), 'own' or 'any': [{ code, n, rate }] most common first. */
+  function boardBefore(stats, pos, by = 'opp') {
+    const p = posOf(pos);
+    if (!p) return [];
+    const cnt = new Map();
+    let games = 0;
+    eachDraft(stats, (fp, sp) => {
+      games++;
+      for (const c of new Set(listBy(boardOf(fp, sp, p), by))) if (c) cnt.set(c, (cnt.get(c) || 0) + 1);
+    });
+    return [...cnt.entries()].map(([code, n]) => ({ code, n, rate: n / games })).sort((x, y) => y.n - x.n);
+  }
+
+  /** Element / class filter. heroOf(code) -> { element, role } (roster keys; the element 'wind' is shown as Earth). */
+  function kindFilter(rows, heroOf, f = {}) {
+    const el = f.element === 'earth' ? 'wind' : f.element;
+    if (!el && !f.role) return rows;
+    return (rows || []).filter((r) => {
+      const h = heroOf(r.code);
+      return !!h && (!el || h.element === el) && (!f.role || h.role === f.role);
+    });
+  }
+
+  const api = { pickNumber, atPick, atPosition, boardBefore, kindFilter, overview, heroes, sortRows, turnLists, partners, matchups, topPairs, topCounters, prebans, openers, builds, trends, sameBuild };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.E7TopStats = api;
 })(typeof self !== 'undefined' ? self : this);

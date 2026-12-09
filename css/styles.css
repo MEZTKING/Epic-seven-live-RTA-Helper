@@ -790,3 +790,13 @@ details.more-tools > .card, details.more-tools > .cards { margin-top: 10px; }
 .pve-heroes li { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .pve-setup h3 .hint { font-weight: 400; margin-left: 6px; }
 #pve-new-content { width: 280px; }
+
+/* top players: by draft position, filters (#129) */
+#ts-at { margin-top: 14px; }
+#ts-at h4 { margin: 4px 0 6px; }
+#ts-at h4 .hint { font-weight: 400; font-size: 12px; margin-left: 6px; }
+#ts-at-after { max-width: 280px; }
+.ts-at-list { columns: 400px 2; column-gap: 28px; }
+.ts-at-list .ts-row { break-inside: avoid; }
+.ts-at-list .ts-row .ts-eff { flex: none; }
+.ts-row.ts-few { opacity: 0.55; }

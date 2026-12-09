@@ -119,3 +119,50 @@ test('topstats: my build against a top-player build (names; order and case do no
   assert.deepEqual(TS.sameBuild({ sets: ['Speed', 'Immunity'], artifact: 'Veritas' }, { sets: ['Speed', 'Hit'], artifact: 'Veritas' }), { sets: false, artifact: true });
   assert.deepEqual(TS.sameBuild({ sets: [], artifact: '' }, { sets: [], artifact: '' }), { sets: false, artifact: false }, 'nothing known is not "the same"');
 });
+
+test('topstats: draft positions 1-10 and a player\'s slots (#129)', () => {
+  assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => { const p = TS.atPick(n); return `${p.first ? 'F' : 'S'}${p.slot}`; }), ['F0', 'S0', 'S1', 'F1', 'F2', 'S2', 'S3', 'F3', 'F4', 'S4']);
+  assert.equal(TS.atPick(11), null);
+  assert.equal(TS.atPick(0), null);
+  assert.equal(TS.pickNumber(true, 2), 5);
+  assert.equal(TS.pickNumber(false, 4), 10);
+});
+
+test('topstats: what top players pick at one place of the draft, and after a hero was picked (#129)', () => {
+  const codes = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K'];
+  const ix = (s) => s.split('').map((c) => codes.indexOf(c));
+  // first-pick side's 5 in pick order, second side's 5, did the first side win, weight x1000
+  const stats = { drafts: { codes, F: [ix('ABCDE'), ix('ACBDE'), ix('BACDE')], S: [ix('FGHIJ'), ix('GFHIJ'), ix('FKHIJ')], wf: [1, 0, 1], w: [1000, 1000, 2000] } };
+  const p1 = TS.atPosition(stats, { pick: 1 });
+  assert.deepEqual([p1.pick, p1.first, p1.slot, p1.games, p1.weighted], [1, true, 0, 3, 4]);
+  assert.deepEqual(p1.rows.map((r) => [r.code, r.rate, r.wr, r.n]), [['A', 0.5, 0.5, 2], ['B', 0.5, 1, 1]], 'same weight: more plain games first');
+  // pick 2 = the second-pick player's first: the win rate is THAT side's (it won only when the first side lost)
+  const p2 = TS.atPosition(stats, { first: false, slot: 0 });
+  assert.equal(p2.pick, 2);
+  assert.deepEqual(p2.rows.map((r) => [r.code, r.rate, r.wr]), [['F', 0.75, 0], ['G', 0.25, 1]]);
+  // "after they opened with A": only the drafts whose first pick was A
+  const after = TS.atPosition(stats, { pick: 2 }, { after: [{ code: 'A', by: 'opp' }] });
+  assert.deepEqual([after.games, after.rows.map((r) => r.code).join('')], [2, 'FG']);
+  assert.equal(TS.atPosition(stats, { pick: 2 }, { after: [{ code: 'A', by: 'own' }] }).games, 0, 'the second-pick player has no earlier pick of its own');
+  // pick 4 (first-pick player's 2nd): the other player has picked twice by then
+  assert.deepEqual(TS.atPosition(stats, { pick: 4 }, { after: [{ code: 'K', by: 'opp' }] }).rows.map((r) => r.code), ['A']);
+  assert.deepEqual(TS.atPosition(stats, { pick: 4 }, { after: [{ code: 'B', by: 'any' }] }).rows.map((r) => r.code), ['A'], 'only the third draft opened with B');
+  assert.deepEqual(TS.boardBefore(stats, { pick: 4 }, 'opp').map((x) => [x.code, x.n]), [['F', 3], ['G', 2], ['K', 1]]);
+  assert.deepEqual(TS.boardBefore(stats, { pick: 1 }, 'opp'), [], 'nothing is on the board before the first pick');
+  // pick 10: the last pick sees everything else
+  const p10 = TS.atPosition(stats, { pick: 10 }, { after: [{ code: 'E', by: 'opp' }, { code: 'I', by: 'own' }] });
+  assert.deepEqual([p10.games, p10.rows[0].code, p10.rows[0].rate], [3, 'J', 1]);
+  assert.equal(TS.atPosition(stats, { pick: 12 }), null);
+  assert.equal(TS.atPosition({}, { pick: 1 }).games, 0, 'no drafts table: no games');
+});
+
+test('topstats: element / class filter (#129)', () => {
+  const H = { A: { element: 'fire', role: 'knight' }, B: { element: 'wind', role: 'manauser' }, C: { element: 'wind', role: 'knight' } };
+  const rows = [{ code: 'A' }, { code: 'B' }, { code: 'C' }, { code: 'X' }];
+  const f = (o) => TS.kindFilter(rows, (c) => H[c], o).map((r) => r.code).join('');
+  assert.equal(f({}), 'ABCX', 'no filter: everything, unknown heroes too');
+  assert.equal(f({ element: 'wind' }), 'BC');
+  assert.equal(f({ element: 'earth' }), 'BC', '"earth" is the roster\'s "wind"');
+  assert.equal(f({ role: 'knight' }), 'AC');
+  assert.equal(f({ element: 'wind', role: 'knight' }), 'C');
+});
