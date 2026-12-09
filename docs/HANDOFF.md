@@ -56,8 +56,8 @@ run the suites first (§6), and one DEVLOG entry per commit.
 4. "Copy report for Claude" (RTA → Auto, Live, Gear, Guild War, or the Developer menu) whenever something misbehaves.
 
 **Good next steps without the owner** (details in `docs/ROADMAP.md`): team plans and standby note on the in-game
-overlay; ban forecast and similar-team records from E7DaT; the correction of turn order from my own matches; the
-statistics tab's "what top players pick at this draft position"; moving the old RTA reader (`js/auto.js`) into
+overlay; similar-team records from E7DaT (the ban forecast is done, #127); the correction of turn order from my own
+matches; moving the old RTA reader (`js/auto.js`) into
 `js/vision/readers/`.
 
 **Things that bite**
@@ -122,10 +122,12 @@ a link in every page's `.modules` nav (mark it `desktop-only` on `guild.html`) a
 | File | Global | Does |
 |---|---|---|
 | `js/ask.js` | `E7Ask` | Questions inside the page (`E7Ask(msg, value)`, `.form(title, fields)`, `.show(msg, text)`). **`window.prompt()` does nothing in Electron**: never use it (`tests/no-prompt.test.js` checks) |
-| `js/records.js` | `E7Records` | Official record site, pure part: `parseBattle` (one game → row), `toMatch` (row → one of my matches), `summary` (a player's habits and builds), seasons (`latestSeason`, `seasonTable`, `seasonForDate`, `seasonOfMatch`), `crawl` (ranking → players → games), `toStatsMatches` (DEVLOG #44, #48) |
+| `js/records.js` | `E7Records` | Official record site, pure part: `parseBattle` (one game → row), `toMatch` (row → one of my matches), `summary` (a player's habits and builds), seasons (`latestSeason`, `seasonTable`, `seasonForDate`, `seasonOfMatch`), `crawl` (ranking → players → games), `toStatsMatches` (DEVLOG #44, #48); `heroRates`, `againstHeroes` (a player's win rate per hero and against my heroes; `summary` also returns `heroes`, `against`; #127) |
 | `js/topmodel.js` | `E7TopModel` | The model on top players' games (port of E7DaT's `stats.py` / `model.py` / `policy.py` / `recommend.py`): `build(rows, opts)` → stored statistics (format 2); `Model` (`logit`, `gain`, `winrate`, `pFirst`, `turnZ`), `Policy` (`slot`, `pair`), `Engine` (`rows`, `prebans`, `firstPicks`, `bans`, `turnInfo`, `speedThreats`); `turnOf`, `select`, `seasonPlan` (DEVLOG #45, #48, #51) |
 | `js/teamplan.js` | `E7TeamPlan` | Whole-team plans (port of the core of E7DaT's `plan.py`): `search(engine, { own, enemy, taken, meFirst, pool })` → choices now + two plans (DEVLOG #52) |
-| `js/topstats.js` | `E7TopStats` | Tables of the statistics tab: `overview`, `heroes`, `sortRows`, `partners`, `matchups`, `topPairs`, `topCounters`, `prebans`, `openers`, `builds`, `trends`, `sameBuild`, `turnLists` (DEVLOG #47, #49, #51) |
+| `js/topstats.js` | `E7TopStats` | Tables of the statistics tab: `overview`, `heroes`, `sortRows`, `partners`, `matchups`, `topPairs`, `topCounters`, `prebans`, `openers`, `builds`, `trends`, `sameBuild`, `turnLists` (DEVLOG #47, #49, #51); `pickNumber`, `atPick`, `atPosition`, `boardBefore`, `kindFilter` (by draft position, element / class filters; #129) |
+| `js/banforecast.js` | `E7BanForecast` | Which of my five the opponent bans: `options` (loss per bannable hero, my win chance if banned), `calibrate` (softmax weights β·loss + γ·log of the usual ban rate, fitted on stored top-player games, needs ≥ 200 bans), `chances`, `banHabits` (a looked-up player's bans), `myBanned` (my matches), `fromCounts`, `forecast` (DEVLOG #127) |
+| `js/weekly.js` | `E7Weekly` | The home page's "This week" line: `build(read, now)` → `{ since, parts: [{ id, label, from, won, lost, text }], guildShared, empty }` from RTA (own matches only), Arena, Guild War (records kept on this PC) and PvE (DEVLOG #125) |
 | `js/knowledge.js` | `E7Know` (`E7Knowledge` = built from `RTASources.e7datKnowledge`) | Hero mechanics as their own source 'E7DaT knowledge': `mechanics`, `versus`, `notesFor` (reasons / cautions with E7DaT's record-based filters), `threats`, `builds`, `opener` (DEVLOG #42) |
 | `js/wide.js` | `E7Wide` | RTA pick cards from the heroes' wide portraits (`{code}_l.png`, skins; mirrored on my side): `slotBox`, `patchRect`, `template`, `match`, `isConfident` (DEVLOG #41, method from E7DaT) |
 | `js/draftscreen.js` | `E7Draft` | RTA draft stage: text templates (`matchTemplate`, `tint`), confirmed-card check (`lockScore`), `Tracker` (stage, turn, first pick, picks, pre-bans, held), `toBoard` |
@@ -224,6 +226,9 @@ Where "the user's device" is: the desktop app's own data folder (Electron `userD
 app keeps its data"): the pages' localStorage and IndexedDB, `config.json`, `records/` (player lists and games
 from the official record site). Developer screenshots: `Pictures\Orbis Lens\<date>`. Nothing of it is in the
 repository. The RTA store (`localStorage['rta-helper-v2']`) also holds `walkovers` since DEVLOG #60.
+Since #125 the desktop app also writes a daily backup to `<userData>/backups/orbis-lens-backup-YYYY-MM-DD.json`
+(same format as the home page's "Save a backup", newest 10 kept, nothing else in the folder touched); `config.json` key
+`autoBackup: { on (default true), lastAt }`.
 
 | Key / place | Owner | Content |
 |---|---|---|
@@ -241,14 +246,14 @@ repository. The RTA store (`localStorage['rta-helper-v2']`) also holds `walkover
 | `localStorage['e7-gear-setbadges-hero']` | `js/vision/readers/hero-gear.js` | Set badges learned on the hero equipment screen from gear.txt (#88), `[{ set, fp }]`; kept apart from the inventory's |
 | `localStorage['e7-gearscan-boxes']` | `js/gear-scan.js` | Own item-panel boxes (fractions of the game area); optional since #74 (built-in positions otherwise) |
 | `localStorage['e7-vision-log']` | `js/vision/core.js` | Last 200 game-watcher facts (`gear:*`, `guild:*`, `screen:changed`, `vision:started/stopped/warning`), shown on the Live / Gear pages |
-| `localStorage['e7-pve']` | `js/pve-app.js` (`E7PvE.normalize`) → `js/home.js` | PvE: `contents [{ id, name, stages }]`, `setups [{ id, contentId, stage, name, heroes, targets { code: { speed, note } }, note }]` (source `my notes`), `runs [{ id, setupId, result: clear / fail, at }]` (source `learned`) |
+| `localStorage['e7-pve']` | `js/pve-app.js` (`E7PvE.normalize`) → `js/home.js` | PvE: `contents [{ id, name, stages }]`, `setups [{ id, contentId, stage, name, heroes, targets { code: { speed, chc, chd, eff, efr, hp, note } }, note }]` (all targets optional whole numbers, #128; source `my notes`), `runs [{ id, setupId, result: clear / fail, at }]` (source `learned`) |
 | `localStorage['e7-arena']` | `js/arena-log.js` (next to the watcher) → `js/arena-app.js`, `js/home.js` | Arena: `now {at, list}`, `defs` (defenses by name, newest 300), `pending` (the fight being set up), `fights` (newest 2000: `{at, opponent, theirPts, defense, mine, result, points, delta}`) |
 | `localStorage['e7-rta-arts']` + IndexedDB `e7-rta-arts` (store `pics`) | `js/vision/readers/rta-art.js`, `js/artstore.js` → RTA History gallery | Opponents' profile art: `[{ id, fp, names: [{ name, n, server, last }], first, last }]` (newest 400) and each art's picture `{ id, jpg, w, h, at }` |
 | IndexedDB `e7-templates` (store `t`, keys `wide`, `icons`; `round` is no longer written since #63) | `js/vision/readers/rta-draft.js` (wide), `js/vision/icons.js` (round icons + skins) | Computed hero-picture templates kept between app starts: `{ sig, items }` (valid for the same picture list and month); only a cache |
 | `localStorage['e7-records']` | `js/records-app.js` | Official record site settings: `me {world, name, nickNo}`, `autoImport`, `autoScout`, `lastImportAt`, `lastImport`, `top {players, at, season, games, rows}` |
 | `localStorage['e7-records-seasons']` | `js/records-app.js` → `js/app.js` | The record site's season list `{ at, list: [{ code, name, start, end }] }` (oldest first), refreshed once a day |
-| `localStorage['e7-records-players']` | `js/records-app.js` | Looked-up players (newest 30, fresh for 12 h): name, server, grade, summary of their last games |
-| IndexedDB `e7-records` (version 2: stores `battles` by `seq`, `players` by `k`, `kv` by `k`) | `js/records-app.js` | Top players' games (parsed rows), the followed players with their newest stored game, and `kv` `model` = `{ sig, stats, at }` (the fitted top-player model, `js/topmodel.js`) plus `model:<season code>` (one season alone, for the statistics page) |
+| `localStorage['e7-records-players']` | `js/records-app.js` | Looked-up players (newest 30, fresh for 12 h): name, server, grade, summary of their last games (since #127 also `summary.heroes`, `summary.against` and `bans [{ code, seen, banned }]`; older entries lack them until looked up again) |
+| IndexedDB `e7-records` (version 2: stores `battles` by `seq`, `players` by `k`, `kv` by `k`) | `js/records-app.js` | Top players' games (parsed rows), the followed players with their newest stored game, and `kv` `model` = `{ sig, stats, at }` (the fitted top-player model, `js/topmodel.js`) plus `model:<season code>` (one season alone, for the statistics page) and `banfit` = `{ sig, fit: { beta, gamma, n, logLoss, logLoss0, top1, top1Base } | null, at }` (the ban forecast's fit, #127) |
 | `<userData>/records/users_<world>.json` (desktop) | `desktop/records.js` | The record site's player list per server, re-downloaded after 3 days |
 | `localStorage['e7-window-frame']` | `js/game-area.js` (`windowFrame`) → `overlay.html` | Where the game is inside the captured window `{x,y,w,h}` fractions (title bar cut), so the overlay lines up at any window size |
 | `localStorage['e7-gw-forts']` | `js/vision/readers/guild-overview.js` → fortress reader, Guild War page | Fortress names per side `{ ours: [3], enemy: [3], side, ourGuild, enemyGuild (this reading only), at }` (read on the overview; also kept on the war record as `forts`) |
@@ -470,6 +475,36 @@ that commit; which desktop checks were run is in the devlog entry.
   tested and what wasn't.
 
 ## 7. Status notes per feature (newest first; §0 has the overview)
+
+**Five features built in parallel** (DEVLOG #125-#129, merged in one commit):
+- **Daily automatic backup** (#125): the game watcher window (`vision.html`, always running, same `e7://app` origin) runs
+  `E7AutoBackup.run()` 10 s after start and every 3 h: IPC `e7:auto-backup` `{ op: 'status' }` → when due (on, last one
+  ≥ 20 h ago) `E7Backup.pack(localStorage)` → `{ op: 'save', text }`; main (`desktop/autobackup.js`: `fileName`, `due`,
+  `pruneList`, `check`, `list`, `save`) writes `.part` then renames, keeps the newest 10, stores `config.autoBackup.lastAt`.
+  Also `{ op: 'set', on }`, `{ op: 'open' }`; only `e7://app/` frames; the folder is built in main. Preload
+  `E7Desktop.autoBackup.status / save / setOn / open`. Home Backup card `#autobackup` (desktop only); menu Orbis Lens →
+  "Open the folder with the daily backups". Desktop test `tests/desktop/autobackup.js`.
+- **This week** (#125): home card `#home-week` from `js/weekly.js` (local storage only; a guild shared live keeps its
+  records in Firebase, so the line says only attacks kept on this PC are counted).
+- **GW126 placeholder**
+- **Ban forecast** (#127): `rebuildTop` → `loadModel` → `loadBanFit` (kv `banfit`) → `E7RecordsApp.banFit()` →
+  `RTAApp.banForecast()` → panel `#ban-forecast` in the draft insights (all ten picks known, until their ban is in), the
+  model line `#top-model-line` (likely ban with %), the overlay post-ban card (`js/auto.js`). Sources apart: top players,
+  official record (the looked-up opponent's `bans`), learned (my matches). The model's "best ban" still assumes they ban
+  the costliest hero, so the two can name different heroes.
+- **Opponent per hero** (#127): `playerHTML(e, focus, { owned, mine })` in `js/records-app.js` adds "Their win rate
+  with" (top 6) and "Against your heroes" (left out on the Guild War page); < 3 games greyed (`.oph-few`). Players tab
+  details show a looked-up player's record strip (`.pl-record`).
+- **PvE → Gear** (#128): `E7PvE.gearLink` → `gear.html#autogear=<code>&pve=<setup id>&spd=&chc=&chd=&eff=&efr=&hp=`;
+  `js/gear-app.js` reads it on load and on `hashchange` (Heroes tab, Auto-gear filled and run at once; goal from the
+  hero's remembered target, else by class), row `#ag-pve` steps through the setup's heroes (reads `e7-pve` only). PvE
+  reads `rta-helper-v2` only (`E7PvE.myHeroes`: owned, speeds, full stats by `E7GearBuild.heroStats`). gear.html loads
+  `js/pve.js`; pve.html loads `js/gearbuild.js`.
+- **Top players by draft position** (#129): card `#ts-at` (selects `#ts-at-pick` = draft pick 1..10, `#ts-at-after` =
+  `opp:<code>` / `own:<code>`) from the model's drafts table (`stats.drafts`, games with a known first pick, model
+  weights; memo per model / position / "after"); element / class selects `#ts-el` / `#ts-role` (roster keys: `wind` =
+  Earth, `assassin` = Thief, `manauser` = Soul Weaver) filter the hero table and that card. `E7TopStatsUI.view` has
+  `element`, `role`, `at`, `after`.
 
 **Seasons** (DEVLOG #48): season list of the record site cached in `localStorage['e7-records-seasons']`
 (`js/records-app.js`, once a day); `E7Records.seasonTable / seasonForDate / seasonOfMatch`. `js/app.js` `derive()`

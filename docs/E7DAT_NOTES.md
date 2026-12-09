@@ -46,7 +46,9 @@ and the drafts table (`build`), `DraftModel` (without turn order and needs), `Po
 `turn_z` / `turn_gain`, `turn_info`, `speed_threats`.
 **Ported in DEVLOG #52 (`js/teamplan.js`):** the core of `plan.py` (`search`, `_alt`, `_show`, the plan part of
 `_detail`) and `Policy.pair`; without the ban-aware value (off in E7DaT), bundles, needs, `_follow`, deny.
-**Not ported:** `_ban_model`, bundles, `players` / `users` tables, `Policy.pair`, `Engine.pairs`,
+**Ported in DEVLOG #127 (`js/banforecast.js`):** `_ban_model` in simplified form: softmax over my four bannable heroes
+with β · (how much losing the hero costs me) + γ · log(its usual ban rate) in place of θ_h; no slot term α[first][slot].
+**Not ported:** bundles, `players` / `users` tables, `Policy.pair`, `Engine.pairs`,
 `enemy_likely` / deny, `build_priority`, `plan.py`, `advisor.py`.
 
 - Row weight: `gw[a_grade] · gw[b_grade]` (legend 1.0, emperor 0.6, others dropped); older than the latest

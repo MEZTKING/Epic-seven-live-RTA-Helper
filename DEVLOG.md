@@ -7,7 +7,268 @@ bugs found and fixed, how it was tested, and what is still open. Newest entries 
 
 ---
 
-## 2026-12-09 · #124 · New module: PvE (your own setups, runs, "can I field it") · this commit (previous: `fd5f855`)
+## 2026-12-09 · #129 · Top players: what they pick at a draft position; element / class filters · this commit (previous: `664ece7`)
+
+*Built in parallel by helper sessions in separate worktrees (#125-#129, the owner asked "go ahead with all, run subagents"), merged here; the conflicts were only in css/styles.css (each kept its own block). Each entry's "Tested" is what the helper ran on its own branch; the combined check is in #129.*
+
+**Asked for:** the next items of the statistics tab (docs/ROADMAP.md): "what top players pick at a given draft
+position" (pick 1 … 10 of the draft, or my pick 1-5 as first / second pick, with pick rate, win rate and sample sizes;
+optionally "after they opened with X"), and element / class filters for the hero table and the new view.
+
+**Findings**
+- The fitted model already keeps every usable draft: `stats.drafts` (js/topmodel.js) = the first-pick player's 5 and
+  the second-pick player's 5 in pick order, whether the first side won, and the game's weight (Legend / Emperor,
+  recent games count more, season blend). Only games where the first pick is known are in it. Using it (not the raw
+  stored games) keeps the view in step with the rest of the tab and with the season choice, and needs no extra read
+  of IndexedDB.
+- Draft order 1-2-2-2-2-1 after the pre-bans: the first-pick player takes draft picks 1, 4, 5, 8, 9, the second-pick
+  player 2, 3, 6, 7, 10. The other player's picks already made at each slot are the same as `OPP_SEEN` in
+  js/topmodel.js (first: 0, 2, 2, 4, 4; second: 1, 1, 3, 3, 5).
+- Hero element / class: `RTAApp.cache.byCode` (official list + newest heroes from fribbels-data), keys of
+  `RTARoster.ELEMENT_LABEL` / `ROLE_LABEL`: the element "Earth" is stored as `wind`, Thief as `assassin`, Soul Weaver
+  as `manauser`.
+- The class `.ts-pos` is already taken (the blue "better" bar), so the new card uses `#ts-at` / `.ts-at-*`.
+
+**Changed**
+- `js/topstats.js` (pure): `pickNumber(first, slot)` / `atPick(n)` (draft pick 1..10 <-> { first, slot }),
+  `atPosition(stats, pos, { after })` -> { pick, first, slot, games, weighted, rows: [{ code, rate, wr, n, w }] }
+  (rate = weighted share of those drafts, wr = the picking side's weighted win rate, n = plain games),
+  `after: [{ code, by: 'opp' | 'own' | 'any' }]` keeps only drafts where that hero was already picked before the
+  position; `boardBefore(stats, pos, by)` (heroes already on the board there, most common first, for the "after"
+  choice); `kindFilter(rows, heroOf, { element, role })` ('earth' accepted for 'wind').
+- `js/topstats-ui.js`: element and class selects in the hero table's filter row (they filter the table and the new
+  card); new card "By draft position" under the hero table: Position select (Picking first: your 1st … 5th pick ·
+  draft pick 1/4/5/8/9; Picking second: … draft pick 2/3/6/7/10), "after" select (heroes already picked by the
+  opponent / by you, most common first with their share of drafts; hidden at pick 1), the top 16 heroes in two
+  columns: pick-rate bar, win-rate bar around 50 %, games; fewer than 20 games greyed out. Follows the season choice.
+  Clicking a hero opens its details as elsewhere on the tab. Results are worked out once per model / position /
+  "after" choice (memo), not on every key press in the search box. "1 hero" instead of "1 heroes".
+- `css/styles.css`: one block at the end, `/* top players: by draft position, filters (#129) */`.
+- Source label: the tab's `top players` label covers it (same data, same page).
+
+**Tested**
+- `tests/topstats.test.js`: 3 new tests (pick numbers 1-10, atPosition with weights / the second side's win rate /
+  "after" by opponent, by own side, by either / boardBefore / pick 10 / no drafts table, kindFilter). `npm test`:
+  262 tests, all pass.
+- `tests/e2e/topmodel.e2e.js` extended (6,000 made-up games, the planted opener O is followed by B): pick 1 shows O
+  first (47 %), pick 4 after my own O shows B first (76 %, 2,795 games), pick 2 after their O, a hero there opens
+  its details, element filter (table rows and card rows all of that element, "4 of 19 heroes match"), element +
+  class, filters off again (40 rows), `errors: []`. Looked at on screenshots (pick 1; pick 6 with "after" and the
+  fire filter: greyed small samples).
+- New lines in the topmodel section of `tests/e2e/expected.log` (not updated here, the lead runs
+  `check-all.sh --accept`):
+  ```
+  by draft position, pick 1: ["ae-WINTER47%54%2,795","Abigail15%59%898","Abyssal Yufine11%55%687"] · 6,000 games · planted opener ae-WINTER first: true
+    positions offered: ["Picking first: your 1st pick · draft pick 1","Picking first: your 2nd pick · draft pick 4","Picking second: your 1st pick · draft pick 2","Picking second: your 5th pick · draft pick 10"] · "after" hidden at pick 1: true
+    pick 4 after my own ae-WINTER: ["Abyssal Yufine76%55%2,127","Abigail4%60%132","Adin3%50%93"] · 2,795 games with ae-WINTER already picked by you · Abyssal Yufine first: true
+    pick 2 after their ae-WINTER: 2,795 games with ae-WINTER already picked by the opponent · rows 16
+    a hero there opens its details: true
+    element dark: {"table":10,"tableOk":true,"at":4,"atOk":true} · 2,795 games with ae-WINTER already picked by you · 4 of 19 heroes match the element / class choice · Abyssal Yufine still first: true
+    + class knight: {"table":1,"ok":true} · heroes line: 1 hero
+    filters off again: table rows 40
+  ```
+
+**Not tested & open**
+- Not run: `tests/check-all.sh` (desktop build) and the other browser tests (only topmodel.e2e.js, which covers the
+  tab). Windows and the owner's real stored games not tested: check RTA → Top players → "By draft position" (pick 1
+  should match the "Opening picks" list) and the element / class selects next to the search box.
+- Only games where the first pick is known count (the model's drafts table); the tiles' "Games in use" can be higher.
+- Pick rate and win rate are weighted like the model (recent games count more); "games" is the plain count. Win rates
+  are plain (not skill-adjusted, not shrunk); small samples are greyed out instead.
+- Within a two-pick turn (picks 2-3, 4-5, 6-7, 8-9) the recorded order of the two is taken as the order picked.
+- Only one "after" hero at a time in the UI (the pure function takes a list). Pre-bans are not a condition (the drafts
+  table has no pre-bans).
+- The filter choices are not remembered across restarts (in-memory `view`, like the sort and the search).
+
+---
+
+## 2026-12-09 · #128 · PvE: more stat targets per hero, "Gear this team" opens Auto-gear · this commit (previous: `664ece7`)
+
+**Asked for:** in a PvE setup, minimums per hero for crit chance, crit damage, effectiveness, effect resistance and
+health as well as speed, checked against my heroes' stats; and a "Gear this team" button that opens Auto-gear on the
+Gear page filled in for the setup's heroes, one after the other.
+
+**Findings:**
+- A full-stat function already exists: `E7GearBuild.heroStats(base, items)` (js/gearbuild.js, DEVLOG #79; the RexQian
+  StatCalculator rules, no artifact / exclusive equipment / imprint). No new stat maths was needed.
+- `RTAGear.computeBuild` (speed) counts only the Speed and Revenge 4-sets; heroStats also Reversal / Weakening. Speed in
+  PvE stays the old source (computeBuild, then the speed typed on the RTA page wins) so nothing changes for speed.
+- gear-app already chooses a goal: `targetOf(code)` = the hero's remembered target, else `AG.goalForRole(role)` (by
+  class). The hand-off uses that.
+
+**Changed:**
+- `js/pve.js`: `STATS` (key, Auto-gear name, label, unit); targets `{ speed, chc, chd, eff, efr, hp, note }` cleaned
+  by one `cleanTarget` in `saveSetup` and `normalize` (positive whole numbers only; unknown keys and heroes not in the
+  team dropped; an old speed-only store still loads). `ready(setup, { owned, speeds, stats })` now returns
+  `short: [{ code, stat, need, have }]` for every stat below its target, `unknown` = heroes with a target stat not
+  known (never counted as short). New: `mine(code, key, ctx)`, `myHeroes(rta, snapshotStats)` (owned + speeds + full
+  stats read from `rta-helper-v2`, base stats = built-in snapshot overlaid with the RTA page's updated ones),
+  `gearMin`, `gearLink(setup, code)`, `readGearLink(hash)`.
+- `pve.html` / `js/pve-app.js`: each hero row of the form has a folded "More targets" (open when one is set); the card
+  shows each target with "yours N" in green / red (tooltip says the source: my speeds, or Fribbels gear.txt without
+  artifact and exclusive equipment); readiness says "Below target: Eligos health 8,259 of 9,000, …" (was "Too slow");
+  "Gear <hero>" link per hero and a "Gear this team" button (first hero). Loads js/gearbuild.js.
+- `gear.html` / `js/gear-app.js`: reads `#autogear=<code>&pve=<setup id>&spd=&chc=&chd=&eff=&efr=&hp=` on load and on
+  `hashchange`: Heroes tab, hero filled, minimums = the setup's targets (empty when none), goal and sets from the
+  hero's remembered target, else goal by class and sets "any"; **runs Auto-gear at once** (no extra click). A row
+  above the form ("PvE setup <name> · <stage> my notes: Gear Eligos | Gear Arbiter Vildred | … Next: … Back to PvE")
+  steps through the team (it reads `e7-pve` read-only). An unknown hero code in the link is ignored. Loads js/pve.js.
+- css: one block at the end, `/* pve: stat targets, gear link (#128) */`.
+
+**Tested:** `npm test` all pass (pve.test.js: 9 tests, 4 new: more targets + old store, readiness with stats and
+unknown, myHeroes from an RTA store, link round trip incl. bad input). `tests/e2e/pve.e2e.js` extended (gear-codes.txt
+imported on the Gear page; targets vs mine, readiness, edit re-opens "More targets", all met with an unknown hero,
+Gear this team landing, stepping to the next hero, remembered target's goal, a broken link, mobile no h-scroll):
+`errors: []`. gear-auto, gear-plans, hero-gear e2e: `errors: []`; gear-auto and gear-plans output identical to
+expected.log; hero-gear differs only in its vision lines' order / extra "stats exactly right" lines, nothing from this
+change (no vision code touched).
+
+**Not tested & open:** Windows / the desktop app (the e7:// scheme with a #hash link should behave like any page,
+not tried); the real game. The pve e2e output changed (cards now show "Gear <hero>" links, "Below target" wording,
+new #128 lines): `tests/e2e/expected.log` needs `--accept` by the lead. Open: should the "Remember as this hero's
+target" on the Gear page also offer to copy back into the PvE setup? (Not done: sources kept apart.)
+
+---
+
+## 2026-12-09 · #127 · RTA: ban forecast (which of my heroes they ban), the opponent's numbers per hero · this commit (previous: `664ece7`)
+
+**Asked for:** (1) before / during the final ban, the chance the opponent bans each of my five picks, from three
+separate, labelled sources (top-player model, this opponent's official record, my own matches), and what it means for me
+("If they ban X, your team keeps Y% by the model"); also on the overlay ban card. (2) When the opponent is known and
+looked up: their win rate with the heroes they play most and their record against the heroes I own, with sample sizes,
+small samples greyed.
+
+**Findings:**
+- `Engine.bans()` (js/topmodel.js) already assumes their ban = the hero of mine whose loss hurts me most (never the third
+  pick); it gives one hero, no chances. E7DaT's `_ban_model` (softmax over the four bannable cards with
+  `θ_h + α[first][slot] + κ·Δz`, ≥ 200 samples) was listed as "not ported".
+- Ported a simplified version: P(ban h) ∝ exp(β·loss_h + γ·log qban_h), loss_h = log-odds my side loses without h (the
+  model), qban_h = the hero's usual ban rate among top players (already in the model's stats; stands in for θ_h). No slot
+  term. β, γ fitted by maximum likelihood (Newton, weights kept ≥ 0) on both bans of the newest 3,000 stored Legend /
+  Emperor games; fewer than 200 usable bans → no fit, and the forecast says it is a ranking.
+- On the made-up world of `tests/_world.js` (bans at random): β = 0, log-loss = the even split (1.386), top guess right
+  25% — the fit correctly finds nothing. With bans planted ("ban the costliest hero" 70% of the time): β ≈ 4.2, top guess
+  right 77% (even 25%). The browser test's made-up games also ban at random: fit 6,000 bans, β 0.00, γ 1.37, top guess
+  right 27% (even 25%) → chances near 25% each. **Real top-player games not tried here**: what β comes out on the owner's
+  PC is unknown.
+- A looked-up opponent's cached entry only kept `summary` (no rows), so their bans per hero had to be stored at lookup
+  time (`entry.bans`). Entries looked up before this change lack the new lists until looked up again (the panel says so).
+- `summary(rows).picks` already had wins per hero but counted games where the hero was banned; the new `heroRates`
+  counts only games the hero played.
+
+**Changed:**
+- New pure module `js/banforecast.js` (`E7BanForecast`): `options`, `calibrate`, `chances`, `banHabits`, `myBanned`,
+  `fromCounts`, `forecast`. Loaded in `rta.html` after `js/topmodel.js`.
+- `js/records.js`: `heroRates(rows)` → `[{ code, games, wins }]` (banned heroes left out), `againstHeroes(rows, owned)` →
+  `[{ code, games, theirWins }]`; `summary()` now also returns `heroes` and `against`.
+- `js/records-app.js`: lookup stores `entry.bans = E7BanForecast.banHabits(rows)`; `loadBanFit` (fit cached in IndexedDB
+  `e7-records` kv `banfit` = `{ sig, fit, at }`, same signature idea as the model) run by `rebuildTop`; `banFit()` export;
+  `playerHTML(e, focus, { owned, mine })` adds "Their win rate with: …" (top 6 by games) and "Against your heroes: …"
+  (my board picks first, then owned heroes by games; left out when neither is known, e.g. on the Guild War page), < 3
+  games greyed (`.oph-few`); the draft-tab model line names the forecast's most likely ban (with %) when chances are fitted.
+- `js/app.js`: `banForecast()` (exported on `RTAApp`) + panel `#ban-forecast` in `#insights` once all ten picks are known
+  and until their ban is in: table (my hero · top players % or rank · official record % "banned a of b" · learned % ·
+  "If banned" = my win chance by the model when they ban it and I make my best ban), third pick shown as safe, lines per
+  source, an explanation with the fit's check. Players tab: a looked-up player's official record strip (`.pl-record`) in
+  the player's details.
+- `js/auto.js` overlay: the postban card gets a line "They may ban your X 45% · Y 25% (top players)".
+- CSS block `/* rta: ban forecast, opponent per hero (#127) */` at the end of `css/styles.css`.
+- Tests: `tests/banforecast.test.js` (6), `tests/records-heroes.test.js` (3); `tests/e2e/topmodel.e2e.js` step 4b (forecast
+  table, sources, opponent per-hero panel, Players tab strip, overlay line text, hidden after their ban);
+  `tests/e2e/records.e2e.js` one line (per hero + bans stored by the real lookup path).
+
+**Tested:** `npm test` 268/268 pass. Browser (port 8773): topmodel, records, rta-basics, rta-match, rta-auto-full,
+overlay-rta-gate, match-review all end with `errors: []`; rta-basics / rta-match / rta-auto-full / overlay-rta-gate /
+match-review output equals `tests/e2e/expected.log` apart from dates. **expected.log needs `--accept`** for topmodel
+(new step 4b lines; the "win chance line" at the final ban now reads "they will likely ban your Adlay (27%)" instead of
+"your Ainz Ooal Gown") and records (new "per hero" line; the Guild War enemy card text now contains "Their win rate
+with: …").
+
+**Not tested / open:**
+- Real top-player games (what β, γ the fit finds; whether the chances are sharp), Windows, the real overlay (the line is
+  built in `postOverlay`; only its text was checked in the browser test, not drawn on a calibrated overlay).
+- The model line's "best ban" is still computed by `Engine.bans` assuming their ban = the costliest hero, while "they will
+  likely ban" now comes from the fitted chances; the two can name different heroes.
+- The record / learned chances are each hero's ban share (pulled towards an even split with 4 pseudo-games) normalised
+  over my four bannable heroes — a simple estimate, not a model of the opponent's choice.
+- Old looked-up players (before this change) show "Look them up again for their numbers per hero" until refreshed.
+
+---
+
+<!--GW126-->
+## 2026-12-09 · #125 · Home: daily automatic backup in the desktop app; "This week" line · this commit (previous: `664ece7`)
+
+**Asked for:** (1) the desktop app saves a backup by itself once a day to a folder on the PC and keeps the newest 10;
+the home page shows it (last one, how many, open the folder, on/off). (2) One compact line near the top of the home page:
+the last 7 days across modules (RTA won/lost, Arena won/lost, Guild War attacks by me, PvE runs cleared/failed),
+hidden parts when empty, hidden entirely when nothing happened.
+
+**Findings:**
+- The main process cannot read the pages' localStorage. The game watcher window (`vision.html`, hidden, always running)
+  shares the `e7://app` origin, so it can read everything and pack it with `E7Backup.pack` (DEVLOG #121) — the same
+  file as "Save a backup" on the home page, so "Restore a backup" reads the automatic ones unchanged.
+- RTA matches imported from a data set (`source: 'import:<name>'`) get `date = import time` when the CSV has none, so
+  they would show up as "this week": only the owner's own matches count (no `import:` source, no `fun`).
+- Guild War records: `rta-guild-<guildCode>` in localStorage only holds the records when the guild is NOT shared live
+  (`e7-guild-conn.config` empty). A guild shared live keeps its records in Firebase only (js/sync.js `firebase()`,
+  nothing cached in localStorage). So the week line counts what is on this PC and, when shared live, says so in a note
+  under the line ("only the attacks still kept on this PC are counted here; the Guild War page has them all").
+  Attack record shape (js/guildwar.js): `{ id, type: 'attack', by, result: 'win'|'loss', at (ISO), updatedAt, deleted? }`;
+  duplicates resolved by newest `updatedAt` like `buildState`.
+- Arena `at` is ms (js/arena.js addFight), PvE `at` ISO (js/pve.js logRun), RTA `date` ISO.
+
+**Changed:**
+- `desktop/autobackup.js` (new; pure + fs, `node --test`-loadable): `fileName(now)` (PC-local date),
+  `due(lastAt, now, hours=20)` (also true when the clock was set back), `pruneList(names, keep=10)` (only names matching
+  `orbis-lens-backup-YYYY-MM-DD.json`), `check(text, maxBytes=20 MB)` (must parse, `app === 'orbis-lens'`, `keys` object),
+  `list(dir)`, `save(dir, text, { now, keep })` (writes `.part` then renames, prunes, never deletes today's file).
+  Added to `desktop/package.json` build `files`.
+- `desktop/main.js`: `ipcMain.handle('e7:auto-backup', { op })` — `status` / `save` / `set` / `open`; sender frame URL must
+  start with `e7://app/`; folder is `<userData>/backups` built in main (no path from the page); `config.autoBackup =
+  { on (default true), lastAt }` via loadConfig/saveConfig. Menu: Orbis Lens → "Open the folder with the daily backups".
+- `desktop/preload.js`: `E7Desktop.autoBackup.status() / save(text) / setOn(bool) / open()`.
+- `vision.html`: loads `js/backup.js`; a small block runs `E7AutoBackup.run()` 10 s after start and every 3 h: asks main
+  whether one is due (on, and last one ≥ 20 h ago), packs localStorage, skips when nothing is kept yet, sends it.
+  Failures go to the watcher log as a `vision:warning` (reader `backup`). `window.E7AutoBackup.run(force)` is the test hook.
+- `index.html` / `js/home.js`: Backup card gets a desktop-only block (`#autobackup`, hidden in a normal browser):
+  checkbox + "Automatic backup: daily, last one <date> · N kept" (or "off"), "Open the folder", and where the folder is
+  + "Restore a backup above and pick it in that folder". Refreshed on window focus.
+  New "This week" card (`#home-week`) between the intro and the module cards; each part links to its module page and has
+  a tooltip with its source; re-rendered on `storage` events.
+- `js/weekly.js` (new, pure): `E7Weekly.build(read, now)` -> `{ since, parts: [{ id, label, from, won, lost, text }],
+  guildShared, empty }`.
+- `css/styles.css`: one block at the end `/* home: auto-backup, this week (#125) */`.
+- `tests/check-all.sh`: `autobackup` added to the desktop checks; "6 checks" -> "7 checks".
+
+**Tested:**
+- `npm test`: 269 pass, 0 fail (new: tests/autobackup.test.js 5 tests, tests/weekly.test.js 5 tests).
+- `tests/e2e/home-modules.e2e.js` (extended), `pve.e2e.js`, `arena.e2e.js`: all `errors: []`. New lines at the end of
+  home-modules output (expected.log needs `--accept`):
+  ```
+  this week, nothing dated yet: shown: false · automatic backup line shown: false
+  this week: RTA 1 won, 1 lost | Arena 1 won, 0 lost | Guild War 1 attack: 1 won, 0 lost · note shown: false
+    guild shared live: Guild War: your guild shares its records online, so only the attacks still kept on this PC are counted here. The Guild War page has them all.
+    mobile hscroll with the week line: false
+  ```
+- Desktop (Linux build, xvfb): new `tests/desktop/autobackup.js` clean — made by itself ~10 s after start, pruned 12 -> 10
+  (two oldest gone, `notes.txt` kept), the file holds rta-helper-v2 + e7-arena but not e7-vision-log, lastAt stored, home
+  line "Automatic backup: daily, last one <date> · 10 kept", not due again the same day, refused: non-backup / not JSON /
+  21 MB, switched off via checkbox; 2nd launch off + last 30 h ago -> nothing; 3rd launch on + 30 h ago -> made at start.
+  Existing `watcher` and `gearfile` desktop tests: `errors: []`.
+
+**Not tested / open:**
+- Windows: the real folder (`%APPDATA%\Epic 7 Engine\backups`), "Open the folder" (shell.openPath; only checked that
+  the IPC answers), the menu item. Owner should check: home page Backup card shows the line after ~10 s of the app
+  running; "Open the folder" opens Explorer there; a file appears each day.
+- Backups are only as big as localStorage (Chromium's ~10 MB per origin), so the 20 MB limit is a guard only.
+- The game watcher's own window was the choice (always running); if it is ever made optional, move the timer.
+- Guild War shared live: the week line cannot count those attacks (Firebase only). A later option: the Guild War page
+  could store a small "my attacks this week" summary locally when it loads the records.
+- The automatic file uses the PC's local date; the manual "Save a backup" file name uses the UTC date (unchanged).
+
+---
+
+## 2026-12-09 · #124 · New module: PvE (your own setups, runs, "can I field it") · `664ece7` (previous: `fd5f855`)
 
 **Asked for:** idea 7 of the list after #117 ("actually build all"): the PvE & events module of docs/ROADMAP.md.
 

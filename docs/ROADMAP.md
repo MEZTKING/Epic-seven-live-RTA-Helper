@@ -73,17 +73,18 @@ Can be done without the owner:
    "Guild War in progress"; on the overview: my attacks left (3/3), both guilds' attack totals, standing defenders
    per fortress (7/7, 4/5, 5/5) → attacks left from the game instead of from logged attacks.
 1. Team plans and the standby note on the in-game overlay (now only in the app window).
-2. From E7DaT: ban forecast, similar-team records, heroes that need a specific ally, the turn-order correction from
+2. From E7DaT: ~~ban forecast~~ (done, DEVLOG #127), similar-team records, heroes that need a specific ally, the turn-order correction from
    my own matches, "had you built this hero" in the plans.
-3. Statistics tab: what top players pick at a given draft position; element / class filters.
+3. ~~Statistics tab: what top players pick at a given draft position; element / class filters~~ (done, DEVLOG #129).
 4. Move the old RTA reader (`js/auto.js`) into `js/vision/readers/` (architecture plan, step 1b part 2).
 5. Guild War: look up all enemies of a war on the record site in one go; count attacks left from the game.
 
 ## New module: PvE & events (first part done, DEVLOG #124)
 
 **Done (#124):** `pve.html`: the owner's own setups per content and stage (`my notes`), runs logged per setup
-(`learned`), "can I field it" from owned heroes and speeds. **Still open:** everything else below (guild sharing, other
-stat targets than speed, the content screens and the overlay, imported guide datasets).
+(`learned`), "can I field it" from owned heroes and speeds. **Done (#128):** targets for crit chance, crit damage,
+effectiveness, effect resistance and health next to speed, checked against my gear; "Gear this team" opens Auto-gear on
+the Gear page for each hero. **Still open:** everything else below (guild sharing, the content screens and the overlay, imported guide datasets).
 
 A module for everything outside PvP: which heroes and which gear setups to use, per content and per stage/boss.
 
@@ -136,7 +137,8 @@ A module for everything outside PvP: which heroes and which gear setups to use, 
 - [ ] Still to port from E7DaT (`docs/E7DAT_NOTES.md`):
   - ~~turn-order model~~: done (DEVLOG #51). Open: the correction from my own matches ("I move first more / less often
     than my heroes suggest"), E7DaT `personal.py`
-  - ban forecast (which of my five they ban) and with it the expected value of the final ban
+  - ~~ban forecast (which of my five they ban)~~: done in simplified form (DEVLOG #127, no slot term). Open: the
+    expected value of the final ban using the forecast (the model line still assumes the costliest hero is banned)
   - similar-team records ("teams sharing 4 of these 5 went 31–12")
   - heroes that need a specific ally; opening-rule effects in the reasons
   - ~~the team planner~~: done (DEVLOG #52, `js/teamplan.js`). Open: plans on the in-game overlay, following a plan
@@ -151,7 +153,8 @@ A module for everything outside PvP: which heroes and which gear setups to use, 
 - [ ] Seasons, to confirm at the next real season change: the list's time zone, the pre-season code, the blend.
 - [x] Statistics page: weekly trend, my own matches and build next to the top players' (DEVLOG #49).
 - [x] After-match review (DEVLOG #116): each pick and the ban against the model, from History and after a match.
-- [ ] Statistics page, next: what top players pick at a given draft position, element / class filters, a list of
+- [x] Statistics page: what top players pick at a given draft position, element / class filters (DEVLOG #129).
+- [ ] Statistics page, next: a list of
   the heroes I build differently (needs my gear: gear.txt or the screen-read gear).
 - [x] Record site on the owner's PC (2026-11-14, from a screenshot): "Find me" on Global, first import (97 games) and
   the top-player update work.
@@ -212,4 +215,4 @@ A module for everything outside PvP: which heroes and which gear setups to use, 
   to heroes and speeds work without gear.txt.
 - **Default positions for common emulator resolutions,** so calibration can be skipped (needs real screenshots).
 - **Gear check beyond speed** for Guild War dots (effectiveness, crit, HP).
-- Backup (#121): also the pictures kept in the browser's database (saved game pictures, gear pictures, profile art).
+- ~~Automatic daily backup~~ (done, DEVLOG #125). Backup (#121): also the pictures kept in the browser's database (saved game pictures, gear pictures, profile art).
