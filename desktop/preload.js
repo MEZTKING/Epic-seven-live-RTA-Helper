@@ -11,6 +11,7 @@
  *   E7Desktop.guildStandby({ beginsAt }) / warReminder() -> Guild War reminder before the next war (desktop/reminder.js)
  *   E7Desktop.gearFile.info() / choose() / useAutosave() / stop() / read() / onChanged(cb) -> the file re-imported by
  *                              itself (gear.txt or the Fribbels optimizer's autosave.json), DEVLOG #94
+ *   E7Desktop.autoBackup.status() / save(text) / setOn(bool) / open() -> the daily backups in <userData>/backups (#125)
  *   E7Desktop.overlayStatus()  -> { on, visible, bounds, mode, tracking, gameState, fallback, error, … } (Live page, report)
  * Used by js/game-area.js (no box needed when only the game window is captured) and overlay.html.
  * The picker page (desktop/picker.html) also uses sources() / choose().
@@ -45,6 +46,13 @@ contextBridge.exposeInMainWorld('E7Desktop', {
     stop: () => ipcRenderer.invoke('e7:gear-file', 'stop'),
     read: () => ipcRenderer.invoke('e7:gear-file', 'read'),
     onChanged: (cb) => ipcRenderer.on('e7:gear-file-changed', (_e, info) => cb(info)),
+  },
+  // automatic daily backups (DEVLOG #125; desktop/autobackup.js): the game watcher saves, the home page shows / switches
+  autoBackup: {
+    status: () => ipcRenderer.invoke('e7:auto-backup', { op: 'status' }), // { on, lastAt, due, folder, count, keep, files }
+    save: (text) => ipcRenderer.invoke('e7:auto-backup', { op: 'save', text: String(text) }),
+    setOn: (on) => ipcRenderer.invoke('e7:auto-backup', { op: 'set', on: !!on }),
+    open: () => ipcRenderer.invoke('e7:auto-backup', { op: 'open' }),
   },
   onHotkey: (cb) => ipcRenderer.on('e7:hotkey', (_e, name, data) => cb(name, data)),
   // developer tool: automatic screenshots (game watcher only)

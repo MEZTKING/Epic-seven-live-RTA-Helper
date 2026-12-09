@@ -68,6 +68,25 @@ const SP = OUT;
   __fs.writeFileSync(file, '{"version":2,"matches":[]}');
   await p.setInputFiles('#backup-file', file);
   console.log('an RTA-only export is refused:', await p.textContent('#backup-msg'), '· dialog open:', await p.$eval('#backup-dialog', (d) => d.open));
+  // this week (DEVLOG #125; js/weekly.js) and the automatic backup (desktop app only: hidden in a normal browser)
+  console.log('this week, nothing dated yet: shown:', await p.isVisible('#home-week'), '· automatic backup line shown:', await p.isVisible('#autobackup'));
+  await p.evaluate(() => {
+    const ago = (d) => new Date(Date.now() - d * 86400000).toISOString();
+    localStorage.setItem('rta-helper-v2', JSON.stringify({ version: 2, matches: [{ result: 'win', date: ago(1) }, { result: 'loss', date: ago(2) }, { result: 'win', date: ago(3), fun: true }, { result: 'win', date: ago(10) }] }));
+    localStorage.setItem('e7-arena', JSON.stringify({ fights: [{ result: 'win', at: Date.now() - 3600000 }] }));
+    localStorage.setItem('e7-guild-conn', JSON.stringify({ guildCode: 'abcdefghijkl1234', guildName: 'Moonlight', myName: 'Ann' }));
+    localStorage.setItem('rta-guild-abcdefghijkl1234', JSON.stringify([{ id: 'a1', type: 'attack', by: 'Ann', result: 'win', at: ago(1) }, { id: 'a2', type: 'attack', by: 'Bob', result: 'win', at: ago(1) }]));
+    localStorage.removeItem('e7-pve');
+  });
+  await p.reload();
+  const week = () => p.$$eval('#home-week-list li', (els) => els.map((e) => e.textContent.trim()).join(' | '));
+  console.log('this week:', await week(), '· note shown:', await p.isVisible('#home-week-note'));
+  await p.evaluate(() => { const c = JSON.parse(localStorage.getItem('e7-guild-conn')); c.config = { projectId: 'demo' }; localStorage.setItem('e7-guild-conn', JSON.stringify(c)); });
+  await p.reload();
+  console.log('  guild shared live:', await p.textContent('#home-week-note'));
+  await p.screenshot({ path: SP + '/home-week.png' });
+  await m.goto(BASE + 'index.html');
+  console.log('  mobile hscroll with the week line:', await m.evaluate(() => document.documentElement.scrollWidth > innerWidth));
   console.log('errors:', errs);
   await b.close();
 })();

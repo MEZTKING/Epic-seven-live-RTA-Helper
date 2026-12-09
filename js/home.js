@@ -40,8 +40,24 @@
   } catch (_) { /* older desktop build */ }
   set('st-live', cap ? (cap.chosen && cap.mode === 'window' ? `Watching ${cap.name || 'the game window'}` : 'Pick the game window (menu: Game window)') : 'Reads the game in the desktop app');
 
+  // ---- this week (DEVLOG #125; js/weekly.js): the last 7 days, from this PC's storage only --------------------------------
+  const HREF = { rta: 'rta.html', arena: 'arena.html', guild: 'guild.html', pve: 'pve.html' };
+  function renderWeek() {
+    const W = window.E7Weekly;
+    const box = document.getElementById('home-week');
+    if (!W || !box) return;
+    const w = W.build(read, Date.now());
+    box.hidden = w.empty;
+    document.getElementById('home-week-list').innerHTML = w.parts
+      .map((p) => `<li data-part="${p.id}"><a href="${HREF[p.id]}" title="From: ${esc(p.from)}"><b>${esc(p.label)}</b> ${esc(p.text)}</a></li>`)
+      .join('');
+    const note = document.getElementById('home-week-note');
+    note.hidden = !(w.guildShared && !w.empty);
+    note.textContent = w.guildShared ? 'Guild War: your guild shares its records online, so only the attacks still kept on this PC are counted here. The Guild War page has them all.' : '';
+  }
+
   // ---- set-up checklist (DEVLOG #122; js/checklist.js) ---------------------------------------------------------------
-  const esc = (t) => String(t === undefined || t === null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const esc =(t) => String(t === undefined || t === null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   function renderCheck() {
     const C = window.E7Checklist;
     const list = document.getElementById('home-check-list');
@@ -57,8 +73,10 @@
       .join('');
   }
   renderCheck();
+  renderWeek();
   if (D && D.onCapture) D.onCapture(renderCheck);
   addEventListener('storage', renderCheck);
+  addEventListener('storage', renderWeek);
 
   // ---- one backup of everything (DEVLOG #121; js/backup.js) ----------------------------------------------------------
   const B = window.E7Backup;
@@ -104,5 +122,31 @@
       }
       location.reload();
     });
+  }
+
+  // ---- automatic daily backup (desktop app only; DEVLOG #125): saved by the game watcher, kept in the app's folder -----
+  const AB = D && D.autoBackup;
+  if (AB && $('autobackup')) {
+    const day = (iso) => {
+      const t = new Date(iso);
+      return Number.isNaN(t.getTime()) ? '' : t.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+    };
+    const show = (st) => {
+      if (!st) return;
+      $('autobackup').hidden = false;
+      $('autobackup-on').checked = !!st.on;
+      const last = st.lastAt ? `last one ${day(st.lastAt)}` : 'none made yet';
+      set('autobackup-state', st.on ? `Automatic backup: daily, ${last} · ${st.count} kept` : `Automatic backup: off · ${st.count} kept`);
+      set('autobackup-where', `Kept in ${st.folder} (the newest ${st.keep}). To go back to one: "Restore a backup" above and pick it in that folder.`);
+    };
+    const refresh = () => AB.status().then(show).catch(() => { /* older desktop build */ });
+    refresh();
+    $('autobackup-on').addEventListener('change', (e) => AB.setOn(e.target.checked).then(show).catch((err) => msg('Could not change it: ' + err.message)));
+    $('autobackup-open').addEventListener('click', () =>
+      AB.open()
+        .then((r) => r && !r.ok && msg('Could not open the folder: ' + r.error))
+        .catch((err) => msg('Could not open the folder: ' + err.message)),
+    );
+    addEventListener('focus', refresh); // a backup made while this page was open
   }
 })();

@@ -812,3 +812,15 @@ details.more-tools > .card, details.more-tools > .cards { margin-top: 10px; }
 .ag-pve { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }
 .ag-pve .btn { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
 .pve-setup [data-gear-team] { text-decoration: none; }
+/* home: auto-backup, this week (#125) */
+.home-week { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 16px; margin: 0 0 16px; }
+.home-week h3 { font-size: 15px; margin: 0 0 6px; }
+.home-week h3 .hint { font-weight: 400; font-size: 12px; margin-left: 6px; }
+.week-parts { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 13.5px; }
+.week-parts a { color: var(--text); text-decoration: none; }
+.week-parts a:hover { text-decoration: underline; }
+.week-parts b { color: var(--accent); margin-right: 4px; }
+.home-week #home-week-note { margin: 6px 0 0; }
+.autobackup { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 8px; }
+.autobackup .ab-line { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
+.autobackup #autobackup-where { overflow-wrap: anywhere; }

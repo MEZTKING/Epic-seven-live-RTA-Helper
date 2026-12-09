@@ -83,6 +83,7 @@
   <script src="js/gearfile.js"></script>
   <script src="js/vision/client.js"></script>
   <script src="js/vision/panel.js"></script>
+  <script src="js/backup.js"></script>
   <script>
     // desktop: start by itself once a game window (or screen) has been chosen; follow changes of that choice
     (function () {
@@ -116,6 +117,35 @@
           }
         });
       D.onCapture(() => window.E7Vision.restart().catch((e) => window.E7Bus.publish('vision:warning', { reader: 'watcher', text: e.message })));
+    })();
+    // the daily backup (DEVLOG #125): this window always runs, so it packs everything the pages keep (js/backup.js) and
+    // the desktop app writes it to <app data>/backups (desktop/autobackup.js). Checked 10 s after start, then every 3 h;
+    // the app says whether one is due (switched on, the last one 20 hours old or more). force: tests only.
+    (function () {
+      const D = window.E7Desktop;
+      const B = window.E7Backup;
+      if (!D || !D.autoBackup || !B) return;
+      let busy = false;
+      async function run(force) {
+        if (busy) return null;
+        busy = true;
+        try {
+          const st = await D.autoBackup.status();
+          if (!force && !st.due) return null;
+          const entries = Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)]);
+          const b = B.pack(entries, { appVersion: D.version ? D.version() : '' });
+          if (!Object.keys(b.keys).length) return null; // nothing kept yet: nothing to save
+          return await D.autoBackup.save(JSON.stringify(b));
+        } catch (e) {
+          window.E7Bus.publish('vision:warning', { reader: 'backup', text: 'Could not save the daily backup: ' + e.message });
+          return null;
+        } finally {
+          busy = false;
+        }
+      }
+      window.E7AutoBackup = { run };
+      setTimeout(run, 10000);
+      setInterval(run, 3 * 60 * 60 * 1000);
     })();
   </script>
 </body>

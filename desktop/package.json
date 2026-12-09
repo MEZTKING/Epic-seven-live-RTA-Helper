@@ -25,6 +25,7 @@
       "records.js",
       "reminder.js",
       "pack.js",
+      "autobackup.js",
       "preload.js",
       "picker.html",
       "package.json"
