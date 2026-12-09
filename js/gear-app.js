@@ -1039,6 +1039,52 @@
     } else $('#ag-target-msg').textContent = '';
   });
 
+  // ---- "Gear this team" from a PvE setup (#128) -------------------------------------------------------------------
+  // pve.html links here with gear.html#autogear=<code>&pve=<setup id>&spd=…&chc=… (E7PvE.gearLink). The Heroes tab opens
+  // with Auto-gear filled in: the hero, the setup's targets as minimums, the goal and sets of the hero's remembered
+  // target (else the goal by class, sets "any"), and it runs at once. The PvE setup (localStorage 'e7-pve', my notes) is
+  // only read, for the row of its heroes to step through; nothing is written to it.
+  const PV = window.E7PvE;
+  function pveSetup(id) {
+    if (!PV || !id) return null;
+    try {
+      return PV.normalize(JSON.parse(localStorage.getItem(PV.KEY) || 'null')).setups.find((u) => u.id === id) || null;
+    } catch (_) {
+      return null;
+    }
+  }
+  function fromPvE() {
+    const req = PV && PV.readGearLink(location.hash);
+    if (!req || !byCode.has(req.code)) return false;
+    const code = req.code;
+    const setup = pveSetup(req.setupId);
+    const own = gs.targets && gs.targets[code];
+    const t = targetOf(code);
+    fillForm({ goal: t.goal, min: req.min, set4: own ? t.set4 : '', set2: own ? t.set2 : [] });
+    $('#ag-hero').value = nameOf(code);
+    const MIN = { spd: 'speed', chc: 'crit chance', chd: 'crit damage', eff: 'effectiveness', efr: 'effect resistance', hp: 'health' };
+    const mins = Object.entries(req.min).map(([k, v]) => `${MIN[k]} ${v}+`).join(', ');
+    $('#ag-target-msg').textContent = `${nameOf(code)}: ${mins ? `minimums from the PvE setup (${mins})` : 'the PvE setup has no stat targets for this hero'}; goal and sets ${own ? "from this hero's remembered target" : 'by class'}.`;
+    const box = $('#ag-pve');
+    if (setup) {
+      const i = setup.heroes.indexOf(code);
+      const next = i >= 0 ? setup.heroes[i + 1] : null;
+      box.innerHTML = `<span class="hint">PvE setup <b>${esc(setup.name)}</b>${setup.stage ? ` · ${esc(setup.stage)}` : ''} <span class="src notes">my notes</span>:</span>
+        ${setup.heroes.map((c) => `<a class="btn${c === code ? ' primary' : ''}" data-ag-pve="${esc(c)}" href="#${esc(PV.gearLink(setup, c).split('#')[1])}">${portrait(c)} Gear ${esc(nameOf(c))}</a>`).join('')}
+        ${next ? `<span class="hint">Next: ${esc(nameOf(next))}</span>` : i >= 0 && setup.heroes.length > 1 ? '<span class="hint">Last hero of the team.</span>' : ''}
+        <a class="btn" href="pve.html">Back to PvE</a>`;
+      box.classList.remove('hidden');
+    } else {
+      box.innerHTML = '';
+      box.classList.add('hidden');
+    }
+    showTab('heroes');
+    $('#ag-card').scrollIntoView({ block: 'start' });
+    agRun();
+    return true;
+  }
+  addEventListener('hashchange', fromPvE);
+
   // ---- gear the whole gearing list (DEVLOG #95) --------------------------------------------------------------------
   let glLast = null;
   const wornByOf = (it) => it.equipped || (it.worn && it.wornBy) || (it.worn ? '?' : null);
@@ -1363,6 +1409,6 @@
 
   recompute();
   render();
-  showTab((() => { try { return localStorage.getItem(TAB_KEY); } catch (e) { return null; } })() || (allItems().length ? 'items' : 'setup'));
+  if (!fromPvE()) showTab((() => { try { return localStorage.getItem(TAB_KEY); } catch (e) { return null; } })() || (allItems().length ? 'items' : 'setup'));
   loadPics();
 })();
