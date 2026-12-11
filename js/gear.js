@@ -46,7 +46,7 @@
     RiposteSet: ['Riposte', 4],
     PursuitSet: ['Pursuit', 2],
     WarfareSet: ['Warfare', 2],
-    WeakeningSet: ['Weakening', 2],
+    WeakeningSet: ['Weakening', 4], // "Weakening Set (1/4)" in the game; was 2 by mistake (DEVLOG #132)
     FervorSet: ['Fervor', 2],
   };
   const SET_NAMES = Object.values(SETS).map(([n]) => n);

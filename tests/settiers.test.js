@@ -1,0 +1,99 @@
+// Unit tests for js/settiers.js (DEVLOG #132): set tier lists picked by hand, and how the Gear Sorter uses them.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const T = require('../js/settiers.js');
+const S = require('../js/gearsort.js');
+const T0 = Date.parse('2026-12-11T10:00:00Z');
+
+function sample() {
+  const s = T.empty();
+  const wulf = T.addList(s, { name: 'Wulf video, Dec 2026', url: 'https://example.com/v' }, T0);
+  const r1 = T.addRow(s, wulf.id, { set: 'WeakeningSet', use: 'rta', grade: 'good' }, T0);
+  T.addHero(s, wulf.id, r1.id, 'c1001');
+  T.addHero(s, wulf.id, r1.id, 'c1002');
+  assert.equal(T.addHero(s, wulf.id, r1.id, 'c1001'), false, 'a hero is on a row once');
+  const r2 = T.addRow(s, wulf.id, { set: 'FervorSet', use: 'gw', grade: 'niche' }, T0);
+  T.addHero(s, wulf.id, r2.id, 'c1001');
+  const mine = T.addList(s, { name: 'My picks', trust: 1.5 }, T0);
+  const r3 = T.addRow(s, mine.id, { set: 'WeakeningSet', use: 'pve', grade: 'top' }, T0);
+  T.addHero(s, mine.id, r3.id, 'c1001');
+  const r4 = T.addRow(s, mine.id, { set: 'SpeedSet', use: 'any', grade: 'avoid' }, T0);
+  T.addHero(s, mine.id, r4.id, 'c1002');
+  return { s, wulf, mine, r1, r2, r3, r4 };
+}
+
+test('lists, rows and heroes are kept apart per source and survive a round trip', () => {
+  const { s, wulf } = sample();
+  const back = T.normalize(JSON.parse(JSON.stringify(s)));
+  assert.equal(back.lists.length, 2);
+  assert.equal(back.lists[0].name, 'Wulf video, Dec 2026');
+  assert.equal(back.lists[1].trust, 1.5);
+  assert.deepEqual(back.lists[0].rows[0].heroes, ['c1001', 'c1002']);
+  assert.deepEqual(T.count(back), { lists: 2, on: 2, rows: 4, picks: 5 });
+  // junk in storage is cleaned, not trusted
+  const junk = T.normalize({ lists: [{ name: '', trust: 7, rows: [{ set: 'SpeedSet', use: 'pvp', grade: 'S', heroes: ['c1', 'c1', 3] }, { use: 'rta' }] }], uses: { rta: false } });
+  assert.equal(junk.lists[0].name, 'Tier list');
+  assert.equal(junk.lists[0].trust, 1);
+  assert.deepEqual(junk.lists[0].rows, [{ id: junk.lists[0].rows[0].id, set: 'SpeedSet', use: 'any', grade: 'good', heroes: ['c1'] }]);
+  assert.deepEqual(junk.uses, { rta: false, pve: true, gw: true });
+  // edit and delete
+  T.setRow(s, wulf.id, wulf.rows[0].id, { grade: 'top' });
+  assert.equal(wulf.rows[0].grade, 'top');
+  T.removeHero(s, wulf.id, wulf.rows[0].id, 'c1002');
+  assert.deepEqual(wulf.rows[0].heroes, ['c1001']);
+  T.removeRow(s, wulf.id, wulf.rows[1].id);
+  assert.equal(wulf.rows.length, 1);
+  T.removeList(s, wulf.id);
+  assert.equal(s.lists.length, 1);
+});
+
+test('look-ups and the Gear Sorter map: strongest rating wins, every list is named, off lists and contents count for nothing', () => {
+  const { s, wulf } = sample();
+  const h = T.forHero(s, 'c1001');
+  assert.deepEqual(h.map((x) => [x.set, x.grade, x.bonus, x.source]), [
+    ['WeakeningSet', 'top', 12, 'My picks'], // top 8 × trust 1.5
+    ['WeakeningSet', 'good', 6, 'Wulf video, Dec 2026'],
+    ['FervorSet', 'niche', 3, 'Wulf video, Dec 2026'],
+  ]);
+  assert.deepEqual(T.forSet(s, 'WeakeningSet').map((x) => x.code), ['c1001', 'c1001', 'c1002']);
+  const m = T.sortMap(s);
+  assert.equal(m.c1001.WeakeningSet.bonus, 12);
+  assert.equal(m.c1001.WeakeningSet.why, 'Weakening set: top for PvE (My picks); good for RTA (Wulf video, Dec 2026)');
+  assert.equal(m.c1002.SpeedSet.bonus, -6); // avoid −4 × 1.5
+  assert.equal(m.c1002.SpeedSet.why, 'Speed set: avoid (My picks)');
+  // PvE not counted: only the RTA rating stays
+  s.uses.pve = false;
+  assert.equal(T.sortMap(s).c1001.WeakeningSet.bonus, 6);
+  // a list switched off gives nothing
+  wulf.on = false;
+  assert.equal(T.sortMap(s).c1001, undefined);
+  assert.deepEqual(T.forSet(s, 'WeakeningSet'), []);
+});
+
+test('Gear Sorter: a spare item of a set rated for a hero you gear is kept for them, and the reason names the list', () => {
+  const sub = (type, value, rolls) => ({ type, value, rolls });
+  const subs = [sub('AttackPercent', 6, 1), sub('HealthPercent', 6, 1), sub('Health', 180, 1), sub('Defense', 30, 1)];
+  const worn = { id: 'w', gear: 'Helmet', set: 'HealthSet', rank: 'Epic', level: 85, enhance: 15, main: { type: 'Health', value: 2700 }, subs, equipped: 'c2007' };
+  const spare = { ...worn, id: 's', set: 'WeakeningSet', equipped: null };
+  const heroes = [{ code: 'c2007', role: 'warrior' }];
+  const plain = S.evaluateAll([worn, spare], heroes);
+  const r0 = plain.results.find((r) => r.item.id === 's');
+  assert.equal(r0.verdict, 'extract');
+  assert.equal(r0.best[0].delta, 0);
+
+  const s = T.empty();
+  const l = T.addList(s, { name: 'Wulf video' }, T0);
+  const row = T.addRow(s, l.id, { set: 'WeakeningSet', use: 'rta', grade: 'good' }, T0);
+  T.addHero(s, l.id, row.id, 'c2007');
+  const ev = S.evaluateAll([worn, spare], heroes, {}, S.DEFAULT_RULES, { tiers: T.sortMap(s) });
+  const r = ev.results.find((x) => x.item.id === 's');
+  assert.equal(r.verdict, 'keep');
+  assert.equal(r.best[0].delta, 6);
+  assert.match(r.reason, /Upgrade for a hero.*Weakening set: good for RTA \(Wulf video\)/);
+  assert.equal(r.tier, 'Weakening set: good for RTA (Wulf video)');
+  // "Avoid": that set fits the hero worse than the same numbers in another set
+  T.setRow(s, l.id, row.id, { grade: 'avoid' });
+  const bad = S.evaluateAll([worn, spare], heroes, {}, S.DEFAULT_RULES, { tiers: T.sortMap(s) }).results.find((x) => x.item.id === 's');
+  assert.equal(bad.best[0].delta, -4);
+  assert.equal(bad.verdict, 'extract');
+});

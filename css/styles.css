@@ -854,3 +854,31 @@ details.more-tools > .card, details.more-tools > .cards { margin-top: 10px; }
 .pve-boss img { width: 48px; height: 48px; border-radius: 50%; }
 .pve-boss-name { font-size: 12px; line-height: 1.2; word-break: break-word; }
 .pve-boss-btn { padding: 2px 8px; font-size: 12px; }
+
+/* gear: set tier lists (#132) */
+.st-list { border: 1px solid var(--border, #333); border-radius: 8px; padding: 8px 10px; margin-top: 10px; }
+.st-list.off { opacity: .55; }
+.st-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.st-sum { margin-top: 4px; font-size: 13px; }
+.st-sum .pt.sm { margin-right: 2px; }
+.st-row { border-top: 1px dashed var(--border, #333); padding: 8px 0 4px; margin-top: 6px; }
+.st-row-k { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.st-del { margin-left: auto; padding: 2px 8px; font-size: 12px; }
+.st-heroes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; align-items: center; }
+.st-hero { display: inline-flex; align-items: center; gap: 4px; padding: 2px 4px 2px 2px; border: 1px solid var(--border, #333); border-radius: 14px; font-size: 13px; }
+.st-hero.owned { border-color: #5a7a9a; }
+.st-hero.gearing { border-color: var(--accent); }
+.st-x { background: none; border: 0; color: inherit; cursor: pointer; padding: 0 2px; opacity: .7; }
+.st-x:hover { opacity: 1; color: #e06060; }
+.st-add { display: inline-flex; gap: 4px; }
+.st-add input.bad { border-color: #e06060; }
+.st-q { margin-top: 8px; line-height: 2; }
+.st-tag { display: inline-flex; align-items: center; gap: 4px; padding: 1px 6px; border: 1px solid var(--border, #333); border-radius: 12px; font-size: 12px; }
+.st-tag.g-top { border-color: #3ecf8e; }
+.st-tag.g-good { border-color: #7fbf6a; }
+.st-tag.g-niche { border-color: #b0a050; }
+.st-tag.g-avoid { border-color: #e06060; }
+.st-tag.gearing { box-shadow: 0 0 0 1px var(--accent) inset; }
+.tier-mark { color: var(--accent); cursor: help; }
+.tier-mark.bad { color: #e06060; }
+.ag-tiers { margin: 6px 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }

@@ -25,6 +25,9 @@ Can be done without the owner:
 0p. ~~Gear: read the inventory's "Full" format a whole screen at once~~ done in #77. Still open: other window sizes
    (only 2000×1070 seen), slots other than weapons in the Full format (icons are shared, positions the same), sets
    learned only when an item of the set is clicked once, Heroic items at +12 or more counted as Epic.
+0q. Set tier lists (DEVLOG #132) are typed in by hand. Later, if wanted: fill a list from a tier-list picture (rows
+   from the coloured label column, hero circles at a fixed pitch, faces matched with the round-icon matcher; a first try
+   in #132 found all 35 heroes of the owner's two pictures; labels by OCR); a set rating per slot / main stat.
 0n. Arena after #71: a DEFEAT screen and other window sizes to check; the owner's heroes on the result screen (2 of 4
    read); suggest a team for each defense from the top-player data.
 0l. Owner's wish (DEVLOG #70): a profile-art DRAWING page outside the game, with the same tools and limits as the

@@ -16,6 +16,8 @@
   const HEROES = window.RTASources.allHeroes || window.RTASources.officialSnapshot.heroes; // official + newest heroes (fribbels-data)
   const byCode = new Map(HEROES.map((h) => [h.code, h]));
   const nameOf = (c) => (byCode.get(c) || {}).name || c;
+  // your set tier lists (DEVLOG #132): a set rated for a hero makes its items fit that hero better
+  const tiersMap = () => (window.E7SetTiers ? window.E7SetTiers.sortMap(window.E7SetTiers.load(), (st) => (window.RTAGear && window.RTAGear.SETS[st] ? window.RTAGear.SETS[st][0] : String(st).replace(/Set$/, ''))) : null);
 
   // the item's pictures as the game showed it (IndexedDB, js/gearpics.js), for the Gear page (DEVLOG #78)
   const keepPics = (slim, pics) => {
@@ -136,7 +138,7 @@
     keepPics(slim, pics);
     // the item on screen is judged even when screen-read items are switched off for the sorter
     const all = GS.allItems(gs);
-    const ev = S.evaluateAll(all.includes(slim) ? all : [...all, slim], HEROES, gs.overrides, gs.rules, { only: gs.priority, skip: gs.skip });
+    const ev = S.evaluateAll(all.includes(slim) ? all : [...all, slim], HEROES, gs.overrides, gs.rules, { only: gs.priority, skip: gs.skip, tiers: tiersMap() });
     const res = ev.results.find((r) => r.item.id === slim.id);
     if (!res) return;
     const best = res.best.filter((x) => x.delta > gs.rules.upgradeMargin)[0] || null;
@@ -206,7 +208,7 @@
     }
     const all = GS.allItems(gs);
     const extra = mine.map((m) => m.slim).filter((x) => !all.includes(x));
-    const ev = S.evaluateAll([...all, ...extra], HEROES, gs.overrides, gs.rules, { only: gs.priority, skip: gs.skip });
+    const ev = S.evaluateAll([...all, ...extra], HEROES, gs.overrides, gs.rules, { only: gs.priority, skip: gs.skip, tiers: tiersMap() });
     const byId = new Map(ev.results.map((r) => [r.item.id, r]));
     const counts = {};
     const labels = mine.map(({ t, slim }) => {
@@ -281,7 +283,7 @@
     const gs = GS.load();
     const all = GS.allItems(gs);
     const items = (tiles || []).map((t, i) => ({ ...t.item, id: `craft-${i}`, subs: t.item.substats }));
-    const ev = S.evaluateAll([...all, ...items], HEROES, gs.overrides, gs.rules, { only: gs.priority, skip: gs.skip });
+    const ev = S.evaluateAll([...all, ...items], HEROES, gs.overrides, gs.rules, { only: gs.priority, skip: gs.skip, tiers: tiersMap() });
     const byId = new Map(ev.results.map((r) => [r.item.id, r]));
     const counts = {};
     const labels = (tiles || []).map((t, i) => {

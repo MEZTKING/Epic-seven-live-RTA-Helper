@@ -152,8 +152,10 @@
    *   'class default' a sensible default for its class
    *   'your setting'  your own override (wins if set)
    * Plus preferred main stats (Necklace/Ring/Boots) and sets from the current gear.
+   * tier (DEVLOG #132): this hero's set ratings from your set tier lists (E7SetTiers.sortMap(...)[code]):
+   *   { [set]: { bonus, grade, use, source, why } }
    */
-  function heroProfile(code, role, equippedItems, override) {
+  function heroProfile(code, role, equippedItems, override, tier) {
     const fromRole = ROLE_DEFAULT[role] || ROLE_DEFAULT.warrior;
     const rolls = {};
     let total = 0;
@@ -183,7 +185,7 @@
     for (const it of equippedItems || []) if (MAIN_SLOTS.includes(it.gear)) mains[it.gear] = it.main.type;
     const setCounts = {};
     for (const it of equippedItems || []) if (it.set) setCounts[it.set] = (setCounts[it.set] || 0) + 1;
-    return { code, role, weights, sources, mains, sets: Object.keys(setCounts).filter((s) => setCounts[s] >= 2) };
+    return { code, role, weights, sources, mains, sets: Object.keys(setCounts).filter((s) => setCounts[s] >= 2), tiers: tier || {} };
   }
 
   /** How well an item suits a hero (higher = better). Uses reforged values for level-85 items at +15. */
@@ -198,7 +200,10 @@
       else if ((profile.weights[mt] || 0) >= 0.8) v += 4;
       else v -= 15;
     }
-    if (item.set && profile.sets.includes(item.set)) v += 5;
+    // the set: one it wears now +5; a set tier list's rating (DEVLOG #132) instead when stronger, or −4 for "Avoid"
+    const worn = item.set && profile.sets.includes(item.set) ? 5 : 0;
+    const t = item.set && profile.tiers && profile.tiers[item.set];
+    v += t ? (t.bonus < 0 ? worn + t.bonus : Math.max(worn, t.bonus)) : worn;
     return Math.round(v * 10) / 10;
   }
 
@@ -252,7 +257,8 @@
         const f = fit(item, p);
         const cur = equippedBy.get(p.code) && equippedBy.get(p.code)[item.gear];
         const curFit = cur && cur.id !== item.id ? fit(cur, p) : cur ? f : 0;
-        return { code: p.code, fit: f, delta: Math.round((f - curFit) * 10) / 10, current: cur ? cur.id : null };
+        const t = item.set && p.tiers && p.tiers[item.set];
+        return { code: p.code, fit: f, delta: Math.round((f - curFit) * 10) / 10, current: cur ? cur.id : null, ...(t ? { tier: t.why, tierBonus: t.bonus } : {}) };
       })
       // allowed (DEVLOG #90): only the best few items per hero and slot count as that hero's upgrade
       .map((b) => (allowed && b.delta > R.upgradeMargin && !allowed.has(`${b.code}|${item.gear}|${item.id}`) ? { ...b, delta: Math.min(b.delta, R.upgradeMargin), capped: true } : b))
@@ -292,13 +298,17 @@
       verdict = dump;
       reason = `Even a good outcome (~${potential.best}) stays below ${R.keepWss}`;
     }
-    return { item, wss: now, reforgedWss: ref, potential, best, verdict, reason };
+    // which set tier list made the difference (DEVLOG #132): named in the reason
+    const why = best.find((b) => b.tier && b.tierBonus > 0 && b.delta > R.upgradeMargin);
+    if (why && (verdict === 'keep' || verdict === 'enhance') && !item.equipped) reason += ` · ${why.tier}`;
+    return { item, wss: now, reforgedWss: ref, potential, best, verdict, reason, ...(why ? { tier: why.tier } : {}) };
   }
 
   /** Evaluate the whole inventory. heroes: official list (code, role). */
   // only (DEVLOG #86): the heroes you are gearing; when given, suggestions consider only them
   // skip (DEVLOG #90): heroes you don't gear: never a suggestion's target (their worn items stay theirs)
-  function evaluateAll(items, heroes, overrides = {}, rules = DEFAULT_RULES, { onlyOwned = null, only = null, skip = null } = {}) {
+  // tiers (DEVLOG #132): E7SetTiers.sortMap(store) = { [code]: { [set]: { bonus, why, … } } } from your set tier lists
+  function evaluateAll(items, heroes, overrides = {}, rules = DEFAULT_RULES, { onlyOwned = null, only = null, skip = null, tiers = null } = {}) {
     const byHero = new Map();
     for (const it of items) if (it.equipped) {
       if (!byHero.has(it.equipped)) byHero.set(it.equipped, {});
@@ -307,7 +317,7 @@
     const codes = only && only.length ? new Set(only) : new Set([...byHero.keys(), ...(onlyOwned || [])]);
     for (const c of skip || []) codes.delete(c);
     const roleOf = new Map(heroes.map((h) => [h.code, h.role]));
-    const profiles = [...codes].map((code) => heroProfile(code, roleOf.get(code), Object.values(byHero.get(code) || {}), overrides[code]));
+    const profiles = [...codes].map((code) => heroProfile(code, roleOf.get(code), Object.values(byHero.get(code) || {}), overrides[code], tiers && tiers[code]));
     // A slot holds one item: a hero is an upgrade target for at most PER_SLOT items in each slot, the ones that fit
     // best. Before (DEVLOG #90), a hero with an empty slot made every item of that slot "an upgrade" (on the owner's
     // gear.txt: 572 spare items kept, 54 of them for one hero's two empty slots).

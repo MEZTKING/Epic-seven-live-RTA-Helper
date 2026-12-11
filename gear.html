@@ -19,6 +19,7 @@
       <button class="tab active" data-gtab="items" role="tab">Items</button>
       <button class="tab" data-gtab="heroes" role="tab">Heroes</button>
       <button class="tab" data-gtab="upgrades" role="tab">Upgrades &amp; space</button>
+      <button class="tab" data-gtab="tiers" role="tab">Set tiers</button>
       <button class="tab" data-gtab="setup" role="tab">Import &amp; rules</button>
     </nav>
   </header>
@@ -135,6 +136,20 @@
         <div id="b-out"></div>
       </div>
     </section>
+    <section class="gtab" data-gtab="tiers">
+    <div class="card wide" style="margin-top:12px" id="st-card">
+      <h3>Set tier lists <small class="hint">(which gear set is good on which hero)</small></h3>
+      <p class="hint">Copy a tier list you trust (a video, a guide, a guildmate) or make your own: per row a <b>set</b>, what it is for (<b>RTA, PvE, Guild War</b>) and how good (<b>Top, Good, Niche, Avoid</b>), then the heroes. Each list is its own source: its name is shown on every reason it gives, you can switch it off, and choose how much it counts. The Gear Sorter then keeps and enhances items of a rated set for the heroes you are gearing sooner (Top +8, Good +6, Niche +3, Avoid −4 to the fit), and says which list said so.</p>
+      <div class="btn-row"><button id="st-new" class="btn primary">New tier list</button><span class="spacer"></span>
+        <span class="hint">Count lists for:</span><label class="inline"><input type="checkbox" data-st-use="rta" /> RTA</label><label class="inline"><input type="checkbox" data-st-use="pve" /> PvE</label><label class="inline"><input type="checkbox" data-st-use="gw" /> Guild War</label></div>
+      <div id="st-lists"></div>
+    </div>
+    <div class="card wide" style="margin-top:12px">
+      <h3>Look up <small class="hint">(from the lists that are on)</small></h3>
+      <div class="btn-row"><input id="st-q-hero" list="gs-allheroes" placeholder="A hero: which sets?" autocomplete="off" /><select id="st-q-set"><option value="">A set: which heroes?</option></select></div>
+      <div id="st-q-out"></div>
+    </div>
+    </section>
     <section class="gtab" data-gtab="setup">
     <div class="cards">
       <div class="card">
@@ -208,6 +223,7 @@
   <script src="js/knowledge.js"></script>
   <script src="js/gear.js"></script>
   <script src="js/gearsort.js"></script>
+  <script src="js/settiers.js"></script>
   <script src="js/sources/screen-refs.js"></script>
   <script src="js/screens.js"></script>
   <script src="js/screen-watch.js"></script>
@@ -229,6 +245,7 @@
   <script src="js/gearmatch.js"></script>
   <script src="js/vision-speed.js"></script>
   <script src="js/gear-app.js"></script>
+  <script src="js/settiers-app.js"></script>
   <script src="js/frame.js"></script>
   <script src="js/game-area.js"></script>
   <script src="js/vision/core.js"></script>

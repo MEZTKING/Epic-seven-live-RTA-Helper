@@ -7,7 +7,58 @@ bugs found and fixed, how it was tested, and what is still open. Newest entries 
 
 ---
 
-## 2026-12-09 · #131 · PvE: Expedition and Trial of Constellation progress read from the game · this commit (previous: `d5c94b6`)
+## 2026-12-11 · #132 · Gear: set tier lists (which set is good on which hero) feed keep / enhance / sell · this commit (previous: `dd7f641`)
+
+**Asked for:** with two pictures of a "New Sets Tier List" from a YouTube video (rows "Weakening Good RTA", "Weakening
+Good PvE", "Weakening GW, Niche or Cope", the same for Fervor, each with hero portraits): "add a system so that for
+gears you can add in a tier list or a weight for which gear is better for which hero, so I know which gear to keep,
+upgrade and sell, using data from places like this". While it was being built: "we don't have to use an image, we
+should be able to select it out" → lists are made by hand in the app.
+
+**Research**
+- How such a list looks: a coloured label column (set + what for + how good) and rows of round hero icons. A first try at
+  reading the picture (label colours give the rows; the icons sit at a fixed pitch found by autocorrelation of the
+  rows' edge density; packed from the left, so the first empty place ends a row) found 6 rows and all 35 heroes (2 / 7
+  / 12 / 4 / 1 / 9) on both pictures, the streamer's camera left out. Not built, because the owner prefers picking by
+  hand; kept on the roadmap (0q) with these notes.
+- The Gear Sorter already gave +5 to the fit for a set the hero wears (2+ pieces); a tier list's rating replaces that
+  when stronger.
+- Bug seen on the way: `RTAGear.SETS.WeakeningSet` said 2 pieces, but the game says "Weakening Set (1/4)" (fixture of
+  DEVLOG #88) and #92 already counted its +15 % speed at 4 pieces. Now 4 (Auto-gear's 4-piece list, set bonus counts on
+  the hero board). Fervor stays 2 (not checked).
+
+**Changed**
+- New pure module `js/settiers.js` (`E7SetTiers`, `localStorage['e7-set-tiers']`): lists = sources (name shown on every
+  reason, optional link, "counts" a little / normal / a lot = ×0.5 / 1 / 1.5, on / off), rows { set, RTA / PvE / Guild
+  War / any, Top / Good / Niche / Avoid, heroes }; which contents count (RTA / PvE / GW switches); `forHero`, `forSet`,
+  `sortMap` (strongest rating per hero and set; the reason names every list that rated it), editing helpers.
+- `js/gearsort.js`: `evaluateAll(…, { tiers })` → `heroProfile(…, tier)` → `fit` adds Top +8 / Good +6 / Niche +3
+  (× trust; instead of the worn-set +5 when stronger) or Avoid −4; each "best for" entry carries the rating, and an item
+  kept or enhanced as an upgrade for a rated hero gets it in its reason ("… · Weakening set: good for RTA (Wulf video)").
+  Used by the Gear page and by the game watcher's gear consumer (overlay verdicts), both load `js/settiers.js`.
+- Gear page: new tab **Set tiers** (`js/settiers-app.js`): New tier list (name + link), per row set / for what / how
+  good / heroes (type a hero, Enter adds; heroes you gear are outlined), Edit / Close, Rename / link, Delete list (type
+  DELETE), on / off and "counts" per list, RTA / PvE / GW switches; **Look up**: a hero's sets or a set's heroes
+  (heroes you gear first). Items tab: ★ (or ✗ for Avoid) next to a hero whose list rates the item's set, the reason in
+  the tooltip. Auto-gear: the hero's rated sets as buttons, a click puts the set in the 4- or 2-piece box.
+- CSS `/* gear: set tier lists (#132) */`.
+
+**Tested**
+- `npm test`: 300 pass (new `tests/settiers.test.js`, 3 tests: lists round trip and cleaning, strongest rating with
+  every list named / off lists and contents count for nothing, a spare Weakening helmet that was "extract" becomes
+  "keep" for the rated hero with the list in the reason, and "Avoid" lowers the fit).
+- New `tests/e2e/gear-tiers.e2e.js` on the gear.txt fixture: a list made through the dialog, Weakening · RTA · Good with
+  Eligos, an unknown hero refused, ★ with the list's name on the Items tab, look-ups, the Auto-gear button fills the
+  4-piece set, the list switched off brings the verdict counts back. On this small file the verdict counts did not
+  change (the Weakening items were kept already); the effect is in the fit / ★.
+- Not tested: on the owner's PC and real inventory (Windows). The bonus sizes are a first guess: if too many or too few
+  items are kept, change a list's "counts" or say so.
+
+**Open questions**
+- Should a list's rating also count for heroes you are not gearing (today only the heroes the sorter thinks of)?
+- Grades per slot or main stat (e.g. "Weakening, speed boots") are not there.
+
+## 2026-12-09 · #131 · PvE: Expedition and Trial of Constellation progress read from the game · `dd7f641` (previous: `d5c94b6`)
 
 **Asked for:** three more screenshots: the Expedition page (three WANTED posters), the Trial of Constellation page
 (Perdition, a boss chosen) and the same page with Magnar done ("Perdition Difficulty CLEAR"). Asked what to do with

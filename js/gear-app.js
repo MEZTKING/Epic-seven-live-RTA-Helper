@@ -42,8 +42,13 @@
     }
   }
 
+  // your set tier lists (DEVLOG #132, js/settiers.js; the "Set tiers" tab)
+  const ST = window.E7SetTiers;
+  const tiersMap = () => (ST ? ST.sortMap(ST.load(), setLabel) : null);
+  /** ★ next to a hero whose set tier lists rate this item's set (the reason in the tooltip). */
+  const tierMark = (b) => (b.tier ? ` <small class="tier-mark${b.tierBonus < 0 ? ' bad' : ''}" title="${esc(b.tier)}">${b.tierBonus < 0 ? '✗' : '★'}</small>` : '');
   function recompute() {
-    evald = S.evaluateAll(allItems(), HEROES, gs.overrides, gs.rules, { only: gs.priority, skip: gs.skip });
+    evald = S.evaluateAll(allItems(), HEROES, gs.overrides, gs.rules, { only: gs.priority, skip: gs.skip, tiers: tiersMap() });
     // screen items a hero wears (the tile shows the portrait, not who): keep, whatever the score (DEVLOG #78)
     for (const r of evald.results)
       if (r.item.worn && r.verdict !== 'keep') {
@@ -250,7 +255,7 @@
     const best = (r.heroFit ? [r.heroFit] : r.best)
       .filter((b) => b.delta > 0 || b.code === it.equipped)
       .slice(0, 4)
-      .map((b) => `<div class="clickable" data-hero="${esc(b.code)}">${portrait(b.code)} ${esc(nameOf(b.code))} <small class="${b.delta > gs.rules.upgradeMargin ? 'up' : 'hint'}">${b.delta > 0 ? '+' + b.delta : 'current'}</small></div>`)
+      .map((b) => `<div class="clickable" data-hero="${esc(b.code)}">${portrait(b.code)} ${esc(nameOf(b.code))} <small class="${b.delta > gs.rules.upgradeMargin ? 'up' : 'hint'}">${b.delta > 0 ? '+' + b.delta : 'current'}</small>${tierMark(b)}</div>`)
       .join('') || '<span class="hint">Not an upgrade for anyone</span>';
     const SET_SIZE = G.SETS[it.set] ? G.SETS[it.set][1] : '';
     const out = SIM && Number(it.enhance) < 15 ? SIM.outcomes(it, { runs: 1000, rng: SIM.rngFrom(12345), keep: gs.rules.keepWss }) : null;
@@ -416,7 +421,7 @@
           const it = r.item;
           const best = (r.heroFit ? [r.heroFit] : r.best)
             .filter((b) => b.delta > 0 || b.code === it.equipped)
-            .map((b) => `<div class="clickable" data-hero="${esc(b.code)}">${portrait(b.code)} ${esc(nameOf(b.code))} <small class="${b.delta > gs.rules.upgradeMargin ? 'up' : 'hint'}">${b.delta > 0 ? '+' + b.delta : 'current'}</small></div>`)
+            .map((b) => `<div class="clickable" data-hero="${esc(b.code)}">${portrait(b.code)} ${esc(nameOf(b.code))} <small class="${b.delta > gs.rules.upgradeMargin ? 'up' : 'hint'}">${b.delta > 0 ? '+' + b.delta : 'current'}</small>${tierMark(b)}</div>`)
             .join('') || '<span class="hint">no upgrade</span>';
           return `<tr>
             <td><b>${esc(it.gear)}</b> · ${esc(setLabel(it.set))}${it.source === 'screen' ? ' <span class="src other" title="Read from the game screen">screen</span>' : ''}<div class="hint">${esc(it.rank)} lv${it.level} +${it.enhance}${it.locked ? ' 🔒' : ''}</div>
@@ -620,7 +625,7 @@
       return `<tr><td>${n}</td><td>${a[k]}${u}</td><td><b>${b[k]}${u}</b></td><td class="${d > 0 ? 'up' : d < 0 ? 'down' : ''}">${d ? `${d > 0 ? '+' : ''}${d}${u}` : '—'}</td></tr>`;
     }).join('')}</table><div class="hint">Sets: ${b.sets.map((x) => `${setLabel(x.set)}${x.full > 1 ? ` ×${x.full}` : ''}`).join(' + ') || 'none complete'}${a.sets.map((x) => x.set + x.full).join() !== b.sets.map((x) => x.set + x.full).join() ? ` (now: ${a.sets.map((x) => setLabel(x.set)).join(' + ') || 'none'})` : ''} · ${real ? "from the hero's real stats (seen in the game) + the change the items make" : 'without artifact and exclusive equipment'}</div>`;
   }
-  const profileOf = (code) => evald.profiles.find((p) => p.code === code) || S.heroProfile(code, (byCode.get(code) || {}).role, wearing(code), gs.overrides[code]);
+  const profileOf = (code) => evald.profiles.find((p) => p.code === code) || S.heroProfile(code, (byCode.get(code) || {}).role, wearing(code), gs.overrides[code], (tiersMap() || {})[code]);
   /** The best spare item (worn by nobody) of this slot for a hero. */
   function bestSpare(code, gear, exclude) {
     const p = profileOf(code);
@@ -769,7 +774,7 @@
    * set bonuses on the left, the six items in two columns (weapon / helmet / armor, necklace / ring / boots), each with
    * its main stat and substats. A click on an item opens it below.
    */
-  const SET_SIZE = { HealthSet: 2, DefenseSet: 2, CriticalSet: 2, HitSet: 2, ResistSet: 2, UnitySet: 2, ImmunitySet: 2, PenetrationSet: 2, ProtectionSet: 2, TorrentSet: 2, PursuitSet: 2, WarfareSet: 2, WeakeningSet: 2, FervorSet: 2 };
+  const SET_SIZE = { HealthSet: 2, DefenseSet: 2, CriticalSet: 2, HitSet: 2, ResistSet: 2, UnitySet: 2, ImmunitySet: 2, PenetrationSet: 2, ProtectionSet: 2, TorrentSet: 2, PursuitSet: 2, WarfareSet: 2, FervorSet: 2 }; // Weakening is a 4-piece set (DEVLOG #132)
   function heroBoard(code, items, stats, statsNote) {
     const bySlot = (g) => items.find((x) => x.gear === g);
     const counts = {};
@@ -1037,6 +1042,31 @@
       fillForm(gs.targets[code]);
       $('#ag-target-msg').textContent = `${nameOf(code)}'s target filled in.`;
     } else $('#ag-target-msg').textContent = '';
+    agTiers(code);
+  });
+  // what your set tier lists say about this hero (DEVLOG #132): a click puts the set in the form
+  function agTiers(code) {
+    let box = $('#ag-tiers');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'ag-tiers';
+      box.className = 'ag-tiers';
+      $('#ag-card .ag-form').after(box);
+    }
+    const list = code && ST ? ST.forHero(ST.load(), code).filter((x) => x.bonus > 0) : [];
+    const html = list.length
+      ? `<span class="hint">Set tier lists:</span> ${list.map((x) => `<button class="btn st-tag g-${x.grade}" data-ag-tset="${esc(x.set)}" title="Use this set">${esc(setLabel(x.set))} · ${esc(ST.GRADES[x.grade])}${x.use === 'any' ? '' : ' · ' + esc(ST.USES[x.use])} <span class="src notes">${esc(x.source)}</span></button>`).join(' ')}`
+      : '';
+    // the same again (the hero box loses focus when one of these is pressed: "change" fires once more) is left alone,
+    // else the button under the mouse would be replaced and the click lost
+    if (box.innerHTML !== html) box.innerHTML = html;
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-ag-tset]');
+    if (!b) return;
+    const k = b.dataset.agTset;
+    const four = (G.SETS[k] || [0, 4])[1] === 4;
+    $(four ? '#ag-set4' : '#ag-set2').value = k;
   });
 
   // ---- "Gear this team" from a PvE setup (#128) -------------------------------------------------------------------
@@ -1364,6 +1394,13 @@
   // ---------------------------------------------------- API for gear-scan.js
   window.GearApp = {
     showTab,
+    /** Judge everything again (the set tier lists changed, DEVLOG #132). */
+    refresh() {
+      recompute();
+      render();
+    },
+    portrait,
+    setLabel,
     get gs() {
       return gs;
     },
