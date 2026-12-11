@@ -774,7 +774,7 @@
    * set bonuses on the left, the six items in two columns (weapon / helmet / armor, necklace / ring / boots), each with
    * its main stat and substats. A click on an item opens it below.
    */
-  const SET_SIZE = { HealthSet: 2, DefenseSet: 2, CriticalSet: 2, HitSet: 2, ResistSet: 2, UnitySet: 2, ImmunitySet: 2, PenetrationSet: 2, ProtectionSet: 2, TorrentSet: 2, PursuitSet: 2, WarfareSet: 2, FervorSet: 2 }; // Weakening is a 4-piece set (DEVLOG #132)
+  const SET_SIZE = { HealthSet: 2, DefenseSet: 2, CriticalSet: 2, HitSet: 2, ResistSet: 2, UnitySet: 2, ImmunitySet: 2, PenetrationSet: 2, ProtectionSet: 2, TorrentSet: 2, PursuitSet: 2, FervorSet: 2 }; // Weakening (DEVLOG #132) and Warfare (#135) are 4-piece sets
   function heroBoard(code, items, stats, statsNote) {
     const bySlot = (g) => items.find((x) => x.gear === g);
     const counts = {};

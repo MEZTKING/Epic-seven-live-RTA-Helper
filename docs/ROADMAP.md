@@ -30,8 +30,9 @@ Can be done without the owner:
    other results split, the 4★ pity choice at 111 (one source), Covenant / Galaxy coin shops, Wish List coins, whether
    the rate-up pity carries over between banners (sources disagree), artifact pictures.
 0q. Set tier lists (DEVLOG #132, picture reader and built-in lists #134). Later: a set rating per slot / main stat; the
-   unsure guesses could offer their next 2-3 candidates as buttons; one hero of the New Sets picture (Weakening Good
-   PvE, a blonde elf girl with a hair clip) is still unknown; other tier-list layouts (labels on the right, square
+   unsure guesses could offer their next 2-3 candidates as buttons; tier-list sites show some heroes CLOSER than the game's
+   icon (#135: Belian, Summer Break Charlotte, Chloe, Setsuka (twice), Abigail, Kiris scored 0.45-0.78 against their own icon):
+   templates cut tighter from the same icons (e.g. window half 0.4) for the picture reader only would likely find them; other tier-list layouts (labels on the right, square
    icons, several sets per row) are not read.
 0n. Arena after #71: a DEFEAT screen and other window sizes to check; the owner's heroes on the result screen (2 of 4
    read); suggest a team for each defense from the top-player data.

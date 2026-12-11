@@ -29,17 +29,18 @@
   const RANK = { top: 3, good: 2, niche: 1, avoid: 0 };
 
 
-  // Lists that come with the app (DEVLOG #134), read from the owner's three pictures of a YouTube video's set tier lists
-  // (Dec 2026) with js/tierpic.js and checked by eye. Heroes the reader could not name for sure are left out (`missing`).
+  // Lists that come with the app (DEVLOG #134, #135), read from the owner's four pictures of a YouTube video's set tier
+  // lists (Dec 2026) with js/tierpic.js, checked by eye and by the owner (#135: every portrait shown one by one, five
+  // names corrected; then Kiris and Setsuka in the first two). Heroes nobody could name would be left out (`missing`).
   const BUILTIN = [
     {
       id: 'builtin-new-sets-2026-12',
       name: 'New Sets tier list (video, Dec 2026)',
       note: 'From the owner\'s pictures of a video\'s "New Sets Tier List REVISED".',
-      missing: ['Weakening · Good · PvE: one hero (a blonde elf girl with a hair clip) was not recognised'],
+      missing: [],
       rows: [
         { set: 'WeakeningSet', use: 'rta', grade: 'good', heroes: ['c2042', 'c5111'] },
-        { set: 'WeakeningSet', use: 'pve', grade: 'good', heroes: ['c4005', 'c1024', 'c1039', 'c3124', 'c4051', 'c1042'] },
+        { set: 'WeakeningSet', use: 'pve', grade: 'good', heroes: ['c4005', 'c1024', 'c3063', 'c1039', 'c3124', 'c4051', 'c1042'] },
         { set: 'WeakeningSet', use: 'gw', grade: 'niche', heroes: ['c5069', 'c1153', 'c2024', 'c1112', 'c5001', 'c2111', 'c6005', 'c2110', 'c1008', 'c1118', 'c2090', 'c2048'] },
         { set: 'FervorSet', use: 'rta', grade: 'good', heroes: ['c2099', 'c2037', 'c2082', 'c2069'] },
         { set: 'FervorSet', use: 'pve', grade: 'good', heroes: ['c1095'] },
@@ -52,12 +53,26 @@
       note: 'From the owner\'s picture of a video\'s "Who Uses Riposte/Reversal Sets" (BIS = Top, Can Be Good = Good, Niche/Tech or copium = Niche; not split by content).',
       missing: [],
       rows: [
-        { set: 'RiposteSet', use: 'any', grade: 'top', heroes: ['c5110', 'c1173', 'c1023', 'c2102'] },
+        { set: 'RiposteSet', use: 'any', grade: 'top', heroes: ['c5110', 'c1173', 'c1023', 'c1176'] },
         { set: 'RiposteSet', use: 'any', grade: 'good', heroes: ['c2165', 'c2013', 'c2027', 'c1122', 'c2038', 'c4144'] },
         { set: 'RiposteSet', use: 'any', grade: 'niche', heroes: ['c2074', 'c3014', 'c2125', 'c2007', 'c1094', 'c5016'] },
         { set: 'ReversalSet', use: 'any', grade: 'top', heroes: ['c1022', 'c1104', 'c1070', 'c1131', 'c6003'] },
         { set: 'ReversalSet', use: 'any', grade: 'good', heroes: ['c2001', 'c1170'] },
         { set: 'ReversalSet', use: 'any', grade: 'niche', heroes: ['c2016', 'c1089', 'c1009', 'c1005'] },
+      ],
+    },
+    {
+      id: 'builtin-warfare-pursuit-2026-12',
+      name: 'New Set Users (DiscordWulf video, Dec 2026)',
+      note: 'From the owner\'s picture of DiscordWulf\'s "New Set Users" (BIS = Top, Can be good = Good; Can be used, usable due to artifact, Special Tech or MLM = Niche; not split by content). The row "Give effect that procs the set" (heroes who trigger Pursuit for others) is left out: they do not wear the set.',
+      missing: [],
+      rows: [
+        { set: 'WarfareSet', use: 'any', grade: 'top', heroes: ['c1067', 'c2012', 'c1178'] },
+        { set: 'WarfareSet', use: 'any', grade: 'niche', heroes: ['c2079', 'c1159', 'c1173'] },
+        { set: 'PursuitSet', use: 'any', grade: 'top', heroes: ['c6005', 'c1168', 'c2023', 'c5111', 'c2101', 'c2125', 'c2106', 'c1060', 'c2090', 'c1038', 'c1128', 'c4158', 'c1162', 'c2165', 'c2102', 'c3135', 'c3157', 'c1121', 'c1147', 'c1139', 'c1113', 'c1106', 'c4142', 'c1155'] },
+        { set: 'PursuitSet', use: 'any', grade: 'good', heroes: ['c2009', 'c1055', 'c5004', 'c1137', 'c2113', 'c2132'] },
+        { set: 'PursuitSet', use: 'any', grade: 'niche', heroes: ['c1117', 'c1178', 'c5071', 'c2111', 'c1124', 'c3024', 'c2124', 'c4005', 'c2070', 'c5050', 'c1129', 'c2010', 'c1153', 'c1156', 'c3084', 'c2032', 'c1030', 'c5009', 'c1009'] },
+        { set: 'PursuitSet', use: 'any', grade: 'niche', heroes: ['c2066', 'c2024', 'c1154', 'c2002', 'c2001', 'c1172', 'c2016', 'c2071', 'c5016', 'c2047', 'c1008', 'c5110', 'c5070', 'c1171', 'c1086', 'c4073', 'c1092', 'c1034'] },
       ],
     },
   ];

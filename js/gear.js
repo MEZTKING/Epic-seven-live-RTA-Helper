@@ -45,7 +45,7 @@
     ReversalSet: ['Reversal', 4],
     RiposteSet: ['Riposte', 4],
     PursuitSet: ['Pursuit', 2],
-    WarfareSet: ['Warfare', 2],
+    WarfareSet: ['Warfare', 4], // a 4-piece set like the RexQian fork's optimizer counts it (counters / 4); was 2 by mistake (DEVLOG #135)
     WeakeningSet: ['Weakening', 4], // "Weakening Set (1/4)" in the game; was 2 by mistake (DEVLOG #132)
     FervorSet: ['Fervor', 2],
   };

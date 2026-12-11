@@ -267,7 +267,7 @@
 
   /**
    * A row label as read ("WEAKENING Good RTA", "FERVOR GW, Niche or Cope", "RIPOSTE BIS", "REVERSAL Can Be Good",
-   * "RIPOSTE Niche/Tech or copium") -> { set, use, grade } (null where not found; BIS = best in slot = top).
+   * "RIPOSTE Niche/Tech or copium", "Warfare Set Can be used", "Pursuit usable due to artifact") -> { set, use, grade } (null where not found; BIS = best in slot = top).
    * sets: { SetKey: [name, pieces] } (RTAGear.SETS).
    */
   function parseLabel(text, sets) {
@@ -277,7 +277,7 @@
     const use = / (rta|pvp|arena) /.test(t) ? 'rta' : / (gw|guild war|guild) /.test(t) ? 'gw' : / (pve|hunt|raid|abyss|expedition|boss) /.test(t) ? 'pve' : null;
     const grade = / (bad|avoid|trash|useless|skip|never|f|d) /.test(t)
       ? 'avoid'
-      : / (niche|cope|copium|tech|situational|ok|okay|decent|c|b) /.test(t)
+      : / (niche|cope|copium|tech|situational|usable|used|ok|okay|decent|c|b) /.test(t)
         ? 'niche'
         : / (top|best|bis|meta|broken|s|ss|sss) /.test(t)
           ? 'top'

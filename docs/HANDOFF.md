@@ -394,9 +394,9 @@ Since #125 the desktop app also writes a daily backup to `<userData>/backups/orb
   rating (Top +8, Good +6, Niche +3, Avoid −4, × trust; instead of the +5 for a set the hero wears when stronger);
   `best[]` entries carry `tier` (the reason with the list names), the item's reason gets it when it is kept / enhanced
   for that hero; ★ / ✗ next to the hero on the Items tab; Auto-gear shows the hero's rated sets (click = put in the form).
-  `RTAGear.SETS.WeakeningSet` is a 4-piece set since #132 (was 2 by mistake).
-  #134: two BUILT-IN lists (`E7SetTiers.BUILTIN`, from the owner's pictures of a video: Weakening / Fervor, Riposte /
-  Reversal) count by default; only their on / off and trust are stored; "Make my own copy" for an editable list.
+  `RTAGear.SETS.WeakeningSet` is a 4-piece set since #132, `WarfareSet` since #135 (both were 2 by mistake).
+  #134 / #135: three BUILT-IN lists (`E7SetTiers.BUILTIN`, from the owner's pictures of videos: Weakening / Fervor,
+  Riposte / Reversal, Warfare / Pursuit) count by default; only their on / off and trust are stored; "Make my own copy" for an editable list.
   **From a picture** (Set tiers tab: button, paste, drop): `E7TierPic.find` → icons matched with `RTAFaces` against
   `E7Icons` (base, then with skins; `js/faces.js`, `js/sources/wide-portraits.js`, `js/vision/icons.js` are loaded
   when first needed; a story copy `c0…` is mapped to the playable hero) → labels cut, made black on white, read with

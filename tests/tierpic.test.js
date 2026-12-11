@@ -78,6 +78,10 @@ test('labels: set, what for and how good, as the pictures write them', () => {
   assert.deepEqual(L('RIPOSTE BIS'), { set: 'RiposteSet', use: null, grade: 'top' });
   assert.deepEqual(L('REVERSAL Can Be Good'), { set: 'ReversalSet', use: null, grade: 'good' });
   assert.deepEqual(L('REVERSAL Niche/Tech or copium'), { set: 'ReversalSet', use: null, grade: 'niche' });
+  assert.deepEqual(L('Warfare Set Can be used'), { set: 'WarfareSet', use: null, grade: 'niche' });
+  assert.deepEqual(L('Pursuit usable due to artifact'), { set: 'PursuitSet', use: null, grade: 'niche' });
+  assert.deepEqual(L('Pursuit Set Special Tech or MLM'), { set: 'PursuitSet', use: null, grade: 'niche' });
+  assert.deepEqual(L('Give effect that procs the set'), { set: null, use: null, grade: null });
   assert.deepEqual(L('Speed set - avoid in arena'), { set: 'SpeedSet', use: 'rta', grade: 'avoid' });
   assert.deepEqual(L(''), { set: null, use: null, grade: null });
 });

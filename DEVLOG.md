@@ -7,7 +7,54 @@ bugs found and fixed, how it was tested, and what is still open. Newest entries 
 
 ---
 
-## 2026-12-11 · #134 · Set tiers: read a tier list from a picture; built-in lists from the owner's pictures · this commit (previous: `3db1777`)
+## 2026-12-11 · #135 · Set tiers: Warfare / Pursuit list (owner-checked portraits); Warfare is a 4-piece set · this commit (previous: `15407b2`)
+
+**Asked for:** a fourth picture, DiscordWulf's "New Set Users" (Warfare / Pursuit): "Here's the last extra set. And let
+me see if you got every portrait right first one by one". Check sheets (the picture's icon next to the matched game
+icon, per picture) were sent; the owner corrected: Pursuit usable due to artifact 5.1 Belian (not Closer Charles), 5.12
+Champion Zerato (not Benevolent Romann), 5.18 Summer Break Charlotte (not Gloomyrain); Special Tech 6.2 Briar Witch
+Iseria (not Frieren); "procs the set" 7.3 Chloe (not Mascot Hazel), 7.4 Setsuka (not Afternoon Soak Flan), 7.10
+Abigail (not Crozet). Then for the earlier pictures: the unknown elf girl (New Sets, Weakening Good PvE, 2.3) is
+**Kiris**, and Riposte BIS 1.4 is **Setsuka**, not Requiem Roana. Every other portrait stands as shown.
+
+**Research**
+- The reader found all 84 icons in the 7 rows (3 / 3 / 24 / 6 / 19 / 18 / 11) and read all labels. Sure matches were
+  all right; the 7 wrong ones were all marked unsure (so not ticked in the check panel).
+- Riposte BIS 1.4 was matched "Requiem Roana" (unsure) and I had called it right by eye: wrong, it is Setsuka (the
+  same closer-art problem as below). Kiris (the unknown of #134) scored low for the same reason.
+- Why the five missed: the tier-list site shows those heroes closer (the same art, zoomed in) than the game's round
+  icon; against their own icon they scored 0.45-0.78 (Setsuka 0.78, Belian 0.66, Abigail 0.57, Chloe / Summer Break
+  Charlotte 0.45-0.46). Not changed now (roadmap 0q: tighter templates for the picture reader).
+- Sets: the RexQian fork's optimizer counts Warfare and Riposte as 4-piece sets and Pursuit and Fervor as 2-piece
+  (`OptimizationRequestHandler`, set counters `/ 4` and `/ 2`); `RTAGear.SETS.WarfareSet` said 2 → 4 (`js/gearbuild.js`
+  already used 4 for its health bonus).
+
+**Changed**
+- `js/settiers.js`: New Sets list + Kiris (Weakening Good PvE, 35 heroes now, nothing missing); Riposte / Reversal list:
+  Setsuka instead of Requiem Roana in Riposte BIS.
+- `js/settiers.js`: third built-in list "New Set Users (DiscordWulf video, Dec 2026)": Warfare BIS = Top (3), Warfare
+  Can be used = Niche (3), Pursuit BIS = Top (24), Can be good = Good (6), usable due to artifact = Niche (19), Special
+  Tech or MLM = Niche (18); any content. The row "Give effect that procs the set" is left out (those heroes trigger
+  Pursuit for others, they do not wear it; said in the list's note).
+- `js/tierpic.js` `parseLabel`: "can be used" / "usable" = Niche; a label without a set name (the "procs" row) gives no
+  set, so the row is skipped unless one is chosen.
+- `js/gear.js`: Warfare 4 pieces; `js/gear-app.js` `SET_SIZE` no longer lists it as a 2-piece set (Auto-gear's 4-piece list).
+- Fixture `tests/fixtures/screens/tierlist-warfare-pursuit.jpg` (the streamer's camera blacked out).
+
+**Tested**
+- `npm test`: `tests/settiers.test.js` (the new list: Belian / Summer Break Charlotte / Champion Zerato / Briar Witch
+  Iseria in, Chloe / Setsuka / Abigail not rated for Pursuit; Kiris and Setsuka in, Requiem Roana out of Riposte),
+  `tests/tierpic.test.js` (the new labels).
+- `tests/e2e/gear-tierpic.e2e.js` step 4: the new picture read (7 rows, 84 heroes, 19 unsure, the "procs" row
+  skipped) and cancelled; the three built-in lists listed. Pictures 3 and 4 now print one summary line each (rows,
+  heroes, unsure) so the test stays inside the 25 lines the check keeps. Full check: 311 unit, 65 browser tests
+  clean, desktop build + 7 checks clean; this test was run again alone after shortening its output.
+- Not tested: on Windows.
+
+**Open questions**
+- The by-eye check missed one (Setsuka as Requiem Roana): unsure matches should be checked by the owner too, as here.
+
+## 2026-12-11 · #134 · Set tiers: read a tier list from a picture; built-in lists from the owner's pictures · `15407b2` (previous: `3db1777`)
 
 **Asked for:** after #132 (lists by hand) the reader for tier-list pictures was offered; the owner: "Sure add it and
 use those settings by default for warfare and riposte set for now". Asked which sets, the answer was "As in the

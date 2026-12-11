@@ -5,6 +5,7 @@
 //  2) From a picture: the owner's "Who Uses Riposte/Reversal Sets" picture (cameras and chat blacked out): rows, labels
 //     (text reader) and heroes (round-icon matcher) shown to check; saved as a new list
 //  3) the owner's "New Sets Tier List" picture: rows and heroes read, unsure ones marked; cancelled
+//  4) DEVLOG #135: the owner's "New Set Users" picture (Warfare / Pursuit, 84 heroes; a row without a set is skipped)
 const __path = require('path');
 const BASE = process.env.E7_BASE || 'http://localhost:8766/';
 const { chromium } = require('playwright');
@@ -46,6 +47,18 @@ const { chromium } = require('playwright');
       });
       return [top, ...rows].join('\n   ');
     });
+  // one line per picture (the check keeps the last 25 lines of each test): per row set · for what · grade, heroes / unsure
+  const summary = () =>
+    g.evaluate(() => {
+      const top = document.querySelector('.stp-top .hint').textContent.trim().split('(')[0].trim();
+      const rows = [...document.querySelectorAll('.stp-row')].map((r) => {
+        const v = (f) => r.querySelector(`[data-stp-f="${f}"]`).value;
+        const hs = r.querySelectorAll('.stp-hero').length;
+        const un = r.querySelectorAll('.stp-hero.unsure').length;
+        return `${(v('set') || '(skip)').replace(/Set$/, '')} ${v('use')} ${v('grade')} ${hs}${un ? `/${un}?` : ''}`;
+      });
+      return `${top} | ${rows.join(' | ')}`;
+    });
   console.log('2) read in', Date.now() - t0 > 60000 ? 'over a minute' : 'under a minute', '\n  ', await review());
   await g.click('#stp-save');
   console.log('2) saved without a name refused:', await g.evaluate(() => document.querySelector('#stp-name').classList.contains('bad')));
@@ -55,10 +68,15 @@ const { chromium } = require('playwright');
   // 3)
   await g.setInputFiles('#st-pic-file', __path.join(__dirname, '..', 'fixtures', 'screens', 'tierlist-sets-crop.jpg'));
   await g.waitForSelector('#st-pic-out .stp', { timeout: 300000 });
-  console.log('3) New Sets picture:\n  ', await review());
+  console.log('3) New Sets picture:', await summary());
   await (await g.$('#st-pic-out')).screenshot({ path: __path.join(__dirname, 'out', 'gear-tierpic.png') });
   await g.click('#stp-cancel');
-  console.log('3) cancelled, lists:', await g.evaluate(() => JSON.parse(localStorage.getItem('e7-set-tiers')).lists.length));
+  // 4)
+  await g.setInputFiles('#st-pic-file', __path.join(__dirname, '..', 'fixtures', 'screens', 'tierlist-warfare-pursuit.jpg'));
+  await g.waitForSelector('#st-pic-out .stp', { timeout: 300000 });
+  console.log('4) New Set Users picture:', await summary());
+  await g.click('#stp-cancel');
+  console.log('4) cancelled, lists:', await g.evaluate(() => JSON.parse(localStorage.getItem('e7-set-tiers')).lists.length));
   console.log('errors:', JSON.stringify(errs));
   await b.close();
 })();
