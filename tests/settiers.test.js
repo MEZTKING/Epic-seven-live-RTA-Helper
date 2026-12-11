@@ -5,8 +5,13 @@ const T = require('../js/settiers.js');
 const S = require('../js/gearsort.js');
 const T0 = Date.parse('2026-12-11T10:00:00Z');
 
+// the lists that come with the app are on by default: these tests switch them off to look at their own lists only
+const noBuiltins = (s) => {
+  for (const b of T.BUILTIN) T.setOn(s, b.id, false);
+  return s;
+};
 function sample() {
-  const s = T.empty();
+  const s = noBuiltins(T.empty());
   const wulf = T.addList(s, { name: 'Wulf video, Dec 2026', url: 'https://example.com/v' }, T0);
   const r1 = T.addRow(s, wulf.id, { set: 'WeakeningSet', use: 'rta', grade: 'good' }, T0);
   T.addHero(s, wulf.id, r1.id, 'c1001');
@@ -29,7 +34,7 @@ test('lists, rows and heroes are kept apart per source and survive a round trip'
   assert.equal(back.lists[0].name, 'Wulf video, Dec 2026');
   assert.equal(back.lists[1].trust, 1.5);
   assert.deepEqual(back.lists[0].rows[0].heroes, ['c1001', 'c1002']);
-  assert.deepEqual(T.count(back), { lists: 2, on: 2, rows: 4, picks: 5 });
+  assert.deepEqual(T.count(back), { lists: 2 + T.BUILTIN.length, own: 2, on: 2, rows: 4 + 12, picks: 5 + 61 });
   // junk in storage is cleaned, not trusted
   const junk = T.normalize({ lists: [{ name: '', trust: 7, rows: [{ set: 'SpeedSet', use: 'pvp', grade: 'S', heroes: ['c1', 'c1', 3] }, { use: 'rta' }] }], uses: { rta: false } });
   assert.equal(junk.lists[0].name, 'Tier list');
@@ -81,7 +86,7 @@ test('Gear Sorter: a spare item of a set rated for a hero you gear is kept for t
   assert.equal(r0.verdict, 'extract');
   assert.equal(r0.best[0].delta, 0);
 
-  const s = T.empty();
+  const s = noBuiltins(T.empty());
   const l = T.addList(s, { name: 'Wulf video' }, T0);
   const row = T.addRow(s, l.id, { set: 'WeakeningSet', use: 'rta', grade: 'good' }, T0);
   T.addHero(s, l.id, row.id, 'c2007');
@@ -96,4 +101,42 @@ test('Gear Sorter: a spare item of a set rated for a hero you gear is kept for t
   const bad = S.evaluateAll([worn, spare], heroes, {}, S.DEFAULT_RULES, { tiers: T.sortMap(s) }).results.find((x) => x.item.id === 's');
   assert.equal(bad.best[0].delta, -4);
   assert.equal(bad.verdict, 'extract');
+});
+
+test('built-in lists (DEVLOG #134): on by default, own source names, only on / off and trust stored, copy to edit', () => {
+  const s = T.empty();
+  const ids = T.BUILTIN.map((b) => b.id);
+  assert.deepEqual(T.all(s).map((l) => [l.id, l.builtin, l.on, l.trust]), ids.map((id) => [id, true, true, 1]));
+  // the owner's pictures: Weakening good for RTA (Ambitious Tywin), Fervor good for PvE (Lilibet), Riposte BIS (Fern)
+  const m = T.sortMap(s);
+  assert.equal(m.c2042.WeakeningSet.grade, 'good');
+  assert.equal(m.c2042.WeakeningSet.why, 'Weakening set: good for RTA (New Sets tier list (video, Dec 2026))');
+  assert.equal(m.c1095.FervorSet.use, 'pve');
+  assert.equal(m.c1173.RiposteSet.grade, 'top');
+  assert.equal(m.c1173.RiposteSet.bonus, 8);
+  // every hero code is a real-looking code, no hero twice in a row
+  for (const b of T.BUILTIN) for (const r of b.rows) {
+    assert.ok(r.heroes.every((c) => /^c\d{4}$/.test(c)), `${b.id} ${r.set}`);
+    assert.equal(new Set(r.heroes).size, r.heroes.length);
+  }
+  // switching off / trust is all that is stored; the rows are never copied into the owner's lists
+  T.setOn(s, ids[0], false);
+  T.setTrust(s, ids[1], 1.5);
+  const back = T.normalize(JSON.parse(JSON.stringify(s)));
+  assert.deepEqual(back.lists, []);
+  assert.deepEqual(back.builtins, { [ids[0]]: { on: false, trust: 1 }, [ids[1]]: { on: true, trust: 1.5 } });
+  assert.equal(T.sortMap(back).c2042, undefined);
+  assert.equal(T.sortMap(back).c1173.RiposteSet.bonus, 12);
+  // the PvE switch also counts for built-in rows; "any content" rows stay
+  back.uses.pve = false;
+  assert.equal(T.sortMap(back).c1095, undefined);
+  // make my own copy: an ordinary list with the same rows, the original switched off
+  const cp = T.copyList(back, ids[1], T0);
+  assert.equal(cp.name, 'Riposte / Reversal tier list (video, Dec 2026) (my copy)');
+  assert.equal(cp.builtin, undefined);
+  assert.equal(cp.rows.length, 6);
+  assert.equal(T.all(back).find((l) => l.id === ids[1]).on, false);
+  assert.equal(T.sortMap(back).c1173.RiposteSet.source, cp.name);
+  T.addHero(back, cp.id, cp.rows[0].id, 'c9999');
+  assert.ok(!T.BUILTIN[1].rows[0].heroes.includes('c9999'), 'the built-in list itself never changes');
 });

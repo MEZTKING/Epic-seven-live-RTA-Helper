@@ -879,6 +879,22 @@ details.more-tools > .card, details.more-tools > .cards { margin-top: 10px; }
 .st-tag.g-niche { border-color: #b0a050; }
 .st-tag.g-avoid { border-color: #e06060; }
 .st-tag.gearing { box-shadow: 0 0 0 1px var(--accent) inset; }
+/* gear: built-in tier lists and reading a tier-list picture (#134) */
+.st-builtin { font-size: 11px; padding: 0 6px; border-radius: 8px; border: 1px solid var(--accent); color: var(--accent); }
+.st-pic-status { margin-top: 10px; padding: 8px 10px; border: 1px dashed var(--border, #333); border-radius: 8px; font-size: 13px; }
+.stp { margin-top: 10px; padding: 8px 10px; border: 1px solid var(--accent); border-radius: 8px; }
+.stp-name { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.stp-name input { flex: 1 1 260px; }
+.stp-name input.bad, .stp-hero input.bad { border-color: #e06060; }
+.stp-row { border-top: 1px dashed var(--border, #333); padding: 6px 0; }
+.stp-k { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.stp-label { height: 56px; border-radius: 4px; }
+.stp-heroes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.stp-hero { display: inline-flex; align-items: center; gap: 4px; width: auto; margin: 0; padding: 2px 6px 2px 2px; border: 1px solid var(--border, #333); border-radius: 22px; }
+.stp-hero img { width: 40px; height: 40px; border-radius: 50%; flex: none; }
+.stp-hero input[type=checkbox] { width: auto; flex: none; margin: 0 2px; }
+.stp-hero input[list] { width: 170px; flex: none; min-width: 0; padding: 3px 6px; font-size: 12px; }
+.stp-hero.unsure { border-color: #e0a040; background: rgba(224, 160, 64, .08); }
 .tier-mark { color: var(--accent); cursor: help; }
 .tier-mark.bad { color: #e06060; }
 .ag-tiers { margin: 6px 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }

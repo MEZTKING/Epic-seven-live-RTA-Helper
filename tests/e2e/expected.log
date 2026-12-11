@@ -179,11 +179,37 @@ errors: []
 5) storage full, the necklace panel: ["EXTRACT · score 27 → 30 / Even a good outcome (~63) stays below 60 / Import gear.txt on the Gear page to see whom it suits / ⚠ Not saved: the app's storage is full"]
    designs stored small: yes
 errors: []
+== tests/e2e/gear-tierpic.e2e.js
+0) stored: null
+0) look up Fern: Fern: Riposte · Top Riposte / Reversal tier list (video, <date>26)
+1) off: New Sets tier list (video, <date>26) [built in]: 6 rows, 34 heroes | Riposte / Reversal tier list (video, <date>26) [built in] (off): 6 rows, 27 heroes · stored: {"builtin-riposte-reversal-2026-12":{"on":false,"trust":1}}
+1) copy: New Sets tier list (video, <date>26) [built in] (off): 6 rows, 34 heroes | Riposte / Reversal tier list (video, <date>26) [built in]: 6 rows, 27 heroes | New Sets tier list (video, <date>26) (my copy): 6 rows, 34 heroes · changed <date>
+1) stored own lists: New Sets tier list (video, <date>26) (my copy): WeakeningSet rta good 2, WeakeningSet pve good 6, WeakeningSet gw niche 12, FervorSet rta good 4, FervorSet pve good 1, FervorSet gw niche 9
+2) read in under a minute 
+   6 rows, 27 heroes, 2 not sure (orange, not ticked: fix the name and tick, or leave out). Change a row's set / for what / how good if the label was misread.
+   RiposteSet any top [Read: RIPOSTE BIS]: Afternoon Soak Flan, Fern, Kayron? (not ticked), Requiem Roana? (not ticked)
+   RiposteSet any good [Read: RIPOSTE Can Be Good]: New Kid Adin, Assassin Cartuja, Closer Charles, Milim, Specimen Sez, Savior Adin
+   RiposteSet any niche [Read: RIPOSTE Niche/Tech of copium]: Remnant Violet, Mirsa, Lone Wolf Peira, Arbiter Vildred, Dizzy, Holiday Yufine
+   ReversalSet any top [Read: REVERSAL BIS]: Ruele of Light, Mort, Krau, Yulha, Wretched Rose
+   ReversalSet any good [Read: REVERSAL Can Be Good]: Genesis Ras, Fenne
+   ReversalSet any niche [Read: REVERSAL Niche/Tech of copium]: Abyssal Yufine, Lilias, Charlotte, Mercedes
+2) saved without a name refused: true
+2) saved: RiposteSet any top [c5110,c1173] | RiposteSet any good [c2165,c2013,c2027,c1122,c2038,c4144] | RiposteSet any niche [c2074,c3014,c2125,c2007,c1094,c5016] | ReversalSet any top [c1022,c1104,c1070,c1131,c6003] | ReversalSet any good [c2001,c1170] | ReversalSet any niche [c2016,c1089,c1009,c1005] · panel closed: true
+3) New Sets picture:
+   6 rows, 35 heroes, 11 not sure (orange, not ticked: fix the name and tick, or leave out). Change a row's set / for what / how good if the label was misread.
+   WeakeningSet rta good [Read: WEAKENING Good | RTA]: Ambitious Tywin, Festive Eda
+   WeakeningSet pve good [Read: WEAKENING Good PVE]: Shadow Knight Pyllis, Iseria? (not ticked), Brieg? (not ticked), Haste, Camilla, Researcher Carrot, Tywin
+   WeakeningSet gw niche [Read: WEAKENING GW, Niche, or Cope]: Aubade Ludwig, Harsetti, Briar Witch Iseria? (not ticked), Politis, Adventurer Ras, Solitaria of the Snow? (not ticked), Lady of the Scales, Pirate Captain Flan, Armin, Ran, Death Dealer Ray? (not ticked), Jena? (not ticked)
+   FervorSet rta good [Read: FERVOR Good RTA]: Architect Laika? (not ticked), Frieren? (not ticked), Top Model Luluca, Eternal Wanderer Ludwig? (not ticked)
+   FervorSet pve good [Read: FERVOR Good PVE]: ae-GISELLE? (not ticked)
+   FervorSet gw niche [Read: FERVOR GW, Niche or Cope]: Tori, Successor Taeyou, Genesis Ras? (not ticked), Rhianna and Luciella, Spirit Eye Celine, Lionheart Cermia, Straze, Rinak, Argent Waves Hwayoung
+3) cancelled, lists: 2
+errors: []
 == tests/e2e/gear-tiers.e2e.js
 0) verdicts before: Keep 32, Enhance 2, Reforge 5, Extract 9, Sell 0
 1) list: Test list, <date>26 · WeakeningSet rta good [c1142] · unknown hero refused: true
-2) verdicts after: Keep 32, Enhance 2, Reforge 5, Extract 9, Sell 0 · changed: false · ★ marks: 2 · Weakening set: good for RTA (Test list, <date>26)
-3) look up: Eligos: Weakening · Good · RTA Test list, <date>26 | Weakening is rated for: Eligos · Good · RTA Test list, <date>26 Heroes you are gearing fir
+2) verdicts after: Keep 32, Enhance 2, Reforge 5, Extract 9, Sell 0 · changed: false · ★ marks: 3 · Weakening set: good for RTA (Test list, <date>26)
+3) look up: Eligos: Weakening · Good · RTA Test list, <date>26 | Weakening is rated for: Eligos · Good · RTA Test list, <date>26 Ambitious Tywin · Good · R
    auto-gear: Set tier lists: Weakening · Good · RTA Test list, <date>26 · 4-piece set now: WeakeningSet
 4) list off · verdicts back to before: true
 errors: []

@@ -10,7 +10,12 @@
  *
  *   localStorage['e7-set-tiers'] = { lists: [{ id, name, url, trust, on, added, changed,
  *                                             rows: [{ id, set, use, grade, heroes: [code] }] }],
- *                                   uses: { rta: true, pve: true, gw: true } }
+ *                                   uses: { rta: true, pve: true, gw: true },
+ *                                   builtins: { [built-in list id]: { on, trust } } }
+ *
+ * BUILT-IN lists (DEVLOG #134): lists that come with the app (BUILTIN below), read from the owner's pictures of a
+ * video's tier lists. They are their own sources too (own name, on / off, counts), are never stored in the owner's
+ * lists (only their on / off and trust are) and cannot be edited: "Make my own copy" makes an ordinary list from one.
  *
  * Pure (no DOM). Browser: window.E7SetTiers. Node: require().
  */
@@ -23,8 +28,42 @@
   const TRUST = { 0.5: 'a little', 1: 'normal', 1.5: 'a lot' };
   const RANK = { top: 3, good: 2, niche: 1, avoid: 0 };
 
+
+  // Lists that come with the app (DEVLOG #134), read from the owner's three pictures of a YouTube video's set tier lists
+  // (Dec 2026) with js/tierpic.js and checked by eye. Heroes the reader could not name for sure are left out (`missing`).
+  const BUILTIN = [
+    {
+      id: 'builtin-new-sets-2026-12',
+      name: 'New Sets tier list (video, Dec 2026)',
+      note: 'From the owner\'s pictures of a video\'s "New Sets Tier List REVISED".',
+      missing: ['Weakening · Good · PvE: one hero (a blonde elf girl with a hair clip) was not recognised'],
+      rows: [
+        { set: 'WeakeningSet', use: 'rta', grade: 'good', heroes: ['c2042', 'c5111'] },
+        { set: 'WeakeningSet', use: 'pve', grade: 'good', heroes: ['c4005', 'c1024', 'c1039', 'c3124', 'c4051', 'c1042'] },
+        { set: 'WeakeningSet', use: 'gw', grade: 'niche', heroes: ['c5069', 'c1153', 'c2024', 'c1112', 'c5001', 'c2111', 'c6005', 'c2110', 'c1008', 'c1118', 'c2090', 'c2048'] },
+        { set: 'FervorSet', use: 'rta', grade: 'good', heroes: ['c2099', 'c2037', 'c2082', 'c2069'] },
+        { set: 'FervorSet', use: 'pve', grade: 'good', heroes: ['c1095'] },
+        { set: 'FervorSet', use: 'gw', grade: 'niche', heroes: ['c1171', 'c2127', 'c2001', 'c2185', 'c2103', 'c2079', 'c1034', 'c1168', 'c5128'] },
+      ],
+    },
+    {
+      id: 'builtin-riposte-reversal-2026-12',
+      name: 'Riposte / Reversal tier list (video, Dec 2026)',
+      note: 'From the owner\'s picture of a video\'s "Who Uses Riposte/Reversal Sets" (BIS = Top, Can Be Good = Good, Niche/Tech or copium = Niche; not split by content).',
+      missing: [],
+      rows: [
+        { set: 'RiposteSet', use: 'any', grade: 'top', heroes: ['c5110', 'c1173', 'c1023', 'c2102'] },
+        { set: 'RiposteSet', use: 'any', grade: 'good', heroes: ['c2165', 'c2013', 'c2027', 'c1122', 'c2038', 'c4144'] },
+        { set: 'RiposteSet', use: 'any', grade: 'niche', heroes: ['c2074', 'c3014', 'c2125', 'c2007', 'c1094', 'c5016'] },
+        { set: 'ReversalSet', use: 'any', grade: 'top', heroes: ['c1022', 'c1104', 'c1070', 'c1131', 'c6003'] },
+        { set: 'ReversalSet', use: 'any', grade: 'good', heroes: ['c2001', 'c1170'] },
+        { set: 'ReversalSet', use: 'any', grade: 'niche', heroes: ['c2016', 'c1089', 'c1009', 'c1005'] },
+      ],
+    },
+  ];
+
   const uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  const empty = () => ({ lists: [], uses: { rta: true, pve: true, gw: true } });
+  const empty = () => ({ lists: [], uses: { rta: true, pve: true, gw: true }, builtins: {} });
 
   function cleanRow(r) {
     if (!r || !r.set) return null;
@@ -50,7 +89,45 @@
     if (!s || typeof s !== 'object') return e;
     const uses = { ...e.uses };
     for (const u of Object.keys(uses)) if (s.uses && s.uses[u] === false) uses[u] = false;
-    return { lists: (Array.isArray(s.lists) ? s.lists : []).map(cleanList).filter(Boolean), uses };
+    const builtins = {};
+    for (const b of BUILTIN) {
+      const x = s.builtins && s.builtins[b.id];
+      if (x && typeof x === 'object') builtins[b.id] = { on: x.on !== false, trust: [0.5, 1, 1.5].includes(Number(x.trust)) ? Number(x.trust) : 1 };
+    }
+    return { lists: (Array.isArray(s.lists) ? s.lists : []).map(cleanList).filter(Boolean), uses, builtins };
+  }
+  /** The built-in lists as lists (with this store's on / off and trust); `builtin: true`, ids fixed. */
+  function builtinLists(s) {
+    return BUILTIN.map((b) => {
+      const x = (s && s.builtins && s.builtins[b.id]) || {};
+      const l = cleanList({ id: b.id, name: b.name, trust: x.trust === undefined ? 1 : x.trust, on: x.on !== false, rows: b.rows.map((r, i) => ({ ...r, id: `${b.id}-r${i}` })) });
+      return { ...l, builtin: true, note: b.note, missing: b.missing.slice() };
+    });
+  }
+  /** Every list that can count: the built-in ones first, then the owner's own. */
+  const all = (s) => [...builtinLists(s), ...s.lists];
+  const isBuiltin = (id) => BUILTIN.some((b) => b.id === id);
+  /** Switch a list (built-in or own) on or off. */
+  function setOn(s, id, on) {
+    if (isBuiltin(id)) s.builtins[id] = { ...(s.builtins[id] || { trust: 1 }), on: !!on };
+    else if (listOf(s, id)) listOf(s, id).on = !!on;
+    return s;
+  }
+  /** How much a list (built-in or own) counts: 0.5 / 1 / 1.5. */
+  function setTrust(s, id, trust) {
+    const t = [0.5, 1, 1.5].includes(Number(trust)) ? Number(trust) : 1;
+    if (isBuiltin(id)) s.builtins[id] = { ...(s.builtins[id] || { on: true }), trust: t };
+    else if (listOf(s, id)) listOf(s, id).trust = t;
+    return s;
+  }
+  /** An editable copy of a list (built-in or own) as a new own list; a built-in original is switched off. */
+  function copyList(s, id, now = Date.now()) {
+    const src = all(s).find((l) => l.id === id);
+    if (!src) return null;
+    const l = cleanList({ name: `${src.name} (my copy)`.slice(0, 80), url: src.url, trust: src.trust, added: now, rows: src.rows.map((r) => ({ set: r.set, use: r.use, grade: r.grade, heroes: r.heroes.slice() })) });
+    s.lists.push(l);
+    if (src.builtin) setOn(s, id, false);
+    return l;
   }
 
   // ---- editing (each returns the changed store; the caller saves it) ----------------------------------------------
@@ -115,7 +192,7 @@
    */
   function forHero(s, code) {
     const out = [];
-    for (const l of s.lists) {
+    for (const l of all(s)) {
       if (!l.on) continue;
       for (const r of l.rows) if (r.heroes.includes(code) && usedNow(s, r.use)) out.push({ set: r.set, use: r.use, grade: r.grade, bonus: Math.round(BONUS[r.grade] * l.trust * 10) / 10, source: l.name, listId: l.id });
     }
@@ -124,7 +201,7 @@
   /** Which heroes a set is rated for: [{ code, use, grade, bonus, source }] (lists that are on). */
   function forSet(s, set) {
     const out = [];
-    for (const l of s.lists) {
+    for (const l of all(s)) {
       if (!l.on) continue;
       for (const r of l.rows) if (r.set === set && usedNow(s, r.use)) for (const code of r.heroes) out.push({ code, use: r.use, grade: r.grade, bonus: Math.round(BONUS[r.grade] * l.trust * 10) / 10, source: l.name });
     }
@@ -139,7 +216,7 @@
   function sortMap(s, setName) {
     const map = {};
     const name = (set) => (setName ? setName(set) : String(set).replace(/Set$/, ''));
-    for (const l of s.lists) {
+    for (const l of all(s)) {
       if (!l.on) continue;
       for (const r of l.rows) {
         if (!usedNow(s, r.use)) continue;
@@ -170,11 +247,12 @@
   function count(s) {
     let rows = 0;
     let picks = 0;
-    for (const l of s.lists) {
+    const ls = all(s);
+    for (const l of ls) {
       rows += l.rows.length;
       for (const r of l.rows) picks += r.heroes.length;
     }
-    return { lists: s.lists.length, on: s.lists.filter((l) => l.on).length, rows, picks };
+    return { lists: ls.length, own: s.lists.length, on: ls.filter((l) => l.on).length, rows, picks };
   }
 
   function load(storage) {
@@ -192,7 +270,7 @@
     } catch (_) { /* full: nothing saved */ }
   }
 
-  const api = { KEY, USES, GRADES, BONUS, TRUST, empty, normalize, addList, removeList, listOf, addRow, setRow, removeRow, addHero, removeHero, forHero, forSet, sortMap, phrase, count, load, save };
+  const api = { KEY, USES, GRADES, BONUS, TRUST, BUILTIN, empty, builtinLists, all, isBuiltin, setOn, setTrust, copyList, normalize, addList, removeList, listOf, addRow, setRow, removeRow, addHero, removeHero, forHero, forSet, sortMap, phrase, count, load, save };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.E7SetTiers = api;
 })(typeof window !== 'undefined' ? window : globalThis);

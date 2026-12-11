@@ -140,8 +140,9 @@
     <div class="card wide" style="margin-top:12px" id="st-card">
       <h3>Set tier lists <small class="hint">(which gear set is good on which hero)</small></h3>
       <p class="hint">Copy a tier list you trust (a video, a guide, a guildmate) or make your own: per row a <b>set</b>, what it is for (<b>RTA, PvE, Guild War</b>) and how good (<b>Top, Good, Niche, Avoid</b>), then the heroes. Each list is its own source: its name is shown on every reason it gives, you can switch it off, and choose how much it counts. The Gear Sorter then keeps and enhances items of a rated set for the heroes you are gearing sooner (Top +8, Good +6, Niche +3, Avoid −4 to the fit), and says which list said so.</p>
-      <div class="btn-row"><button id="st-new" class="btn primary">New tier list</button><span class="spacer"></span>
+      <div class="btn-row"><button id="st-new" class="btn primary">New tier list</button><button id="st-pic" class="btn" title="A tier-list picture (screenshot of a video or a tier-list site): the rows and heroes are read for you to check">From a picture</button><input type="file" id="st-pic-file" accept="image/*" hidden /><span class="hint">or paste (Ctrl+V) / drop a picture here</span><span class="spacer"></span>
         <span class="hint">Count lists for:</span><label class="inline"><input type="checkbox" data-st-use="rta" /> RTA</label><label class="inline"><input type="checkbox" data-st-use="pve" /> PvE</label><label class="inline"><input type="checkbox" data-st-use="gw" /> Guild War</label></div>
+      <div id="st-pic-out"></div>
       <div id="st-lists"></div>
     </div>
     <div class="card wide" style="margin-top:12px">
@@ -224,6 +225,7 @@
   <script src="js/gear.js"></script>
   <script src="js/gearsort.js"></script>
   <script src="js/settiers.js"></script>
+  <script src="js/tierpic.js"></script>
   <script src="js/sources/screen-refs.js"></script>
   <script src="js/screens.js"></script>
   <script src="js/screen-watch.js"></script>

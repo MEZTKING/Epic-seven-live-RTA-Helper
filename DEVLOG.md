@@ -7,7 +7,66 @@ bugs found and fixed, how it was tested, and what is still open. Newest entries 
 
 ---
 
-## 2026-12-11 · #133 · Summon simulator with the game's rates, pity and today's heroes · this commit (previous: `b1e2d38`)
+## 2026-12-11 · #134 · Set tiers: read a tier list from a picture; built-in lists from the owner's pictures · this commit (previous: `3db1777`)
+
+**Asked for:** after #132 (lists by hand) the reader for tier-list pictures was offered; the owner: "Sure add it and
+use those settings by default for warfare and riposte set for now". Asked which sets, the answer was "As in the
+picture": Weakening and Fervor as the two pictures label them. While it was being built the owner sent a third
+picture, "Who Uses Riposte/Reversal Sets" ("Here's one for the other two sets").
+
+**Research**
+- The pictures: 2354×1080, a pastel label column on the left, round hero icons packed from the left in each row; the
+  video's other things around them (a pool of unranked icons on the right, streamers' cameras, chat).
+- The heroes' icons in such lists are the game's own round icons, so the matcher of #63 (`E7Icons`, game icons +
+  skins) names them. Sure matches were never wrong on the three pictures (61 heroes): 23-27 of 34 sure on the first
+  two (the others were mostly right but unsure), 24 of 26 sure on the third. Smaller or larger crops of the icon were
+  tried (factors 0.64-1.16): the existing "wide" crop set was best.
+- Checked by eye, with the game icons side by side: all 26 of the Riposte / Reversal picture; 34 of 35 of the New Sets
+  pictures (Architect Laika, Challenger Dominiel, Silver Blade Aramintha and Lilibet only after looking: the matcher
+  was unsure). One hero is still unknown (Weakening Good PvE, a blonde elf girl with a hair clip); every hero of the
+  CeciliaBot list is in the roster and has a game icon, so it is a matching problem, not a missing hero.
+- Story copies: the matcher named "Mercedes" from the Fribbels story copy (c0002); the playable hero is c1005 → the
+  picture reader maps `c0…` codes to the playable hero of the same name.
+- The text reader read 11 of 12 labels at first; "RIPOSTE BIS" on red came back as "=". Made black on white first:
+  12 of 12.
+
+**Changed**
+- New pure module `js/tierpic.js` (`E7TierPic`): `find` (label column = the longest run of mostly pastel columns; rows
+  = runs of the same label colour, lines of text skipped, only longer stretches make and join rows; "drawn" = local
+  edges blurred 7×7; icon size = how tall the drawn part stands over each row's own background, step between icons by
+  autocorrelation; borders between touching icons at the dip one step on; a row ends at the first empty place, so a
+  camera or the unranked pool further right is not taken); `parseLabel` (set name, RTA / PvE / GW, Top incl. BIS,
+  Good, Niche incl. tech / copium / cope, Avoid).
+- `js/settiers.js`: `BUILTIN` lists "New Sets tier list (video, Dec 2026)" (Weakening / Fervor × Good RTA, Good PvE,
+  GW-Niche; 34 heroes) and "Riposte / Reversal tier list (video, Dec 2026)" (Top / Good / Niche, any content; 27
+  heroes). Each is its own source, on by default; only on / off and trust are stored (`builtins`); `all`, `setOn`,
+  `setTrust`, `copyList`; look-ups, `sortMap` and `count` use the built-in lists too.
+- Set tiers tab (`js/settiers-app.js`, `gear.html`): built-in lists shown read-only with "built in", on / off, counts
+  and **Make my own copy** (an ordinary list, the built-in one switched off). **From a picture** (button, Ctrl+V or
+  drop): rows and heroes read, labels read; a check panel with each row's label picture, set / for what / how good,
+  and per hero the cut-out icon, a tick and the name (unsure ones orange and not ticked); "Save as a new list" needs
+  the source name. The matcher's files load only when a picture is read.
+- CSS `/* gear: built-in tier lists and reading a tier-list picture (#134) */`.
+- Fixtures: `tests/fixtures/screens/tierlist-sets-frame.jpg`, `tierlist-sets-crop.jpg`, `tierlist-riposte-reversal.jpg`
+  (the owner's pictures; streamers' cameras and chat blacked out).
+
+**Tested**
+- `npm test`: new `tests/tierpic.test.js` (4 tests on a drawn picture: rows, icon places, pitch, an icon far right
+  left out, a background with detail of its own (fails on the code before the fix), no label column, labels of all
+  three pictures); `tests/settiers.test.js` +1 (built-in lists: on by default, names in the reasons, only on / off and
+  trust stored, the PvE switch, copy) and the old tests switch the built-in lists off.
+- New `tests/e2e/gear-tierpic.e2e.js`: built-in lists listed and looked up, one switched off / on, a copy made; the
+  Riposte / Reversal picture read (6 rows, 27 heroes, all labels, 2 unsure but right) and saved; the New Sets picture
+  read (6 rows, 35 heroes, all labels, 11 unsure) and cancelled. Looked at in a screenshot.
+- Not tested: on Windows; pasting from the Windows clipboard (Ctrl+V) and dropping a file there; pictures of other
+  tier-list sites or other screen sizes.
+
+**Open questions**
+- The unknown hero in Weakening Good PvE: if the owner knows who it is, it can be added to the built-in list.
+- The built-in Weakening / Fervor ratings fill the Gear Sorter's fit by default; if they keep too much, switch the list
+  off or set it to "a little".
+
+## 2026-12-11 · #133 · Summon simulator with the game's rates, pity and today's heroes · `3db1777` (previous: `b1e2d38`)
 
 **Asked for:** "make a built-in summoning simulator using the real values and up to date with the new heroes too".
 

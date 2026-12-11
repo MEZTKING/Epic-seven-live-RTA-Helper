@@ -146,7 +146,8 @@ a link in every page's `.modules` nav (mark it `desktop-only` on `guild.html`) a
 | `js/gear.js` | `RTAGear` | Hero stats/artifacts normalisation, `extractBuilds` (gear.txt → equipped items per hero), `computeBuild` (speed) |
 | `js/gearsort.js` | `RTAGearSort` | WSS, reforge, rolls left, inventory slimming, hero stat profiles, fit, Keep/Enhance/Reforge/Extract/Sell; `evaluateAll(…, { tiers })` takes the set tier lists (#132) |
 | `js/summon.js` | `E7Summon` | Summon simulator (#133): `BANNERS` (rates with source + `sure`, cost, pity 120 / 200, Moonlight summon's free summon every 20), `pools` (CeciliaBot tags or the hero list), `ratesOf` (own numbers + the "rest" row), `pull` / `pullMany`, `chanceWithin`, `expected`, `pullsFor`, `budget`, `rateFor`, `normalize` |
-| `js/settiers.js` | `E7SetTiers` | Set tier lists picked by hand (#132): lists = sources (name, link, trust ×0.5/1/1.5, on/off), rows `{ set, use rta/pve/gw/any, grade top/good/niche/avoid, heroes }`; `forHero`, `forSet`, `sortMap` (code → set → `{ bonus, why }` for the Gear Sorter), editing helpers |
+| `js/settiers.js` | `E7SetTiers` | Set tier lists picked by hand (#132): lists = sources (name, link, trust ×0.5/1/1.5, on/off), rows `{ set, use rta/pve/gw/any, grade top/good/niche/avoid, heroes }`; `forHero`, `forSet`, `sortMap` (code → set → `{ bonus, why }` for the Gear Sorter), editing helpers. #134: `BUILTIN` lists (read-only, own source names), `all(s)` = built-in + own, `setOn` / `setTrust` (both kinds), `copyList` |
+| `js/tierpic.js` | `E7TierPic` | Reading a tier-list picture (#134): `find(imageData)` → label column, rows (by label colour) and round icons (edges right of the labels, size + step, packed from the left); `parseLabel(text, RTAGear.SETS)` → `{ set, use, grade }` |
 | `js/guildwar.js` | `RTAGuildWar` | Guild records → state; war summary; counter book; counters/assignments; verdict dots; player profiles; `matchPlayer` |
 | `js/sync.js` | `RTASync` | Shared storage: `local` (localStorage + BroadcastChannel) and `firebase` (Firestore); invite links |
 | `js/screens.js` | `RTAScreens` | Screen detector (32×18 fingerprints, detect, stabilizer, gating) |
@@ -257,7 +258,7 @@ Since #125 the desktop app also writes a daily backup to `<userData>/backups/orb
 | `localStorage['e7-pve-screen']` | `js/pve-log.js` | The last PvE difficulty screen read: `{ content, boss, levels: [{ name, cost }], at }` (a team screen within 12 h takes its boss and difficulty from it; #130) |
 | `localStorage['e7-summon']` | `js/summon-app.js` (+ `js/home.js` reads the number of summons) | Summon page (#133): `banner`, `featured`, `chosen` (3), `wish` (≤7), `mine` (own rates per banner, label `my numbers`), `sim` (per banner `{ pulls, since (pity counter), spent, bonus, fives, featured, got, log }`), `plan` (per banner `{ items, skystones, since }`) |
 | `localStorage['e7-summon-pools']` | `js/summon-app.js` | CeciliaBot's hero / artifact lists as used for the pools `{ fetchedAt, heroes: [{ id, name, rarity, attribute, tags }], artifacts: [...] }`, fetched again after a week or with "Get the newest lists" |
-| `localStorage['e7-set-tiers']` | `js/settiers-app.js` (Gear page, Set tiers tab) → `js/gear-app.js`, `js/vision/consumers/gear.js` | Set tier lists (#132): `{ lists: [{ id, name (= the source label), url, trust, on, added, changed, rows: [{ id, set, use, grade, heroes }] }], uses: { rta, pve, gw } }` |
+| `localStorage['e7-set-tiers']` | `js/settiers-app.js` (Gear page, Set tiers tab) → `js/gear-app.js`, `js/vision/consumers/gear.js` | Set tier lists (#132): `{ lists: [{ id, name (= the source label), url, trust, on, added, changed, rows: [{ id, set, use, grade, heroes }] }], uses: { rta, pve, gw }, builtins: { [built-in id]: { on, trust } } }` (#134: the built-in lists' rows are never stored) |
 | `localStorage['e7-pve-progress']` | `js/pve-log.js` → `js/pve-app.js` | Source `read from the game`: `expedition { at, posters [{ area, boss, completed, found, fights }], sweepFriends, sweepMine, refreshAt, periodLeft }`, `bosses [{ diff, slot, q, pic, name, clear, seenAt, clearAt }]` (Trial of Constellation, one per difficulty + place), `names [{ name, q }]` (#131) |
 | `localStorage['e7-arena']` | `js/arena-log.js` (next to the watcher) → `js/arena-app.js`, `js/home.js` | Arena: `now {at, list}`, `defs` (defenses by name, newest 300), `pending` (the fight being set up), `fights` (newest 2000: `{at, opponent, theirPts, defense, mine, result, points, delta}`) |
 | `localStorage['e7-rta-arts']` + IndexedDB `e7-rta-arts` (store `pics`) | `js/vision/readers/rta-art.js`, `js/artstore.js` → RTA History gallery | Opponents' profile art: `[{ id, fp, names: [{ name, n, server, last }], first, last }]` (newest 400) and each art's picture `{ id, jpg, w, h, at }` |
@@ -394,6 +395,12 @@ Since #125 the desktop app also writes a daily backup to `<userData>/backups/orb
   `best[]` entries carry `tier` (the reason with the list names), the item's reason gets it when it is kept / enhanced
   for that hero; ★ / ✗ next to the hero on the Items tab; Auto-gear shows the hero's rated sets (click = put in the form).
   `RTAGear.SETS.WeakeningSet` is a 4-piece set since #132 (was 2 by mistake).
+  #134: two BUILT-IN lists (`E7SetTiers.BUILTIN`, from the owner's pictures of a video: Weakening / Fervor, Riposte /
+  Reversal) count by default; only their on / off and trust are stored; "Make my own copy" for an editable list.
+  **From a picture** (Set tiers tab: button, paste, drop): `E7TierPic.find` → icons matched with `RTAFaces` against
+  `E7Icons` (base, then with skins; `js/faces.js`, `js/sources/wide-portraits.js`, `js/vision/icons.js` are loaded
+  when first needed; a story copy `c0…` is mapped to the playable hero) → labels cut, made black on white, read with
+  tesseract.js → `parseLabel` → a check panel (unsure heroes orange and not ticked) → saved as a new own list.
 - **Guild War:** records go through `RTASync`; `RTAGuildWar.buildState` builds the state, the newest copy of each record
   wins. Dots come from `targetVerdict`/`teamVerdict`, using your roster and speeds (computed from the RTA store's
   `fribbels.builds` with `RTAGear`), the guild's attacks (`winSpeeds`) and the enemy's recorded speeds across all
