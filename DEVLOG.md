@@ -7,7 +7,65 @@ bugs found and fixed, how it was tested, and what is still open. Newest entries 
 
 ---
 
-## 2026-12-11 · #132 · Gear: set tier lists (which set is good on which hero) feed keep / enhance / sell · this commit (previous: `dd7f641`)
+## 2026-12-11 · #133 · Summon simulator with the game's rates, pity and today's heroes · this commit (previous: `b1e2d38`)
+
+**Asked for:** "make a built-in summoning simulator using the real values and up to date with the new heroes too".
+
+**Research** (a helper searched the web; every address is in docs/SOURCES.md, section 3)
+- **Rate-up / limited banner, from the game's own notices** (copied word for word on epic7db.com / e7baron.com, Frieren
+  2025-09, Bunny Girl Mafia Yufine 2026-10, Knight class banner): featured 5★ hero 1 % (no other 5★ hero), featured 5★
+  artifact 1.05 %, other 5★ artifacts 0.7 %, 4★ hero 4.5 %, 4★ artifact 6.5 %, 3★ hero 41.25 %, 3★ artifact 45 %; after
+  120 summons without the hero the 121st is it, the count starts again when it comes; no Moonlight heroes. Custom group
+  summon: 3 chosen 5★ heroes a third of 1 % each, no pity.
+- **Not confirmed** (community guides; the official forum's pages load by script and could not be read): Covenant 5★
+  1.25 %, 5★ Moonlight 0.15 %, 4★ Moonlight 0.5 %, 4★ 4.5 %, artifacts 1.75 / 6.5 / 45 %, 3★ hero what is left
+  (40.35 %); Mystic featured 5★ Moonlight 0.625 %, 4★ Moonlight 0.9 %, 5★ artifact 1.75 %, the 201st summon is the
+  featured hero; Moonlight (Galaxy) summon 5★ 2.5 %, 4★ 27.5 %, a free 4-5★ Moonlight summon after every 20. Wish
+  List (since 2025-12): every 5★ hero of a Covenant summon is one of your 7. Sources disagree on whether the rate-up
+  pity carries over between banners. 50 Covenant Bookmarks = 950 Skystones (95 a summon).
+- **Pools:** CeciliaBot's public lists (392 heroes, 282 artifacts today) carry type tags: 0 = in the game, 1 limited,
+  2 / 9 collab, 5 specialty change, 8 event, 6 one other; light / dark 4-5★ heroes are the Moonlight ones. That gives
+  88 5★, 69 5★ Moonlight, 26 4★, 37 4★ Moonlight, 74 3★ heroes. The project copies nothing from CeciliaBot into the
+  repository (rule of `js/ceciliabot.js`), so the page fetches the lists and keeps them a week; a hero newer than the
+  lists (only in the official / Fribbels list) goes in by element, marked "not checked". The Fribbels data has a story
+  copy of Mercedes under another code: matched by name too.
+
+**Changed**
+- New module page **`summon.html`** (app-bar link "Summon" on every page, home card with the number of summons tried,
+  in the desktop build's file list) with `js/summon-app.js`:
+  - **Summon**: Rate-up / limited banner (choose the featured hero), Custom group (3 heroes), Covenant (optional wish
+    list of 7), Mystic (featured 5★ Moonlight hero), Moonlight summon. ×1 / ×10 / ×100; tiles with picture, stars,
+    "featured" / "Moonlight", free summons outlined; tally: summons, bookmarks / medals (≈ Skystones), 5★ heroes,
+    featured, pity counter n/120 (n/200); every 5★ so far. "Start again".
+  - **Can I get it?**: what you have (bookmarks or medals, Skystones for Covenant summons, summons already done on the
+    pity counter) → the chance, the average and the most it can take, and a table for 10 / 30 / 50 / 100 / pity / 300.
+  - **Rates**: the table with its source ("game notice" or "community guides · not confirmed"); any number can be
+    changed to what the game's Drop Rate screen shows (label `my numbers`, the "what is left" row follows, the total
+    is shown), "Back to the built-in numbers".
+  - **Who can come out**: where the pools come from, the counts, the heroes not checked; "Get the newest lists".
+- New pure module `js/summon.js` (`E7Summon`): `BANNERS`, `pools`, `ratesOf`, `pull` / `pullMany` (pity, free summons,
+  wish list), `chanceWithin`, `expected` (with the pity), `pullsFor`, `budget`, `rateFor`, `normalize`.
+- Storage `e7-summon` and `e7-summon-pools` (docs/HANDOFF.md). CSS `/* summon simulator (#133) */`.
+- `tests/e2e/gear-tiers.e2e.js` (#132) ends with `errors: []` like the other browser tests (the check reads that line).
+
+**Tested**
+- `npm test`: new `tests/summon.test.js` (6 tests): pools from tags (Moonlight, limited / collab / specialty change /
+  story / event out, newer heroes by element, the hero-list fallback), every banner adds up to 100 % and own numbers
+  win, the pity (121st summon; 100 000 summons: never more than 121 apart, one per ~70 as worked out), the Moonlight
+  summon's free summons, the planner's numbers (1 % → 50 % after 69, 70 % after 120, sure on 121; budget with
+  Skystones), cleaning of stored settings.
+- New `tests/e2e/summon.e2e.js`: with CeciliaBot blocked the hero list is used; the banner asks for its hero, ×10 = 50
+  bookmarks ≈ 950 Skystones with the pity counter; 600 bookmarks → 120 summons → 70 %, 100 done → sure on 21; own
+  Covenant 5★ rate 1.5 → 3★ 40.1, total 100 %; Moonlight ×100 → 5 free summons; then the real lists (from CeciliaBot,
+  60+ 5★ heroes, kept); the home card. Looked at in a screenshot.
+- Not tested: on Windows. The not-confirmed rates: a screenshot of the game's Drop Rate screen for Covenant, Mystic and
+  Moonlight summons would make them sure.
+
+**Open questions**
+- Is the featured hero's pity kept when a banner ends? (The page counts per summon type; "Start again" resets.)
+- Mystic's other results are one lump ("not published here") until the Drop Rate screen is seen.
+
+## 2026-12-11 · #132 · Gear: set tier lists (which set is good on which hero) feed keep / enhance / sell · `b1e2d38` (previous: `dd7f641`)
 
 **Asked for:** with two pictures of a "New Sets Tier List" from a YouTube video (rows "Weakening Good RTA", "Weakening
 Good PvE", "Weakening GW, Niche or Cope", the same for Fervor, each with hero portraits): "add a system so that for

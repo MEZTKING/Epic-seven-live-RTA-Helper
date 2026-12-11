@@ -179,6 +179,14 @@ errors: []
 5) storage full, the necklace panel: ["EXTRACT · score 27 → 30 / Even a good outcome (~63) stays below 60 / Import gear.txt on the Gear page to see whom it suits / ⚠ Not saved: the app's storage is full"]
    designs stored small: yes
 errors: []
+== tests/e2e/gear-tiers.e2e.js
+0) verdicts before: Keep 32, Enhance 2, Reforge 5, Extract 9, Sell 0
+1) list: Test list, <date>26 · WeakeningSet rta good [c1142] · unknown hero refused: true
+2) verdicts after: Keep 32, Enhance 2, Reforge 5, Extract 9, Sell 0 · changed: false · ★ marks: 2 · Weakening set: good for RTA (Test list, <date>26)
+3) look up: Eligos: Weakening · Good · RTA Test list, <date>26 | Weakening is rated for: Eligos · Good · RTA Test list, <date>26 Heroes you are gearing fir
+   auto-gear: Set tier lists: Weakening · Good · RTA Test list, <date>26 · 4-piece set now: WeakeningSet
+4) list off · verdicts back to before: true
+errors: []
 == tests/e2e/gear-upgrades.e2e.js
 1) weapon named Bow of Agony → design picture
 1) ring named Ring of Agony → design picture + +15
@@ -513,7 +521,7 @@ errors: []
     her screen again: {"hero":"Rhianna and Luciella","linked":2,"slots":6} · ["✓ known","? not read yet","? not read yet","✓ known","? not read yet","? not read yet"]
 2) Rhianna again: {"hero":"Rhianna and Luciella","linked":2,"slots":6} · marks: ["✓ known","? not read yet","? not read yet","✓ known","? not read yet","? 2 alike"]
    saved: {"heroes":["Arbiter Vildred","Eligos","Rhianna and Luciella"],"boots":["-","-"]}
-3) presets, now: Now (seen in the game)+ New preset☆ gear this hero⊘ don't gear Rhianna and Luciella Attack2733Health9521Defense912Speed319Crit Chance100%Crit Damage271%Effectiveness5%Effect Resistance0%as the game showed them <date>, <time> Speed 1/4 Weakening 1/2 90+15⚔ Att
+3) presets, now: Now (seen in the game)+ New preset☆ gear this hero⊘ don't gear Rhianna and Luciella Attack2733Health9521Defense912Speed319Crit Chance100%Crit Damage271%Effectiveness5%Effect Resistance0%as the game showed them <date>, <time> Speed 1/4 Weakening 1/4 90+15⚔ At
    try the other boots on her: Try it on a heronowwith itAttack27332813+80Health952110532+1011Defense912912—Speed319364+45Crit Chance100%100%—Crit Damage271%277%+6%Effectiveness5%5%—Effect Resistance0%0%—Sets: none complete · from the hero's real stats (seen in the game) + the change the items makeThe boots Rhianna and Luciella wears now is not known to the app yet (open it once in the inventory): the change above counts that slot as empty, so it 
 4) gearing list: 1 Rhianna and Luciella damage · spd 168+ (by class)✕ · heroes suggestions think of: ["c2185"] c2185
    cleared: No list: every hero that has gear.
@@ -542,11 +550,11 @@ gear page card:  Arbiter VildredDark · Thief Close aoe ✓nuker ✓attack buffc
 RTA still has my tags: ["nuker","aoe","extra turn"]
 errors: []
 == tests/e2e/home-modules.e2e.js
-home status: 3 matches logged · 67% wins | Fights are logged by themselves from the game | Import gear.txt or read gear from the game | Moonlight · this device only · you are Ann | Write down the teams you use | Reads the game in the desktop app
+home status: 3 matches logged · 67% wins | Fights are logged by themselves from the game | Import gear.txt or read gear from the game | Moonlight · this device only · you are Ann | Write down the teams you use | Try a banner before you spend | Reads the game in the desktop app
 rta.html | url ok: true | active: RTA | subtabs: Draft,Auto,Speed,Heroes,Teams,Players,History,Top players,Data
   rta tab switch works: true
   brand -> home: true
-gear.html | url ok: true | active: Gear | subtabs: Items,Heroes,Upgrades & space,Import & rules
+gear.html | url ok: true | active: Gear | subtabs: Items,Heroes,Upgrades & space,Set tiers,Import & rules
   brand -> home: true
 guild.html | url ok: true | active: Guild War | subtabs: War,Counters,Members,Enemies,Setup
   web guild page: home link visible: false | other modules visible: false | desktop app link: true
@@ -811,9 +819,9 @@ hero pictures: 458 wide portraits · 392 round icons + 67 skins · from: game ic
    RTA page: opponent "Rival_77" · for fun: "same guild as you" · Played for fun (same guild as you: Rival_77). The match will be kept in History but not counted in your statistics or in what the app learns. Count it
    the same bar with no arena draft before it: No arena match going on · events: 0
 8) after the result screen: {"matches":[{"result":"win","source":"auto","opponent":"Rival_77","fun":true,"why":"same guild as you","bansUnknown":false,"iBanned":"Aubade Ludwig","theyBanned":"Auxiliary Lots","pre":4,"picks":10}],"counted":0,"walkovers":0,"draftActions":0,"nextFun":null}
-   History: {"card":"Played for fun1kept in the list below, not counted above and","counted":"Matches (enabled sources)0","row":"auto for fun (same guild as you) · not counted <date>, <time> ·","button":"Count it"}
+   History: {"card":"Played for fun1kept in the list below, not counted above and","counted":"Matches (enabled sources)0","row":"auto for fun (same guild as you) · not counted <date>, <time> ","button":"Count it"}
    after "Count it": {"card":"(no card)","counted":"Matches (enabled sources)1","row":"auto <date>, <time> · They picked first","button":"For fun"}
-   after "For fun" again: {"card":"Played for fun1kept in the list below, not counted above and","counted":"Matches (enabled sources)0","row":"auto for fun (marked by you) · not counted <date>, <time> · The","button":"Count it"}
+   after "For fun" again: {"card":"Played for fun1kept in the list below, not counted above and","counted":"Matches (enabled sources)0","row":"auto for fun (marked by you) · not counted <date>, <time> · Th","button":"Count it"}
 errors: []
 == tests/e2e/rta-pictures.e2e.js
 watcher saved a picture: true
@@ -875,6 +883,17 @@ snap during reading (live = item panel): true ["hero screen: Rhianna and Luciell
 45 snaps in a row: waiting 40 (at most 41: 40 + the one being read)
 snap of the moment of the click (item panel, then the game went back to a hero): true ["item: Necklace"] · same screen again: same
 stopped while reading snaps: {"left":0,"watching":false}
+errors: []
+== tests/e2e/summon.e2e.js
+1) pools: From the app's own hero list official (CeciliaBot's lists co
+   without a hero: Choose the featured hero first.
+   ×10: 10 summons · 50 Covenant Bookmarks (≈ 950 Skystones) · tiles: 10 · pity counter shown: true
+2) plan: Chance per summon for Arbiter Vildred: 1.00 %; sure on summon 121 from here (pity 120, 0 done). With what you have: 120 summons → chance 70 %.
+   100 done: sure on summon 21 · chance 100 %
+3) covenant: 5★ heromy numbers 1.5 | 3★ herowhat is left 40.1 | Total100 %
+4) galaxy: 100 summons · 5 free summons
+5) pools from CeciliaBot: true · 5★ heroes 60+: true · saved: true
+   home card: 110 summons tried
 errors: []
 == tests/e2e/teach.e2e.js
 reader before: Defense: 6/6 heroes recognised [{"code":"c2185","sure":true},{"code":"c2079","sure":true,"name":"Lionheart Cermia"},{"code":"c1073","sure":true,"name":"Kawerik"},{"code":"c1172","sure":true,"name":"Frieren"},{"code":"c2186","sure":true},{"code":"c1193","sure":true}]

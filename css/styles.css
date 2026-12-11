@@ -882,3 +882,24 @@ details.more-tools > .card, details.more-tools > .cards { margin-top: 10px; }
 .tier-mark { color: var(--accent); cursor: help; }
 .tier-mark.bad { color: #e06060; }
 .ag-tiers { margin: 6px 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+/* summon simulator (#133) */
+.sm-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.sm-extra { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.sm-wish { width: 120px; }
+.sm-extra input.bad { border-color: #e06060; }
+.sm-tally { margin: 8px 0; }
+.sm-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.sm-tile { width: 92px; padding: 6px 4px; border: 1px solid var(--border, #333); border-radius: 8px; text-align: center; font-size: 12px; position: relative; }
+.sm-tile .pt { width: 56px; height: 56px; border-radius: 50%; }
+.sm-tile.s4 { border-color: #a070d0; }
+.sm-tile.s5 { border-color: var(--accent); box-shadow: 0 0 10px rgba(201, 162, 74, .5); }
+.sm-tile.feat { background: rgba(201, 162, 74, .15); }
+.sm-tile.ml.s5 { box-shadow: 0 0 12px rgba(150, 120, 255, .7); }
+.sm-tile.free { outline: 1px dashed #7fa8ff; }
+.sm-art { width: 56px; height: 56px; margin: 0 auto; display: flex; align-items: center; justify-content: center; font-size: 26px; opacity: .6; }
+.sm-stars { color: var(--accent); letter-spacing: -1px; }
+.sm-name { line-height: 1.2; word-break: break-word; }
+.sm-badge { font-size: 10px; color: var(--accent); }
+.sm-badge.ml { color: #a99cff; }
+.sm-rate { width: 90px; }

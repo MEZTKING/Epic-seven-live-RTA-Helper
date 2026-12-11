@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Orbis Lens · Summon</title>
+  <meta name="description" content="Epic Seven summon simulator: the published rates and pity, today's hero pools, and the chance to get a hero with what you have." />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <meta name="theme-color" content="#12131a" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="appbar">
+      <a class="brand" href="index.html" title="Orbis Lens home">Orbis Lens</a>
+      <nav class="modules" aria-label="Modules"><a class="mod" href="rta.html">RTA</a><a class="mod" href="arena.html">Arena</a><a class="mod" href="gear.html">Gear</a><a class="mod" href="guild.html">Guild War</a><a class="mod" href="pve.html">PvE</a><a class="mod active" href="summon.html" aria-current="page">Summon</a><a class="mod" href="live.html">Live</a></nav>
+    </div>
+  </header>
+
+  <main>
+    <p class="hint">Try summons for free with the game's rates, and see your chance to get a hero with the bookmarks you have. The rate-up banner's numbers are from the game's notices; the others are from community guides, so check them against the game's <b>Drop Rate</b> screen and change any that differ. A simulator only: it never touches the game.</p>
+
+    <div class="card wide">
+      <h3>Summon</h3>
+      <div class="sm-form">
+        <label>Summon <select id="sm-banner"></select></label>
+        <span id="sm-extra" class="sm-extra"></span>
+      </div>
+      <div class="btn-row"><button id="sm-1" class="btn">Summon ×1</button><button id="sm-10" class="btn primary">Summon ×10</button><button id="sm-100" class="btn">×100</button><span class="spacer"></span><button id="sm-reset" class="btn">Start again</button></div>
+      <div id="sm-tally" class="sm-tally"></div>
+      <div id="sm-out" class="sm-grid"></div>
+      <details id="sm-best-box" class="hint"><summary>5★ results so far</summary><div id="sm-best"></div></details>
+    </div>
+
+    <div class="card wide">
+      <h3>Can I get it? <small class="hint">(the chance, with the pity)</small></h3>
+      <div class="sm-form">
+        <label><span id="sm-p-item">Covenant Bookmarks</span> <input id="sm-p-items" type="number" min="0" placeholder="0" /></label>
+        <label id="sm-p-stones-l">Skystones <input id="sm-p-stones" type="number" min="0" placeholder="0" /></label>
+        <label id="sm-p-since-l">Summons already done on this banner without it <input id="sm-p-since" type="number" min="0" placeholder="0" /></label>
+      </div>
+      <div id="sm-plan"></div>
+    </div>
+
+    <div class="card wide">
+      <h3>Rates <span id="sm-rates-src"></span></h3>
+      <div id="sm-rates"></div>
+    </div>
+
+    <div class="card wide">
+      <h3>Who can come out</h3>
+      <div id="sm-pools" class="hint"></div>
+      <div class="btn-row"><button id="sm-refresh" class="btn">Get the newest lists</button></div>
+    </div>
+    <datalist id="sm-h5"></datalist>
+    <datalist id="sm-ml5"></datalist>
+    <datalist id="sm-all5"></datalist>
+  </main>
+  <footer class="foot">Orbis Lens is a fan-made tool. Not affiliated with Smilegate or Epic Seven.</footer>
+
+  <script src="js/diag.js"></script>
+  <script src="js/ask.js"></script>
+  <script src="js/sources/official-heroes.js"></script>
+  <script src="js/sources/fribbels-data.js"></script>
+  <script src="js/roster.js"></script>
+  <script src="js/sources/all-heroes.js"></script>
+  <script src="js/summon.js"></script>
+  <script src="js/summon-app.js"></script>
+</body>
+</html>

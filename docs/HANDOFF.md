@@ -88,6 +88,7 @@ pages) and puts an overlay on top of the game. The web (GitHub Pages) only hosts
 |---|---|---|
 | `index.html` | Home (module picker + status per module) | `js/home.js` |
 | `rta.html` | RTA helper (tabs: Draft, Auto, Speed, Heroes, Teams, Players, History, **Top players**, Data) | `js/app.js` (UI + storage), `js/auto.js` (old screen reader, follows the watcher), `js/records-app.js` (official record site), `js/topstats-ui.js` (statistics tab), `js/pip.js` (mini window) |
+| `summon.html` | Summon simulator (#133): the summons with their rates (yours over the built-in ones), pity, today's pools, a planner (chance with what you have) | `js/summon.js` (pure), `js/summon-app.js` |
 | `pve.html` | PvE (#124): own setups per content / stage, runs logged, "can I field it" from the RTA store's roster and speeds (read only) | `js/pve.js` (pure), `js/pve-app.js` |
 | `gear.html` | Gear Sorter + screen gear reader; tabs since #117 (`.gtab[data-gtab]`: items / heroes / upgrades / tiers (#132) / setup, `GearApp.showTab`, remembered in `localStorage['e7-gear-tab']`) | `js/gear-app.js`, `js/gear-scan.js`, `js/settiers-app.js` (Set tiers tab, #132) |
 | `guild.html` | Guild War (tabs: War, Counters, Members, Enemies, Setup), shared via Firebase | `js/guild-app.js`, `js/guild-pip.js`, `js/guild-watch.js`, `js/sync.js` |
@@ -95,7 +96,7 @@ pages) and puts an overlay on top of the game. The web (GitHub Pages) only hosts
 | `vision.html` | The game watcher (hidden window in the desktop app) | `js/vision/hub.js` + readers |
 | `overlay.html` | The overlay layer (transparent, on top of the game) | inline script |
 
-Every page shares the same **app bar**: the brand links to home, then the module switcher (RTA · Gear · Guild War · Live).
+Every page shares the same **app bar**: the brand links to home, then the module switcher (RTA · Arena · Gear · Guild War · PvE · Summon · Live).
 A module's own tabs sit underneath. **A new module needs** a page, a card on `index.html` (+ status in `js/home.js`),
 a link in every page's `.modules` nav (mark it `desktop-only` on `guild.html`) and an entry in `desktop/package.json`
 `extraResources` if it adds top-level files. **Web (GitHub Pages) = Guild War only** (DEVLOG #37): `pages.yml` publishes
@@ -144,6 +145,7 @@ a link in every page's `.modules` nav (mark it `desktop-only` on `guild.html`) a
 | `js/vision.js` | `RTAVision` | 16×16 portrait features, `classify`, confidence rule, calibration layout (slots, drafting-help strip), OCR name cleanup |
 | `js/gear.js` | `RTAGear` | Hero stats/artifacts normalisation, `extractBuilds` (gear.txt → equipped items per hero), `computeBuild` (speed) |
 | `js/gearsort.js` | `RTAGearSort` | WSS, reforge, rolls left, inventory slimming, hero stat profiles, fit, Keep/Enhance/Reforge/Extract/Sell; `evaluateAll(…, { tiers })` takes the set tier lists (#132) |
+| `js/summon.js` | `E7Summon` | Summon simulator (#133): `BANNERS` (rates with source + `sure`, cost, pity 120 / 200, Moonlight summon's free summon every 20), `pools` (CeciliaBot tags or the hero list), `ratesOf` (own numbers + the "rest" row), `pull` / `pullMany`, `chanceWithin`, `expected`, `pullsFor`, `budget`, `rateFor`, `normalize` |
 | `js/settiers.js` | `E7SetTiers` | Set tier lists picked by hand (#132): lists = sources (name, link, trust ×0.5/1/1.5, on/off), rows `{ set, use rta/pve/gw/any, grade top/good/niche/avoid, heroes }`; `forHero`, `forSet`, `sortMap` (code → set → `{ bonus, why }` for the Gear Sorter), editing helpers |
 | `js/guildwar.js` | `RTAGuildWar` | Guild records → state; war summary; counter book; counters/assignments; verdict dots; player profiles; `matchPlayer` |
 | `js/sync.js` | `RTASync` | Shared storage: `local` (localStorage + BroadcastChannel) and `firebase` (Firestore); invite links |
@@ -253,6 +255,8 @@ Since #125 the desktop app also writes a daily backup to `<userData>/backups/orb
 | `localStorage['e7-vision-log']` | `js/vision/core.js` | Last 200 game-watcher facts (`gear:*`, `guild:*`, `screen:changed`, `vision:started/stopped/warning`), shown on the Live / Gear pages |
 | `localStorage['e7-pve']` | `js/pve-app.js` (`E7PvE.normalize`) → `js/home.js` | PvE: `contents [{ id, name, stages }]`, `setups [{ id, contentId, stage, name, heroes, targets { code: { speed, chc, chd, eff, efr, hp, note } }, note }]` (all targets optional whole numbers, #128; source `my notes`; since #130 optional `teams` = team sizes, and for a team read from the game `from: 'game'`, `key` = content|boss|difficulty, `seen { n, first, last }`, source `read from the game`), `runs [{ id, setupId, result: clear / fail, at }]` (source `learned`) |
 | `localStorage['e7-pve-screen']` | `js/pve-log.js` | The last PvE difficulty screen read: `{ content, boss, levels: [{ name, cost }], at }` (a team screen within 12 h takes its boss and difficulty from it; #130) |
+| `localStorage['e7-summon']` | `js/summon-app.js` (+ `js/home.js` reads the number of summons) | Summon page (#133): `banner`, `featured`, `chosen` (3), `wish` (≤7), `mine` (own rates per banner, label `my numbers`), `sim` (per banner `{ pulls, since (pity counter), spent, bonus, fives, featured, got, log }`), `plan` (per banner `{ items, skystones, since }`) |
+| `localStorage['e7-summon-pools']` | `js/summon-app.js` | CeciliaBot's hero / artifact lists as used for the pools `{ fetchedAt, heroes: [{ id, name, rarity, attribute, tags }], artifacts: [...] }`, fetched again after a week or with "Get the newest lists" |
 | `localStorage['e7-set-tiers']` | `js/settiers-app.js` (Gear page, Set tiers tab) → `js/gear-app.js`, `js/vision/consumers/gear.js` | Set tier lists (#132): `{ lists: [{ id, name (= the source label), url, trust, on, added, changed, rows: [{ id, set, use, grade, heroes }] }], uses: { rta, pve, gw } }` |
 | `localStorage['e7-pve-progress']` | `js/pve-log.js` → `js/pve-app.js` | Source `read from the game`: `expedition { at, posters [{ area, boss, completed, found, fights }], sweepFriends, sweepMine, refreshAt, periodLeft }`, `bosses [{ diff, slot, q, pic, name, clear, seenAt, clearAt }]` (Trial of Constellation, one per difficulty + place), `names [{ name, q }]` (#131) |
 | `localStorage['e7-arena']` | `js/arena-log.js` (next to the watcher) → `js/arena-app.js`, `js/home.js` | Arena: `now {at, list}`, `defs` (defenses by name, newest 300), `pending` (the fight being set up), `fights` (newest 2000: `{at, opponent, theirPts, defense, mine, result, points, delta}`) |

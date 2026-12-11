@@ -25,6 +25,10 @@ Can be done without the owner:
 0p. ~~Gear: read the inventory's "Full" format a whole screen at once~~ done in #77. Still open: other window sizes
    (only 2000×1070 seen), slots other than weapons in the Full format (icons are shared, positions the same), sets
    learned only when an item of the set is clicked once, Heroic items at +12 or more counted as Epic.
+0r. Summon simulator (DEVLOG #133): the Covenant, Mystic and Moonlight rates are from community guides; check them on
+   the game's Drop Rate screen (a screenshot is enough) and make them the built-in numbers. Not there yet: Mystic's
+   other results split, the 4★ pity choice at 111 (one source), Covenant / Galaxy coin shops, Wish List coins, whether
+   the rate-up pity carries over between banners (sources disagree), artifact pictures.
 0q. Set tier lists (DEVLOG #132) are typed in by hand. Later, if wanted: fill a list from a tier-list picture (rows
    from the coloured label column, hero circles at a fixed pitch, faces matched with the round-icon matcher; a first try
    in #132 found all 35 heroes of the owner's two pictures; labels by OCR); a set rating per slot / main stat.

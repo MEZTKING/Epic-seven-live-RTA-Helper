@@ -60,6 +60,6 @@ const { autoAsk, ask } = require('./_ask.js');
   await g.click('#gear-tabs [data-gtab="tiers"]');
   await g.uncheck('#st-lists [data-st-on]');
   console.log('4) list off · verdicts back to before:', (await counts()) === before);
-  console.log('errors:', errs.length ? errs.join(' | ') : 'none');
+  console.log('errors:', JSON.stringify(errs));
   await b.close();
 })();

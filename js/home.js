@@ -31,6 +31,9 @@
 
   const pve = read('e7-pve');
   set('st-pve', pve && Array.isArray(pve.setups) && pve.setups.length ? `${pve.setups.length} setups · ${(pve.runs || []).length} runs logged` : 'Write down the teams you use');
+  const sm = read('e7-summon');
+  const smN = sm && sm.sim ? Object.values(sm.sim).reduce((a, x) => a + ((x && x.pulls) || 0), 0) : 0;
+  set('st-summon', smN ? `${smN} summons tried` : 'Try a banner before you spend');
   const g = read('e7-guild-conn');
   set('st-guild', g && g.guildCode ? `${g.guildName || 'Guild'} · ${g.config ? 'shared live' : 'this device only'}${g.myName ? ` · you are ${g.myName}` : ''}` : 'Create or join your guild');
   const D = window.E7Desktop;
