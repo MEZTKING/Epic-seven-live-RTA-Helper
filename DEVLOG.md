@@ -7,7 +7,46 @@ bugs found and fixed, how it was tested, and what is still open. Newest entries 
 
 ---
 
-## 2026-12-11 · #135 · Set tiers: Warfare / Pursuit list (owner-checked portraits); Warfare is a 4-piece set · this commit (previous: `15407b2`)
+## 2026-12-11 · #136 · Tier-list picture reader: also the official site's hero icons (finds the "zoomed-in" heroes) · this commit (previous: `2a3aa41`)
+
+**Asked for:** "Can you make the picture reader find the zoomed-in heroes too" (the heroes the reader missed on the
+owner's pictures, which looked closer than the game's icon).
+
+**Research** (on the owner's four tier-list pictures, with every hero's right answer from the owner's checks: 181
+icons)
+- Templates cut 15 % and 25 % tighter from the same game icons: no change at all (same right, same missed).
+- Each missed hero against its own game icon cut many ways (zoom 0.6-1, shifted ±20 %): 0.45-0.78 → at best
+  0.57-0.81; not enough, and the best cuts differed per hero, so not a zoom.
+- The same heroes against the **official site's icon** (`static.smilegatemegaport.com …/hero/{code}_s.png`, the older
+  artwork the app stopped using for the game's own screens in #63): 0.85-0.96 for 11 of 13. The tier-list site uses
+  those pictures for these heroes, and they are drawn closer, which is why they looked zoomed in.
+- Matching with game icons, then skins, then game icons + official icons, on all four pictures: right 31 → 34 / 30 →
+  33 (two copies of the New Sets picture), 26 → 27 of 27, 77 → 83 of 84; sure 24 → 31, 23 → 31, 25 → 27, 65 → 75;
+  sure-but-wrong 0 before and after. Still missed: Briar Witch Iseria (both pictures, 0.68), Silver Blade Aramintha
+  once. Loading the 392 official icons took about 24 s here; kept afterwards.
+
+**Changed**
+- `js/vision/icons.js`: `E7Icons.loadOfficial()` / `official()` / `officialCount()` / `officialTotal`: the official
+  icon of every hero as templates (source `official`), cached in IndexedDB `e7-templates` key `official` (same month
+  and hero count). Loaded only when asked; the game watcher's readers do not use them.
+- `js/settiers-app.js`: the picture reader loads them after the game icons (progress shown: "Loading the official hero
+  icons too…") and matches game icons → with skins → with official icons.
+
+**Tested**
+- `tests/e2e/gear-tierpic.e2e.js`: the Riposte / Reversal picture now reads all 27 heroes sure and saves exactly the
+  built-in list; steps 3 and 4 now count how many heroes agree with the owner-checked built-in lists: 34 of 35 and
+  72 of 73, none sure but wrong (unsure 11 → 4 and 19 → 9).
+- Full check (unit 311, browser 65, desktop build + 7 checks): clean except the expected gear-tierpic lines and one
+  empty line in `tests/e2e/home-modules.e2e.js` ("an RTA-only export is refused:"): that test read `#backup-msg`
+  before the message was shown when the machine was busy. Fixed in the test (an existing test: it now waits for the
+  message); home-modules and gear-tierpic were then run again on their own, both without errors, and their sections
+  put into `tests/e2e/expected.log`. The home-modules line is the same as before.
+- Not tested: on Windows (the first picture read will take longer once: about 400 more small pictures).
+
+**Open questions**
+- Briar Witch Iseria is still read wrong (unsure, so not ticked): her picture on that site matches neither icon well.
+
+## 2026-12-11 · #135 · Set tiers: Warfare / Pursuit list (owner-checked portraits); Warfare is a 4-piece set · `2a3aa41` (previous: `15407b2`)
 
 **Asked for:** a fourth picture, DiscordWulf's "New Set Users" (Warfare / Pursuit): "Here's the last extra set. And let
 me see if you got every portrait right first one by one". Check sheets (the picture's icon next to the matched game

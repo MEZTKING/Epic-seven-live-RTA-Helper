@@ -187,17 +187,17 @@ errors: []
 1) copy: New Sets tier list (video, <date>26) [built in] (off): 6 rows, 35 heroes | Riposte / Reversal tier list (video, <date>26) [built in]: 6 rows, 27 heroes | New Set Users (DiscordWulf video, <date>26) [built in]: 6 rows, 73 heroes | New Sets tier list (video, <date>26) (my copy): 6 rows, 35 heroes · changed <date>
 1) stored own lists: New Sets tier list (video, <date>26) (my copy): WeakeningSet rta good 2, WeakeningSet pve good 7, WeakeningSet gw niche 12, FervorSet rta good 4, FervorSet pve good 1, FervorSet gw niche 9
 2) read in under a minute 
-   6 rows, 27 heroes, 2 not sure (orange, not ticked: fix the name and tick, or leave out). Change a row's set / for what / how good if the label was misread.
-   RiposteSet any top [Read: RIPOSTE BIS]: Afternoon Soak Flan, Fern, Kayron? (not ticked), Requiem Roana? (not ticked)
+   6 rows, 27 heroes, all sure. Change a row's set / for what / how good if the label was misread.
+   RiposteSet any top [Read: RIPOSTE BIS]: Afternoon Soak Flan, Fern, Kayron, Setsuka
    RiposteSet any good [Read: RIPOSTE Can Be Good]: New Kid Adin, Assassin Cartuja, Closer Charles, Milim, Specimen Sez, Savior Adin
    RiposteSet any niche [Read: RIPOSTE Niche/Tech of copium]: Remnant Violet, Mirsa, Lone Wolf Peira, Arbiter Vildred, Dizzy, Holiday Yufine
    ReversalSet any top [Read: REVERSAL BIS]: Ruele of Light, Mort, Krau, Yulha, Wretched Rose
    ReversalSet any good [Read: REVERSAL Can Be Good]: Genesis Ras, Fenne
    ReversalSet any niche [Read: REVERSAL Niche/Tech of copium]: Abyssal Yufine, Lilias, Charlotte, Mercedes
 2) saved without a name refused: true
-2) saved: RiposteSet any top [c5110,c1173] | RiposteSet any good [c2165,c2013,c2027,c1122,c2038,c4144] | RiposteSet any niche [c2074,c3014,c2125,c2007,c1094,c5016] | ReversalSet any top [c1022,c1104,c1070,c1131,c6003] | ReversalSet any good [c2001,c1170] | ReversalSet any niche [c2016,c1089,c1009,c1005] · panel closed: true
-3) New Sets picture: 6 rows, 35 heroes, 11 not sure | Weakening rta good 2 | Weakening pve good 7/2? | Weakening gw niche 12/4? | Fervor rta good 4/3? | Fervor pve good 1/1? | Fervor gw niche 9/1?
-4) New Set Users picture: 7 rows, 84 heroes, 19 not sure | Warfare any top 3/2? | Warfare any niche 3 | Pursuit any top 24/4? | Pursuit any good 6 | Pursuit any niche 19/6? | Pursuit any niche 18/2? | (skip) any good 11/5?
+2) saved: RiposteSet any top [c5110,c1173,c1023,c1176] | RiposteSet any good [c2165,c2013,c2027,c1122,c2038,c4144] | RiposteSet any niche [c2074,c3014,c2125,c2007,c1094,c5016] | ReversalSet any top [c1022,c1104,c1070,c1131,c6003] | ReversalSet any good [c2001,c1170] | ReversalSet any niche [c2016,c1089,c1009,c1005] · panel closed: true
+3) New Sets picture: agrees with the checked list: 34 of 35, sure but wrong: 0 · 6 rows, 35 heroes, 4 not sure | Weakening rta good 2 | Weakening pve good 7/1? | Weakening gw niche 12/2? | Fervor rta good 4 | Fervor pve good 1 | Fervor gw niche 9/1?
+4) New Set Users picture: agrees with the checked list: 72 of 73, sure but wrong: 0 · 7 rows, 84 heroes, 9 not sure | Warfare any top 3/1? | Warfare any niche 3 | Pursuit any top 24/3? | Pursuit any good 6 | Pursuit any niche 19/1? | Pursuit any niche 18/1? | (skip) any good 11/3?
 4) cancelled, lists: 2
 errors: []
 == tests/e2e/gear-tiers.e2e.js

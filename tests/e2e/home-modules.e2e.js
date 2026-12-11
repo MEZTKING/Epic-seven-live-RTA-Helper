@@ -67,6 +67,8 @@ const SP = OUT;
   console.log('after the restore:', await p.$$eval('#st-rta, #st-arena', (e) => e.map((x) => x.textContent).join(' | ')));
   __fs.writeFileSync(file, '{"version":2,"matches":[]}');
   await p.setInputFiles('#backup-file', file);
+  // the file is read asynchronously: wait for the message (read too early under load, DEVLOG #136)
+  await p.waitForFunction(() => document.querySelector('#backup-msg').textContent.trim(), null, { timeout: 10000 }).catch(() => {});
   console.log('an RTA-only export is refused:', await p.textContent('#backup-msg'), '· dialog open:', await p.$eval('#backup-dialog', (d) => d.open));
   // this week (DEVLOG #125; js/weekly.js) and the automatic backup (desktop app only: hidden in a normal browser)
   console.log('this week, nothing dated yet: shown:', await p.isVisible('#home-week'), '· automatic backup line shown:', await p.isVisible('#autobackup'));

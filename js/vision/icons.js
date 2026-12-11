@@ -7,6 +7,8 @@
  *   E7Icons.base()      [{ code, vec, source }]            one per hero (what the pre-ban row shows)
  *   E7Icons.all()       base + skins ({ …, skin: true })   (Guild War shows the skin a player wears)
  *   E7Icons.count() / .total / .fromCache
+ *   E7Icons.loadOfficial() / .official()   the OFFICIAL site's icon of every hero as well (source 'official'; only the
+ *                       tier-list picture reader asks for it, DEVLOG #136: tier-list sites often use these older icons)
  *   E7Icons.store       the template cache (IndexedDB 'e7-templates'), also used for the wide portraits
  *
  * Which picture (measured on the owner's real screens, 51 icons): the game's own icon file from the community asset
@@ -130,8 +132,56 @@
     return baseList;
   };
 
+  // The official site's icon of every hero (DEVLOG #136). Tier-list sites often show these (older artwork, cut
+  // differently): on the owner's four tier-list pictures 11 of the 13 heroes the game icons missed scored 0.85-0.96
+  // against them. Loaded only when asked (the game's own screens use the game icons), kept like the others.
+  const offTpl = [];
+  const offState = { done: 0, promise: null };
+  const offSig = `${HEROES.length}|${MONTH}|official-v1`;
+  function loadOfficial() {
+    if (offState.promise) return offState.promise;
+    offState.promise = new Promise((finish) => {
+      store.get('official').then((c) => {
+        if (c && c.sig === offSig && Array.isArray(c.items) && c.items.length) {
+          for (const x of c.items) offTpl.push({ code: x.code, vec: x.vec, source: 'official' });
+          offState.done = HEROES.length;
+          return finish();
+        }
+        let i = 0;
+        const next = () => {
+          if (i >= HEROES.length) {
+            if (offState.done >= HEROES.length) {
+              if (offTpl.length >= HEROES.length * 0.9) store.set('official', { sig: offSig, items: offTpl.map((x) => ({ code: x.code, vec: x.vec })) });
+              finish();
+            }
+            return;
+          }
+          const h = HEROES[i++];
+          const im = new Image();
+          im.crossOrigin = 'anonymous';
+          const done = () => {
+            offState.done++;
+            next();
+          };
+          im.onload = () => {
+            try {
+              offTpl.push({ code: h.code, vec: F.fromPortrait(im), source: 'official' });
+            } catch (_) { /* unreadable: skipped */ }
+            done();
+          };
+          im.onerror = done;
+          im.src = R.PORTRAIT_URL_CORS(h.code);
+        };
+        if (!HEROES.length) return finish();
+        for (let k = 0; k < 12; k++) next();
+      });
+    });
+    return offState.promise;
+  }
+
   window.E7Icons = {
     load, ready, base, all: () => tpl, count: () => tpl.length, total: jobs.length, store,
+    loadOfficial, official: () => offTpl, officialCount: () => offState.done, officialTotal: HEROES.length,
     get fromCache() {
       return state.fromCache;
     },

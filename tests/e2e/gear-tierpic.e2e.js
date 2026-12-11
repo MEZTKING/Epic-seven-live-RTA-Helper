@@ -6,6 +6,8 @@
 //     (text reader) and heroes (round-icon matcher) shown to check; saved as a new list
 //  3) the owner's "New Sets Tier List" picture: rows and heroes read, unsure ones marked; cancelled
 //  4) DEVLOG #135: the owner's "New Set Users" picture (Warfare / Pursuit, 84 heroes; a row without a set is skipped)
+//  DEVLOG #136: 3) and 4) count how many heroes agree with the owner-checked built-in lists (the official site's icons
+//  are matched too)
 const __path = require('path');
 const BASE = process.env.E7_BASE || 'http://localhost:8766/';
 const { chromium } = require('playwright');
@@ -48,8 +50,23 @@ const { chromium } = require('playwright');
       return [top, ...rows].join('\n   ');
     });
   // one line per picture (the check keeps the last 25 lines of each test): per row set · for what · grade, heroes / unsure
-  const summary = () =>
-    g.evaluate(() => {
+  // and how many heroes agree with the owner-checked built-in list of the same picture (row by row, in order)
+  const summary = (listId) =>
+    g.evaluate((listId) => {
+      const want = (E7SetTiers.BUILTIN.find((l) => l.id === listId) || { rows: [] }).rows;
+      const codeOf = (n) => (RTASources.allHeroes.find((h) => h.name === n && !/^c0/.test(h.code)) || {}).code;
+      let agree = 0;
+      let sureWrong = 0;
+      let total = 0;
+      [...document.querySelectorAll('.stp-row')].forEach((r, ri) => {
+        if (!want[ri]) return;
+        [...r.querySelectorAll('.stp-hero')].forEach((h, i) => {
+          total++;
+          const ok = codeOf(h.querySelector('[data-stp-name]').value) === want[ri].heroes[i];
+          if (ok) agree++;
+          else if (!h.classList.contains('unsure')) sureWrong++;
+        });
+      });
       const top = document.querySelector('.stp-top .hint').textContent.trim().split('(')[0].trim();
       const rows = [...document.querySelectorAll('.stp-row')].map((r) => {
         const v = (f) => r.querySelector(`[data-stp-f="${f}"]`).value;
@@ -57,8 +74,8 @@ const { chromium } = require('playwright');
         const un = r.querySelectorAll('.stp-hero.unsure').length;
         return `${(v('set') || '(skip)').replace(/Set$/, '')} ${v('use')} ${v('grade')} ${hs}${un ? `/${un}?` : ''}`;
       });
-      return `${top} | ${rows.join(' | ')}`;
-    });
+      return `agrees with the checked list: ${agree} of ${total}, sure but wrong: ${sureWrong} · ${top} | ${rows.join(' | ')}`;
+    }, listId);
   console.log('2) read in', Date.now() - t0 > 60000 ? 'over a minute' : 'under a minute', '\n  ', await review());
   await g.click('#stp-save');
   console.log('2) saved without a name refused:', await g.evaluate(() => document.querySelector('#stp-name').classList.contains('bad')));
@@ -68,13 +85,13 @@ const { chromium } = require('playwright');
   // 3)
   await g.setInputFiles('#st-pic-file', __path.join(__dirname, '..', 'fixtures', 'screens', 'tierlist-sets-crop.jpg'));
   await g.waitForSelector('#st-pic-out .stp', { timeout: 300000 });
-  console.log('3) New Sets picture:', await summary());
+  console.log('3) New Sets picture:', await summary('builtin-new-sets-2026-12'));
   await (await g.$('#st-pic-out')).screenshot({ path: __path.join(__dirname, 'out', 'gear-tierpic.png') });
   await g.click('#stp-cancel');
   // 4)
   await g.setInputFiles('#st-pic-file', __path.join(__dirname, '..', 'fixtures', 'screens', 'tierlist-warfare-pursuit.jpg'));
   await g.waitForSelector('#st-pic-out .stp', { timeout: 300000 });
-  console.log('4) New Set Users picture:', await summary());
+  console.log('4) New Set Users picture:', await summary('builtin-warfare-pursuit-2026-12'));
   await g.click('#stp-cancel');
   console.log('4) cancelled, lists:', await g.evaluate(() => JSON.parse(localStorage.getItem('e7-set-tiers')).lists.length));
   console.log('errors:', JSON.stringify(errs));

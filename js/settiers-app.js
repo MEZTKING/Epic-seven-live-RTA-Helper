@@ -266,12 +266,17 @@
       }, 1000);
       await window.E7Icons.load();
       clearInterval(tick);
+      // the official site's icons too: tier-list sites often show these older pictures (DEVLOG #136)
+      const tick2 = setInterval(() => say(`Found ${found.rows.length} rows and ${n} heroes. Loading the official hero icons too (tier-list sites often use them): ${window.E7Icons.officialCount()} of ${window.E7Icons.officialTotal}…`), 1000);
+      await window.E7Icons.loadOfficial();
+      clearInterval(tick2);
     } catch (e) {
       return say(`Could not load the hero pictures (${esc(e.message)}). Check the internet connection and try again.`);
     }
     const F = window.RTAFaces;
     const base = window.E7Icons.base();
     const withSkins = window.E7Icons.all();
+    const withOfficial = withSkins.concat(window.E7Icons.official());
     const rows = found.rows.map((r) => ({
       label: thumb(cv, r.label, 60),
       rect: r.label,
@@ -282,8 +287,10 @@
       icons: r.icons.map((rect) => {
         const faces = F.fromRect(cv, rect, F.WIDE_VARIANTS);
         let k = F.classify(faces, base);
-        if (!F.isConfident(k)) {
-          const s2 = F.classify(faces, withSkins);
+        // the game's icons first, then with skins, then with the official site's icons as well
+        for (const list of [withSkins, withOfficial]) {
+          if (F.isConfident(k)) break;
+          const s2 = F.classify(faces, list);
           if (F.isConfident(s2) || (s2.best && k.best && s2.best.score > k.best.score)) k = s2;
         }
         const ok = !!(k && k.best);
