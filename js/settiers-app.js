@@ -324,6 +324,10 @@
         if (p.use) r.use = p.use;
         if (p.grade) r.grade = p.grade;
       }
+      // "Give effect that procs the set" names no set: it means the set of the rows above it (DEVLOG #137)
+      rows.forEach((r, i) => {
+        if (r.grade === 'helps' && !r.set) r.set = (rows.slice(0, i).reverse().find((x) => x.set) || {}).set || '';
+      });
       await wk.terminate();
     } catch (_) {
       for (const r of rows) r.text = '';

@@ -34,7 +34,7 @@ test('lists, rows and heroes are kept apart per source and survive a round trip'
   assert.equal(back.lists[0].name, 'Wulf video, Dec 2026');
   assert.equal(back.lists[1].trust, 1.5);
   assert.deepEqual(back.lists[0].rows[0].heroes, ['c1001', 'c1002']);
-  assert.deepEqual(T.count(back), { lists: 2 + T.BUILTIN.length, own: 2, on: 2, rows: 4 + 18, picks: 5 + 62 + 73 });
+  assert.deepEqual(T.count(back), { lists: 2 + T.BUILTIN.length, own: 2, on: 2, rows: 4 + 19, picks: 5 + 62 + 84 });
   // junk in storage is cleaned, not trusted
   const junk = T.normalize({ lists: [{ name: '', trust: 7, rows: [{ set: 'SpeedSet', use: 'pvp', grade: 'S', heroes: ['c1', 'c1', 3] }, { use: 'rta' }] }], uses: { rta: false } });
   assert.equal(junk.lists[0].name, 'Tier list');
@@ -119,13 +119,18 @@ test('built-in lists (DEVLOG #134): on by default, own source names, only on / o
   assert.equal(m.c1176.RiposteSet.grade, 'top');
   assert.equal(m.c2102 && m.c2102.RiposteSet, undefined);
   // the fourth picture with the owner's corrections (DEVLOG #135): Belian / Summer Break Charlotte / Champion Zerato
-  // in Pursuit "usable due to artifact", Briar Witch Iseria in Special Tech; the "procs the set" row is left out
+  // in Pursuit "usable due to artifact", Briar Witch Iseria in Special Tech; the "procs the set" row (DEVLOG #137) is
+  // "Triggers it for others": shown in look-ups, never a reason to keep the set for that hero
   assert.equal(m.c1117.PursuitSet.grade, 'niche');
   assert.equal(m.c5009.PursuitSet.grade, 'niche');
   assert.equal(m.c2010.PursuitSet.why, 'Pursuit set: niche (New Set Users (DiscordWulf video, Dec 2026))');
   assert.equal(m.c2024.PursuitSet.grade, 'niche');
   assert.equal(m.c1067.WarfareSet.grade, 'top');
   for (const c of ['c1049', 'c1176', 'c1144']) assert.equal(m[c] && m[c].PursuitSet, undefined, `${c} only gives the effect`);
+  assert.deepEqual(T.forHero(s, 'c1049').map((x) => [x.set, x.grade, x.bonus]), [['PursuitSet', 'helps', 0]]);
+  assert.deepEqual(T.forHero(s, 'c1176').map((x) => [x.set, x.grade]), [['RiposteSet', 'top'], ['PursuitSet', 'helps']]);
+  assert.ok(T.forSet(s, 'PursuitSet').some((x) => x.code === 'c6050' && x.grade === 'helps'));
+  assert.equal(T.GRADES.helps, 'Triggers it for others');
   // every hero code is a real-looking code, no hero twice in a row
   for (const b of T.BUILTIN) for (const r of b.rows) {
     assert.ok(r.heroes.every((c) => /^c\d{4}$/.test(c)), `${b.id} ${r.set}`);

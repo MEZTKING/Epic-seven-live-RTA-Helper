@@ -7,7 +7,42 @@ bugs found and fixed, how it was tested, and what is still open. Newest entries 
 
 ---
 
-## 2026-12-11 · #136 · Tier-list picture reader: also the official site's hero icons (finds the "zoomed-in" heroes) · this commit (previous: `2a3aa41`)
+## 2026-12-12 · #137 · Set tiers: "Triggers it for others" (the "Give effect that procs the set" row) · this commit (previous: `de740ac`)
+
+**Asked for:** after a sheet of the 13 heroes the picture reader was not sure about (sent as a picture, not kept in the
+repo), the owner: "Lua and Tenebria are right, add that row too and chloe is right aswell" (the New Set Users row
+"Give effect that procs the set", left out in #135).
+
+**Research**
+- That row lists heroes who give teammates the effect that triggers Pursuit; they do not wear the set. Putting them
+  in as Pursuit Top / Good / Niche would make the Gear Sorter keep Pursuit pieces for them, which is wrong.
+- The row as read now, with the owner's checks (#135: Chloe, Setsuka, Abigail; now Chloe, Lua, Witch of the Mere
+  Tenebria): Young Senya, Dragon King Sharun, Chloe, Setsuka, Lua, Elvira, Shepherd of the Dark Diene, Witch of the
+  Mere Tenebria, Melissa, Abigail, Hellion Lua (11).
+
+**Changed**
+- `js/settiers.js`: a fifth grade `helps` = "Triggers it for others" (bonus 0). It shows in look-ups ("Chloe: Pursuit ·
+  Triggers it for others"), lists and the grade choice of own lists; `sortMap` skips it, so it never keeps a set for
+  that hero (the gear page's "Set tier lists" buttons already show only bonuses above 0). The New Set Users built-in
+  list has the row (Pursuit, any content, 11 heroes); its note says so.
+- `js/tierpic.js` `parseLabel`: "procs" / "triggers" / "give effect" → `helps`. `js/settiers-app.js`: such a row with no
+  set in its label takes the set of the row above it (the picture says "the set").
+- `css/styles.css`: dashed blue outline for "Triggers it for others" tags.
+
+**Tested**
+- `npm test` (311): the row's heroes are not in `sortMap`, `forHero` gives Chloe `Pursuit helps 0` and Setsuka Riposte
+  Top then Pursuit helps; labels "Give effect that procs the set" → helps; counts 4 + 19 rows, 5 + 62 + 84 picks.
+- `tests/e2e/gear-tierpic.e2e.js`: Chloe looked up; the New Set Users picture reads the row as "Pursuit any helps"
+  by itself, 83 of 84 agree with the checked list, none sure but wrong (Briar Witch Iseria is the one left).
+- Full check (unit 311, browser 65, desktop build + 7 checks): only the gear-tierpic lines changed, plus an empty
+  overlay name in `tests/e2e/gw-overlay.e2e.js` while the machine was busy; that test run again on its own shows the
+  name as before, and its expected lines are unchanged.
+- Not tested: Windows.
+
+**Open questions**
+- None.
+
+## 2026-12-11 · #136 · Tier-list picture reader: also the official site's hero icons (finds the "zoomed-in" heroes) · `de740ac` (previous: `2a3aa41`)
 
 **Asked for:** "Can you make the picture reader find the zoomed-in heroes too" (the heroes the reader missed on the
 owner's pictures, which looked closer than the game's icon).

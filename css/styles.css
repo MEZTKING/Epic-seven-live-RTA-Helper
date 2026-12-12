@@ -878,6 +878,7 @@ details.more-tools > .card, details.more-tools > .cards { margin-top: 10px; }
 .st-tag.g-good { border-color: #7fbf6a; }
 .st-tag.g-niche { border-color: #b0a050; }
 .st-tag.g-avoid { border-color: #e06060; }
+.st-tag.g-helps { border-color: #6a9ad0; border-style: dashed; }
 .st-tag.gearing { box-shadow: 0 0 0 1px var(--accent) inset; }
 /* gear: built-in tier lists and reading a tier-list picture (#134) */
 .st-builtin { font-size: 11px; padding: 0 6px; border-radius: 8px; border: 1px solid var(--accent); color: var(--accent); }

@@ -8,6 +8,8 @@
 //  4) DEVLOG #135: the owner's "New Set Users" picture (Warfare / Pursuit, 84 heroes; a row without a set is skipped)
 //  DEVLOG #136: 3) and 4) count how many heroes agree with the owner-checked built-in lists (the official site's icons
 //  are matched too)
+//  DEVLOG #137: the "Give effect that procs the set" row is in the built-in list as "Triggers it for others" (Pursuit):
+//  looked up for Chloe; read from the picture with the set of the rows above it
 const __path = require('path');
 const BASE = process.env.E7_BASE || 'http://localhost:8766/';
 const { chromium } = require('playwright');
@@ -28,6 +30,8 @@ const { chromium } = require('playwright');
   console.log('0) stored:', await g.evaluate(() => localStorage.getItem('e7-set-tiers')));
   await g.fill('#st-q-hero', 'Fern');
   console.log('0) look up Fern:', await g.evaluate(() => document.querySelector('#st-q-out').textContent.replace(/\s+/g, ' ').trim()));
+  await g.fill('#st-q-hero', 'Chloe');
+  console.log('0) look up Chloe:', await g.evaluate(() => document.querySelector('#st-q-out').textContent.replace(/\s+/g, ' ').trim()));
   // 1)
   await g.uncheck('[data-st-on="builtin-riposte-reversal-2026-12"]');
   console.log('1) off:', await lists(), '· stored:', await g.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem('e7-set-tiers')).builtins)));

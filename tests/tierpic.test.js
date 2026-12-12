@@ -81,7 +81,9 @@ test('labels: set, what for and how good, as the pictures write them', () => {
   assert.deepEqual(L('Warfare Set Can be used'), { set: 'WarfareSet', use: null, grade: 'niche' });
   assert.deepEqual(L('Pursuit usable due to artifact'), { set: 'PursuitSet', use: null, grade: 'niche' });
   assert.deepEqual(L('Pursuit Set Special Tech or MLM'), { set: 'PursuitSet', use: null, grade: 'niche' });
-  assert.deepEqual(L('Give effect that procs the set'), { set: null, use: null, grade: null });
+  // DEVLOG #137: heroes who trigger the set for teammates
+  assert.deepEqual(L('Give effect that procs the set'), { set: null, use: null, grade: 'helps' });
+  assert.deepEqual(L('Pursuit: gives effect that triggers it'), { set: 'PursuitSet', use: null, grade: 'helps' });
   assert.deepEqual(L('Speed set - avoid in arena'), { set: 'SpeedSet', use: 'rta', grade: 'avoid' });
   assert.deepEqual(L(''), { set: null, use: null, grade: null });
 });

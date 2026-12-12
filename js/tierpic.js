@@ -275,15 +275,18 @@
     let set = null;
     for (const [k, [name]] of Object.entries(sets || {})) if (t.includes(` ${name.toLowerCase()}`)) set = k;
     const use = / (rta|pvp|arena) /.test(t) ? 'rta' : / (gw|guild war|guild) /.test(t) ? 'gw' : / (pve|hunt|raid|abyss|expedition|boss) /.test(t) ? 'pve' : null;
-    const grade = / (bad|avoid|trash|useless|skip|never|f|d) /.test(t)
-      ? 'avoid'
-      : / (niche|cope|copium|tech|situational|usable|used|ok|okay|decent|c|b) /.test(t)
-        ? 'niche'
-        : / (top|best|bis|meta|broken|s|ss|sss) /.test(t)
-          ? 'top'
-          : / (good|great|strong|a) /.test(t)
-            ? 'good'
-            : null;
+    // "Give effect that procs the set": heroes who trigger the set for teammates (DEVLOG #137)
+    const grade = / (procs?|triggers?|give effect|gives effect) /.test(t)
+      ? 'helps'
+      : / (bad|avoid|trash|useless|skip|never|f|d) /.test(t)
+        ? 'avoid'
+        : / (niche|cope|copium|tech|situational|usable|used|ok|okay|decent|c|b) /.test(t)
+          ? 'niche'
+          : / (top|best|bis|meta|broken|s|ss|sss) /.test(t)
+            ? 'top'
+            : / (good|great|strong|a) /.test(t)
+              ? 'good'
+              : null;
     return { set, use, grade };
   }
 

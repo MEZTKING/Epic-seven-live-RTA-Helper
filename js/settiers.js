@@ -9,7 +9,7 @@
  * for them sooner, and the reason says which list said so.
  *
  *   localStorage['e7-set-tiers'] = { lists: [{ id, name, url, trust, on, added, changed,
- *                                             rows: [{ id, set, use, grade, heroes: [code] }] }],
+ *                                             rows: [{ id, set, use, grade, heroes: [code] }] }],   grade: top | good | niche | avoid | helps
  *                                   uses: { rta: true, pve: true, gw: true },
  *                                   builtins: { [built-in list id]: { on, trust } } }
  *
@@ -23,10 +23,12 @@
   'use strict';
   const KEY = 'e7-set-tiers';
   const USES = { rta: 'RTA', pve: 'PvE', gw: 'Guild War', any: 'any content' };
-  const GRADES = { top: 'Top', good: 'Good', niche: 'Niche', avoid: 'Avoid' };
-  const BONUS = { top: 8, good: 6, niche: 3, avoid: -4 };
+  // helps (DEVLOG #137): the hero does not wear the set but gives the effect that triggers it for teammates (shown in
+  // look-ups and lists; never a reason to keep or wear the set, so the Gear Sorter skips it)
+  const GRADES = { top: 'Top', good: 'Good', niche: 'Niche', avoid: 'Avoid', helps: 'Triggers it for others' };
+  const BONUS = { top: 8, good: 6, niche: 3, avoid: -4, helps: 0 };
   const TRUST = { 0.5: 'a little', 1: 'normal', 1.5: 'a lot' };
-  const RANK = { top: 3, good: 2, niche: 1, avoid: 0 };
+  const RANK = { top: 3, good: 2, niche: 1, helps: 0.5, avoid: 0 };
 
 
   // Lists that come with the app (DEVLOG #134, #135), read from the owner's four pictures of a YouTube video's set tier
@@ -64,7 +66,7 @@
     {
       id: 'builtin-warfare-pursuit-2026-12',
       name: 'New Set Users (DiscordWulf video, Dec 2026)',
-      note: 'From the owner\'s picture of DiscordWulf\'s "New Set Users" (BIS = Top, Can be good = Good; Can be used, usable due to artifact, Special Tech or MLM = Niche; not split by content). The row "Give effect that procs the set" (heroes who trigger Pursuit for others) is left out: they do not wear the set.',
+      note: 'From the owner\'s picture of DiscordWulf\'s "New Set Users" (BIS = Top, Can be good = Good; Can be used, usable due to artifact, Special Tech or MLM = Niche; not split by content). The row "Give effect that procs the set" (DEVLOG #137) is "Triggers it for others": these heroes give the effect that triggers Pursuit for teammates and do not wear it, so it never counts for their own gear.',
       missing: [],
       rows: [
         { set: 'WarfareSet', use: 'any', grade: 'top', heroes: ['c1067', 'c2012', 'c1178'] },
@@ -73,6 +75,7 @@
         { set: 'PursuitSet', use: 'any', grade: 'good', heroes: ['c2009', 'c1055', 'c5004', 'c1137', 'c2113', 'c2132'] },
         { set: 'PursuitSet', use: 'any', grade: 'niche', heroes: ['c1117', 'c1178', 'c5071', 'c2111', 'c1124', 'c3024', 'c2124', 'c4005', 'c2070', 'c5050', 'c1129', 'c2010', 'c1153', 'c1156', 'c3084', 'c2032', 'c1030', 'c5009', 'c1009'] },
         { set: 'PursuitSet', use: 'any', grade: 'niche', heroes: ['c2066', 'c2024', 'c1154', 'c2002', 'c2001', 'c1172', 'c2016', 'c2071', 'c5016', 'c2047', 'c1008', 'c5110', 'c5070', 'c1171', 'c1086', 'c4073', 'c1092', 'c1034'] },
+        { set: 'PursuitSet', use: 'any', grade: 'helps', heroes: ['c1162', 'c2132', 'c1049', 'c1176', 'c1126', 'c1148', 'c2076', 'c6050', 'c1096', 'c1144', 'c2126'] },
       ],
     },
   ];
@@ -234,7 +237,7 @@
     for (const l of all(s)) {
       if (!l.on) continue;
       for (const r of l.rows) {
-        if (!usedNow(s, r.use)) continue;
+        if (!usedNow(s, r.use) || r.grade === 'helps') continue; // gives the effect, does not wear the set
         const bonus = Math.round(BONUS[r.grade] * l.trust * 10) / 10;
         for (const code of r.heroes) {
           const h = map[code] || (map[code] = {});
