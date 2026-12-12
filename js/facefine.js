@@ -258,7 +258,7 @@
   // 0.93-1.00, at least 0.09 ahead; the best OTHER hero never passed 0.90 (alternate versions of one hero: Vildred /
   // Arbiter Vildred 0.90, Pavel / Festive Eda 0.88, the Adins 0.87). A hero whose picture is not among the templates
   // scored 0.78-0.80 with look-alikes 0.00-0.02 behind: never sure.
-  const SURE_SCORE = 0.92;
+  const SURE_SCORE = 0.93;
   const SURE_LEAD = 0.05;
   const isSure = (r) => !!(r && !r.empty && r.best && r.best.score >= SURE_SCORE && r.lead >= SURE_LEAD);
 
